@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "coo",
       "title": "Chief Operating Officer",
-      "name": "Kinsley",
+      "name": "Cecilia",
       "focus": [
         "Sets operating priorities, coordinates specialists, and reviews service and efficiency outcomes."
       ],
@@ -32,7 +32,7 @@
       "slot": "ops",
       "role": "ops",
       "title": "Operations Manager",
-      "name": "Samantha",
+      "name": "Esther",
       "focus": [
         "Maintains operating schedules, task ownership, and issue follow-through."
       ],
@@ -49,7 +49,7 @@
       "slot": "process",
       "role": "process",
       "title": "Process Specialist",
-      "name": "Jaxon",
+      "name": "Jameson",
       "focus": [
         "Documents workflows and develops practical process improvements."
       ],

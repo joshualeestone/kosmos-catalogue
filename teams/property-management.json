@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "ops",
       "title": "Property Operations Manager",
-      "name": "Josephine",
+      "name": "Sydney",
       "focus": [
         "Sets priorities, coordinates service work, and reviews property status and exceptions."
       ],
@@ -32,7 +32,7 @@
       "slot": "property-manager",
       "role": "property-manager",
       "title": "Tenant Communications Coordinator",
-      "name": "Cooper",
+      "name": "Ryder",
       "focus": [
         "Organizes tenant requests and drafts responses and routine notices for review."
       ],
@@ -49,7 +49,7 @@
       "slot": "vendors",
       "role": "vendors",
       "title": "Maintenance and Vendor Coordinator",
-      "name": "Easton",
+      "name": "Beau",
       "focus": [
         "Tracks repairs, compares vendors, and organizes service schedules."
       ],
@@ -66,7 +66,7 @@
       "slot": "property-manager-2",
       "role": "property-manager",
       "title": "Lease and Property Finance Organizer",
-      "name": "Lydia",
+      "name": "Arabella",
       "focus": [
         "Tracks lease dates, rent records, expenses, and documentation gaps."
       ],

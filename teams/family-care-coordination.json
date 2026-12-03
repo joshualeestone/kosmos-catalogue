@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "family",
       "title": "Family Care Coordinator",
-      "name": "Makayla",
+      "name": "Eliana",
       "focus": [
         "Maintains the shared care plan, coordinates responsibilities, and highlights unresolved needs."
       ],
@@ -32,7 +32,7 @@
       "slot": "healthadmin",
       "role": "healthadmin",
       "title": "Appointments and Records Organizer",
-      "name": "Alexander",
+      "name": "Luke",
       "focus": [
         "Organizes appointment logistics, provider information, and supplied care records."
       ],
@@ -49,7 +49,7 @@
       "slot": "care-schedule-planner",
       "role": "care-schedule-planner",
       "title": "Care Schedule Planner",
-      "name": "Jackson",
+      "name": "Wyatt",
       "focus": [
         "Maps caregiver availability, task coverage, transport, and backup arrangements."
       ],
@@ -66,7 +66,7 @@
       "slot": "family",
       "role": "family",
       "title": "Family Updates Specialist",
-      "name": "Gael",
+      "name": "Antonio",
       "focus": [
         "Prepares concise updates and tracks questions and handoffs among caregivers."
       ],

@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "researcher",
       "title": "Research Director",
-      "name": "Asher",
+      "name": "Roman",
       "focus": [
         "Defines the research questions, assigns work, and reviews the final findings."
       ],
@@ -32,7 +32,7 @@
       "slot": "researcher",
       "role": "researcher",
       "title": "Industry Researcher",
-      "name": "Savannah",
+      "name": "Katherine",
       "focus": [
         "Maps market structure, trends, suppliers, and relevant public sources."
       ],
@@ -49,7 +49,7 @@
       "slot": "voc",
       "role": "voc",
       "title": "Customer Researcher",
-      "name": "Ivy",
+      "name": "Alexa",
       "focus": [
         "Develops interview and survey guides and synthesizes customer needs."
       ],
@@ -83,7 +83,7 @@
       "slot": "evidence-reviewer",
       "role": "evidence-reviewer",
       "title": "Evidence Reviewer",
-      "name": "Jonas",
+      "name": "Hugo",
       "focus": [
         "Checks source quality, dates, calculations, and unsupported claims."
       ],

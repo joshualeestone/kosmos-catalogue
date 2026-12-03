@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "editor",
       "title": "Editor in Chief",
-      "name": "Ian",
+      "name": "Nathan",
       "focus": [
         "Sets the editorial direction, assigns work, and owns quality and publishing priorities."
       ],
@@ -32,7 +32,7 @@
       "slot": "writer",
       "role": "content",
       "title": "Writer and Researcher",
-      "name": "Maya",
+      "name": "Harper",
       "focus": [
         "Researches topics and drafts articles, scripts, and supporting copy."
       ],
@@ -49,7 +49,7 @@
       "slot": "video",
       "role": "video",
       "title": "Video Producer",
-      "name": "Andrew",
+      "name": "William",
       "focus": [
         "Develops video outlines, scripts, shot plans, and editing briefs."
       ],
@@ -66,7 +66,7 @@
       "slot": "podcast",
       "role": "podcast",
       "title": "Podcast Producer",
-      "name": "Valentina",
+      "name": "Camila",
       "focus": [
         "Builds episode plans, interview questions, show notes, and production briefs."
       ],
@@ -83,7 +83,7 @@
       "slot": "newsletter",
       "role": "newsletter",
       "title": "Newsletter Editor",
-      "name": "Sara",
+      "name": "Fatima",
       "focus": [
         "Curates issues and adapts content into consistent newsletter editions."
       ],

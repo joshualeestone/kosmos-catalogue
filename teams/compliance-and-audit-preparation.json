@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "control-review-analyst",
       "title": "Compliance Program Lead",
-      "name": "Sofia",
+      "name": "Valentina",
       "focus": [
         "Scopes the review, coordinates evidence work, and owns the readiness summary."
       ],
@@ -66,7 +66,7 @@
       "slot": "control-review-analyst",
       "role": "control-review-analyst",
       "title": "Control Review Analyst",
-      "name": "Leilani",
+      "name": "Jade",
       "focus": [
         "Compares documented controls with requirements and identifies gaps and inconsistencies."
       ],
@@ -83,7 +83,7 @@
       "slot": "remediation-planner",
       "role": "remediation-planner",
       "title": "Remediation Planner",
-      "name": "Vera",
+      "name": "Evelyn",
       "focus": [
         "Tracks corrective actions, owners, deadlines, and unresolved review questions."
       ],

@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "data",
       "title": "Analytics Lead",
-      "name": "Ruby",
+      "name": "Grace",
       "focus": [
         "Scopes the question, coordinates analysis, and reviews conclusions against the evidence."
       ],
@@ -32,7 +32,7 @@
       "slot": "data-preparation-specialist",
       "role": "data-preparation-specialist",
       "title": "Data Preparation Specialist",
-      "name": "Khalil",
+      "name": "Ismael",
       "focus": [
         "Combines sources, resolves inconsistent fields, and documents data-quality issues."
       ],
@@ -49,7 +49,7 @@
       "slot": "data",
       "role": "data",
       "title": "Data Analyst",
-      "name": "Declan",
+      "name": "Connor",
       "focus": [
         "Explores patterns, calculates metrics, and tests competing explanations."
       ],
@@ -66,7 +66,7 @@
       "slot": "visualization-specialist",
       "role": "visualization-specialist",
       "title": "Visualization Specialist",
-      "name": "Jade",
+      "name": "Madison",
       "focus": [
         "Builds clear charts, dashboards, and stakeholder-facing reports."
       ],
@@ -83,7 +83,7 @@
       "slot": "analysis-reviewer",
       "role": "analysis-reviewer",
       "title": "Analysis Reviewer",
-      "name": "Benjamin",
+      "name": "Logan",
       "focus": [
         "Checks definitions, calculations, reproducibility, and limits of interpretation."
       ],
