@@ -32,7 +32,7 @@
       "slot": "transport-planner",
       "role": "transport-planner",
       "title": "Transport Planner",
-      "name": "Cecilia",
+      "name": "Taylor",
       "focus": [
         "Builds shipment schedules and compares routing and transport options."
       ],
@@ -83,7 +83,7 @@
       "slot": "project-documentation-coordinator",
       "role": "project-documentation-coordinator",
       "title": "Documentation Specialist",
-      "name": "Esther",
+      "name": "Daisy",
       "focus": [
         "Organizes shipment records and flags missing transport or customs paperwork."
       ],

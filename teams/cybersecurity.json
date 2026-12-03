@@ -32,7 +32,7 @@
       "slot": "security",
       "role": "security",
       "title": "Security Configuration Analyst",
-      "name": "Scarlett",
+      "name": "Grace",
       "focus": [
         "Reviews supplied configurations and inventories for exposure and hardening opportunities."
       ],
@@ -66,7 +66,7 @@
       "slot": "security-2",
       "role": "security",
       "title": "Incident Preparedness Specialist",
-      "name": "Chloe",
+      "name": "Scarlett",
       "focus": [
         "Develops response procedures, communication templates, and recovery exercises."
       ],

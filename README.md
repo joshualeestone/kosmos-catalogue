@@ -78,9 +78,11 @@ both. Names on its `skip` list, spelled any way, are never used: titles, brands,
 virtue words, a singer's name, and the names of Kosmos's own agents. In one team no two names share a first letter or first sound (Camila
 and Khalil), end the same way (Ethan and Ryan, Riley and Ellie), or have the same consonants
 (Omar and Amir). Across the whole catalogue no two names are spellings of one name (Grayson and Greyson,
-Aiden and Aidan, Mackenzie and Mckenzie) or a short form of one (Alex and Alexander), so teams
-made on one computer never hold two of one name. The check is coarse on purpose: it also keeps
-some near names apart (Mia and Maya), which only narrows the choice. `node --test test/` checks all of
+Aiden and Aidan, Mackenzie and Mckenzie), so teams made on one computer never hold two of one
+name. The check is coarse on purpose: it also keeps some near names apart (Mia and Maya), which
+only narrows the choice. A short form or another language's form of a name (Kate and Katherine,
+Alejandro and Alexander) is a different name and may appear in another team, as two coworkers'
+names do in any office. `node --test test/` checks all of
 this.
 
 ## Building and checking

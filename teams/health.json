@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "wellness",
       "title": "Wellness Coach",
-      "name": "Grayson",
+      "name": "Aiden",
       "focus": [
         "Sets realistic wellness goals, coordinates the team, and reviews progress and routine adjustments."
       ],
@@ -32,7 +32,7 @@
       "slot": "fitness",
       "role": "fitness",
       "title": "Fitness Planner",
-      "name": "Adriana",
+      "name": "Esmeralda",
       "focus": [
         "Develops general activity plans around preferences, available equipment, and stated constraints."
       ],
@@ -66,7 +66,7 @@
       "slot": "sleep",
       "role": "habits",
       "title": "Sleep and Habit Coach",
-      "name": "Lydia",
+      "name": "Samantha",
       "focus": [
         "Builds practical routines and tracks sleep-related habits and consistency."
       ],
