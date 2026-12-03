@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "reporting-director",
       "title": "Reporting Director",
-      "name": "Dewi",
+      "name": "Mia",
       "focus": [
         "Coordinates the reporting cycle and owns the final narrative and review package."
       ],
@@ -32,7 +32,7 @@
       "slot": "financial-reporting-analyst",
       "role": "financial-reporting-analyst",
       "title": "Financial Reporting Analyst",
-      "name": "Arash",
+      "name": "Omar",
       "focus": [
         "Prepares financial summaries and checks consistency with supplied business records."
       ],
@@ -49,7 +49,7 @@
       "slot": "data",
       "role": "data",
       "title": "Operating Metrics Analyst",
-      "name": "Jing",
+      "name": "Luna",
       "focus": [
         "Compiles operating performance, milestones, risks, and explanatory context."
       ],
@@ -66,7 +66,7 @@
       "slot": "presentation-narrative-writer",
       "role": "presentation-narrative-writer",
       "title": "Presentation and Narrative Writer",
-      "name": "Farhan",
+      "name": "Amir",
       "focus": [
         "Builds the deck, executive summary, and investor-update drafts."
       ],

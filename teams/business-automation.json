@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "automation-lead",
       "title": "Automation Lead",
-      "name": "Rawiri",
+      "name": "Kai",
       "focus": [
         "Scopes opportunities, coordinates delivery, and reviews workflow readiness."
       ],
@@ -32,7 +32,7 @@
       "slot": "process",
       "role": "process",
       "title": "Workflow Analyst",
-      "name": "Freja",
+      "name": "Anna",
       "focus": [
         "Maps triggers, steps, exceptions, and required human decisions."
       ],
@@ -49,7 +49,7 @@
       "slot": "engineer",
       "role": "engineer",
       "title": "Integration Builder",
-      "name": "Akosua",
+      "name": "Destiny",
       "focus": [
         "Configures tool connections and builds data movement and automation logic, and leaves switching on anything that sends, pays, or deletes to the person."
       ],
@@ -66,7 +66,7 @@
       "slot": "qa",
       "role": "qa",
       "title": "Automation QA Specialist",
-      "name": "Girma",
+      "name": "Zion",
       "focus": [
         "Tests normal and failure paths and documents monitoring and recovery steps."
       ],

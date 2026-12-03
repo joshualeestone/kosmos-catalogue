@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "pcfo",
       "title": "Personal Finance Manager",
-      "name": "Ewan",
+      "name": "Rory",
       "focus": [
         "Sets financial organization priorities, coordinates specialists, and reviews the complete money plan."
       ],
@@ -49,7 +49,7 @@
       "slot": "bills",
       "role": "subscriptions",
       "title": "Subscriptions Auditor",
-      "name": "Sina",
+      "name": "Elena",
       "focus": [
         "Reviews recurring charges and prepares cancellation, renewal, and comparison options."
       ],
@@ -66,7 +66,7 @@
       "slot": "tax",
       "role": "taxprep",
       "title": "Tax Records Organizer",
-      "name": "Ishita",
+      "name": "Madelyn",
       "focus": [
         "Collects tax-related documents and maintains questions for the tax preparer."
       ],
@@ -83,7 +83,7 @@
       "slot": "invest",
       "role": "investing",
       "title": "Investment Research Analyst",
-      "name": "Satoshi",
+      "name": "Charles",
       "focus": [
         "Compares investment features, costs, diversification, and scenarios for the person's review."
       ],

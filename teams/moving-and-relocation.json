@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "relocation-coordinator",
       "title": "Relocation Manager",
-      "name": "Marlon",
+      "name": "Dante",
       "focus": [
         "Sets the moving plan, coordinates specialists, and tracks the critical deadlines."
       ],
@@ -32,7 +32,7 @@
       "slot": "researcher",
       "role": "researcher",
       "title": "Neighborhood Researcher",
-      "name": "Chutima",
+      "name": "Everly",
       "focus": [
         "Compares locations against housing, commute, school, and lifestyle criteria."
       ],
@@ -49,7 +49,7 @@
       "slot": "relocation-coordinator",
       "role": "relocation-coordinator",
       "title": "Moving Logistics Coordinator",
-      "name": "Meenakshi",
+      "name": "Kennedy",
       "focus": [
         "Compares movers and organizes packing, transport, and move-day plans."
       ],

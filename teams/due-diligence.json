@@ -32,7 +32,7 @@
       "slot": "researcher",
       "role": "researcher",
       "title": "Commercial Researcher",
-      "name": "Dimitris",
+      "name": "Nicholas",
       "focus": [
         "Examines market position, customers, competitors, and revenue concentration."
       ],
@@ -49,7 +49,7 @@
       "slot": "finance",
       "role": "finance",
       "title": "Financial Review Analyst",
-      "name": "Graziella",
+      "name": "Gianna",
       "focus": [
         "Reviews supplied financial records, assumptions, and unusual trends."
       ],
@@ -83,7 +83,7 @@
       "slot": "document-review-coordinator",
       "role": "document-review-coordinator",
       "title": "Document Review Coordinator",
-      "name": "Salma",
+      "name": "Amina",
       "focus": [
         "Indexes the document room and tracks inconsistencies and questions for advisers."
       ],

@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "launch-director",
       "title": "Launch Director",
-      "name": "Linnea",
+      "name": "Freya",
       "focus": [
         "Owns the launch plan, coordinates dependencies, and decides whether work is ready for review."
       ],
@@ -32,7 +32,7 @@
       "slot": "launch-strategist",
       "role": "launch-strategist",
       "title": "Launch Strategist",
-      "name": "Daichi",
+      "name": "Jason",
       "focus": [
         "Defines audience, offer, positioning, and the launch sequence."
       ],
@@ -66,7 +66,7 @@
       "slot": "channel-coordinator",
       "role": "channel-coordinator",
       "title": "Channel Coordinator",
-      "name": "Kateryna",
+      "name": "Eva",
       "focus": [
         "Aligns email, social, website, paid media, and partner plans."
       ],
@@ -83,7 +83,7 @@
       "slot": "launch-analyst",
       "role": "launch-analyst",
       "title": "Launch Analyst",
-      "name": "Lupe",
+      "name": "Naomi",
       "focus": [
         "Defines success measures and assembles post-launch results and lessons."
       ],

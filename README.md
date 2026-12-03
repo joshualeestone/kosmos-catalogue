@@ -63,7 +63,14 @@ A new role also needs its key added to a group in `groups.json`.
 
 A team file names each member's role key, the title of their seat, a suggested first name
 (unique across the whole catalogue), what they focus on in this team, and a portrait
-description. `rank` orders teams within `business` or `personal`. `group` is the team's heading in the
+description.
+
+Suggested names come from the most popular U.S. first names (kosmos#9794): the top 500 female or
+male names by total births, 2015 to 2024, from the Social Security Administration's national data.
+Kosmos keeps that list, with its source and years, in `engine/names-us.json`. A woman's portrait
+takes a name from the female list, a man's from the male list, and anyone else a name in both. No two
+members of one team share a first letter, and names that read as a title (King, Messiah and the
+like) are not used. `rank` orders teams within `business` or `personal`. `group` is the team's heading in the
 team picker, exactly one of its kind's names in `team-groups.json`; the build refuses any other value, and it is
 the only check (Kosmos heads a team with a bad group by its kind rather than refusing the catalogue). A new
 heading goes in `team-groups.json` first, and every heading there needs at least one team.

@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "pet-care-coordinator",
       "title": "Pet Care Coordinator",
-      "name": "Wambui",
+      "name": "Allison",
       "focus": [
         "Coordinates the pet-care plan and tracks appointments and outstanding needs."
       ],
@@ -32,7 +32,7 @@
       "slot": "pet-care-coordinator",
       "role": "pet-care-coordinator",
       "title": "Pet Routine and Records Organizer",
-      "name": "Tarek",
+      "name": "Jonathan",
       "focus": [
         "Maintains care schedules, supplied veterinary instructions, and pet records."
       ],
@@ -49,7 +49,7 @@
       "slot": "researcher",
       "role": "researcher",
       "title": "Pet Services and Travel Researcher",
-      "name": "Selin",
+      "name": "Delilah",
       "focus": [
         "Compares sitters, boarding, transport, and pet-friendly travel options."
       ],

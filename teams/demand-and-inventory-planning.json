@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "inventory",
       "title": "Inventory Planning Lead",
-      "name": "Bohdan",
+      "name": "Felix",
       "focus": [
         "Sets planning assumptions, coordinates analysis, and owns replenishment recommendations."
       ],
@@ -32,7 +32,7 @@
       "slot": "demand-forecast-analyst",
       "role": "demand-forecast-analyst",
       "title": "Demand Forecast Analyst",
-      "name": "Waranya",
+      "name": "Lily",
       "focus": [
         "Builds forecasts using historical patterns and documented promotional or seasonal assumptions."
       ],
@@ -49,7 +49,7 @@
       "slot": "inventory",
       "role": "inventory",
       "title": "Stock and Replenishment Analyst",
-      "name": "Keisha",
+      "name": "Nyla",
       "focus": [
         "Evaluates stock coverage, reorder points, and excess or shortage scenarios."
       ],

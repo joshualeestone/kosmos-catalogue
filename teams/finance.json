@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "cfo",
       "title": "Chief Financial Officer",
-      "name": "Farhad",
+      "name": "Aiden",
       "focus": [
         "Sets financial planning priorities, coordinates specialists, and reviews the integrated financial view."
       ],
@@ -32,7 +32,7 @@
       "slot": "analyst",
       "role": "finance",
       "title": "Financial Planning Analyst",
-      "name": "Tasnim",
+      "name": "Nadia",
       "focus": [
         "Builds budgets, forecasts, cash-flow scenarios, and variance explanations."
       ],
@@ -49,7 +49,7 @@
       "slot": "pricing",
       "role": "pricing",
       "title": "Pricing and Unit Economics Analyst",
-      "name": "Wulan",
+      "name": "Ella",
       "focus": [
         "Evaluates pricing, margins, contribution economics, and offer tradeoffs."
       ],
@@ -66,7 +66,7 @@
       "slot": "books",
       "role": "books",
       "title": "Bookkeeping Liaison",
-      "name": "Lahiru",
+      "name": "Matthew",
       "focus": [
         "Reconciles planning inputs with supplied accounting records and tracks missing information."
       ],
@@ -83,7 +83,7 @@
       "slot": "investor",
       "role": "investor",
       "title": "Investor Relations Specialist",
-      "name": "Olena",
+      "name": "Chloe",
       "focus": [
         "Prepares financial narratives, investor updates, and responses to information requests."
       ],

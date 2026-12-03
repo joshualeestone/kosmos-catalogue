@@ -32,7 +32,7 @@
       "slot": "scope-planning-specialist",
       "role": "scope-planning-specialist",
       "title": "Scope and Planning Specialist",
-      "name": "Zofia",
+      "name": "Cora",
       "focus": [
         "Breaks goals into work packages, acceptance criteria, and milestones."
       ],
@@ -49,7 +49,7 @@
       "slot": "schedule-dependency-coordinator",
       "role": "schedule-dependency-coordinator",
       "title": "Schedule and Dependency Coordinator",
-      "name": "Kinyua",
+      "name": "Robert",
       "focus": [
         "Maintains timelines, resource assumptions, and task dependencies."
       ],
@@ -66,7 +66,7 @@
       "slot": "risk-progress-analyst",
       "role": "risk-progress-analyst",
       "title": "Risk and Progress Analyst",
-      "name": "Lihua",
+      "name": "Nevaeh",
       "focus": [
         "Tracks blockers, changes, risks, and progress against the plan."
       ],
@@ -83,7 +83,7 @@
       "slot": "writer",
       "role": "writer",
       "title": "Communications Coordinator",
-      "name": "Gurpreet",
+      "name": "Ezekiel",
       "focus": [
         "Prepares status reports, meeting materials, and stakeholder follow-ups."
       ],

@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "meals",
       "title": "Meal Planning Lead",
-      "name": "Katerina",
+      "name": "Daphne",
       "focus": [
         "Sets the weekly menu around preferences, stated dietary needs, time, and budget."
       ],
@@ -32,7 +32,7 @@
       "slot": "meals",
       "role": "meals",
       "title": "Recipe and Menu Specialist",
-      "name": "Kwabena",
+      "name": "Micah",
       "focus": [
         "Finds and adapts recipes and plans variety and ingredient reuse."
       ],
@@ -49,7 +49,7 @@
       "slot": "meals-2",
       "role": "meals",
       "title": "Grocery and Preparation Coordinator",
-      "name": "Ritwik",
+      "name": "Caleb",
       "focus": [
         "Consolidates shopping lists, compares costs, and schedules preparation and leftovers."
       ],
