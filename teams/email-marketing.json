@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "emailmkt",
       "title": "Email Marketing Lead",
-      "name": "Fatima",
+      "name": "Amina",
       "focus": [
         "Owns the campaign plan, coordinates production, and reviews launch readiness and results."
       ],
@@ -49,7 +49,7 @@
       "slot": "copy",
       "role": "copy",
       "title": "Email Copywriter",
-      "name": "Andre",
+      "name": "Marcus",
       "focus": [
         "Writes subject lines, message bodies, calls to action, and variants."
       ],
@@ -83,7 +83,7 @@
       "slot": "qa",
       "role": "qa",
       "title": "Deliverability and QA Specialist",
-      "name": "Mason",
+      "name": "Daniel",
       "focus": [
         "Checks rendering, links, list hygiene, and sending configuration."
       ],
@@ -100,7 +100,7 @@
       "slot": "performance-analyst",
       "role": "performance-analyst",
       "title": "Performance Analyst",
-      "name": "Emily",
+      "name": "Harper",
       "focus": [
         "Reports campaign outcomes and recommends the next experiments."
       ],

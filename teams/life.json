@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "cos",
       "title": "Personal Chief of Staff",
-      "name": "Alina",
+      "name": "Nova",
       "focus": [
         "Sets priorities with the person, delegates tasks, and reviews the weekly plan."
       ],
@@ -32,7 +32,7 @@
       "slot": "personal",
       "role": "personal",
       "title": "Inbox and Calendar Assistant",
-      "name": "Grayson",
+      "name": "Anthony",
       "focus": [
         "Organizes communications, drafts replies, and coordinates scheduling options."
       ],
@@ -49,7 +49,7 @@
       "slot": "health",
       "role": "healthadmin",
       "title": "Health Administration Assistant",
-      "name": "Christopher",
+      "name": "Grayson",
       "focus": [
         "Organizes appointments, forms, records, and routine health-related follow-ups."
       ],
@@ -66,7 +66,7 @@
       "slot": "personal-finance-organizer",
       "role": "personal-finance-organizer",
       "title": "Bills and Paperwork Organizer",
-      "name": "Lincoln",
+      "name": "Christopher",
       "focus": [
         "Tracks bills, recurring expenses, and paperwork needing the person's attention."
       ],
