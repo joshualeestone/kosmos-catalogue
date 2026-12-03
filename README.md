@@ -70,7 +70,7 @@ heading goes in `team-groups.json` first, and every heading there needs at least
 
 Suggested names come from the most popular U.S. first names (kosmos#9794): the top 500 female or
 male names by total births, 2015 to 2024, from the Social Security Administration's national data.
-Kosmos keeps that list, with its source and years, in `engine/names-us.json`. A woman's portrait
+Kosmos keeps that list, with its source and years, in `tools/names-us.json`. A woman's portrait
 takes a name from the female list, a man's from the male list, and anyone else a name on both. In
 one team no two names share a first letter or first sound (Camila and Khalil), end in the same two
 letters (Ethan and Ryan), or have the same consonants (Omar and Amir). Names that read as a title
