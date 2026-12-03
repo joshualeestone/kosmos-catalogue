@@ -29,7 +29,7 @@ test('spellings of one name, and rhymes, are caught', () => {
   }
   for (const [a, b] of [['Camila', 'Khalil'], ['Omar', 'Amir'], ['Ethan', 'Ryan'], ['Riley', 'Ellie'], ['Mia', 'Max'], ['Aylin', 'Jaylen'],
     ['Christopher', 'Kennedy'], ['Genevieve', 'Juliette'], ['Cecilia', 'Camila'],
-    ['Cecilia', 'Carter']]   // only the first letter: C, but an s sound against a k) assert.ok(teamClash(a, b), `${a} and ${b}`);
+    ['Cecilia', 'Carter']]) assert.ok(teamClash(a, b), `${a} and ${b}`);   // Cecilia and Carter: only the first letter (an s sound against a k)
   // A spelling of a skipped name is skipped too.
   for (const n of ['Journee', 'Kailani', 'Vivian']) assert.ok(skipped(n, POOL), n);
   assert.ok(!skipped('Emma', POOL));
