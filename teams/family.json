@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "family",
       "title": "Family Coordinator",
-      "name": "Carter",
+      "name": "Jackson",
       "focus": [
         "Sets family priorities, coordinates specialists, and maintains the shared calendar and commitments."
       ],
@@ -49,7 +49,7 @@
       "slot": "meals",
       "role": "meals",
       "title": "Family Meal Planner",
-      "name": "Ivy",
+      "name": "Ella",
       "focus": [
         "Creates household menus, grocery lists, and practical food-preparation plans."
       ],
@@ -66,7 +66,7 @@
       "slot": "tutor",
       "role": "tutor",
       "title": "Homework Tutor",
-      "name": "Desmond",
+      "name": "Dante",
       "focus": [
         "Explains concepts and supports practice suited to each learner's needs."
       ],
@@ -83,7 +83,7 @@
       "slot": "occasions",
       "role": "occasions",
       "title": "Occasions and Activities Planner",
-      "name": "Theodore",
+      "name": "Matthew",
       "focus": [
         "Organizes birthdays, gifts, family activities, and celebration logistics."
       ],

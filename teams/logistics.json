@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "logistics-manager",
       "title": "Logistics Manager",
-      "name": "Reagan",
+      "name": "Elena",
       "focus": [
         "Sets delivery priorities, coordinates specialists, and owns the logistics plan and escalations."
       ],
@@ -32,7 +32,7 @@
       "slot": "transport-planner",
       "role": "transport-planner",
       "title": "Transport Planner",
-      "name": "Adalynn",
+      "name": "Ivy",
       "focus": [
         "Builds shipment schedules and compares routing and transport options."
       ],
@@ -49,7 +49,7 @@
       "slot": "vendors",
       "role": "vendors",
       "title": "Carrier and Supplier Coordinator",
-      "name": "Colton",
+      "name": "Asher",
       "focus": [
         "Compares service options and tracks carrier and supplier commitments."
       ],
@@ -83,7 +83,7 @@
       "slot": "project-documentation-coordinator",
       "role": "project-documentation-coordinator",
       "title": "Documentation Specialist",
-      "name": "Mary",
+      "name": "Skylar",
       "focus": [
         "Organizes shipment records and flags missing transport or customs paperwork."
       ],

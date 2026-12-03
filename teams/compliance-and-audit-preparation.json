@@ -66,7 +66,7 @@
       "slot": "control-review-analyst",
       "role": "control-review-analyst",
       "title": "Control Review Analyst",
-      "name": "Jade",
+      "name": "Kira",
       "focus": [
         "Compares documented controls with requirements and identifies gaps and inconsistencies."
       ],
@@ -83,7 +83,7 @@
       "slot": "remediation-planner",
       "role": "remediation-planner",
       "title": "Remediation Planner",
-      "name": "Evelyn",
+      "name": "Isabella",
       "focus": [
         "Tracks corrective actions, owners, deadlines, and unresolved review questions."
       ],
