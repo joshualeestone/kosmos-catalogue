@@ -32,7 +32,7 @@
       "slot": "maintenance",
       "role": "maintenance",
       "title": "Maintenance Coordinator",
-      "name": "Molly",
+      "name": "Rose",
       "focus": [
         "Organizes upkeep schedules, service-provider research, and repair follow-ups."
       ],
@@ -49,7 +49,7 @@
       "slot": "meals",
       "role": "meals",
       "title": "Meal and Grocery Planner",
-      "name": "Carter",
+      "name": "Owen",
       "focus": [
         "Builds meal plans, grocery lists, and food-preparation schedules."
       ],
@@ -66,7 +66,7 @@
       "slot": "budget",
       "role": "budget",
       "title": "Household Budget Organizer",
-      "name": "Brooklyn",
+      "name": "Piper",
       "focus": [
         "Tracks household costs, subscriptions, and upcoming expenses."
       ],
@@ -83,7 +83,7 @@
       "slot": "errands",
       "role": "shopper",
       "title": "Errands and Chores Coordinator",
-      "name": "Nova",
+      "name": "Maria",
       "focus": [
         "Organizes shopping, chores, recurring tasks, and shared assignments."
       ],

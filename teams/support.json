@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "cxlead",
       "title": "Head of Customer Experience",
-      "name": "Josie",
+      "name": "Ada",
       "focus": [
         "Sets service priorities, coordinates escalations, and reviews resolution quality."
       ],
@@ -32,7 +32,7 @@
       "slot": "support",
       "role": "support",
       "title": "Support Specialist",
-      "name": "Valerie",
+      "name": "Nicole",
       "focus": [
         "Triages incoming inquiries and prepares accurate, context-specific responses."
       ],
@@ -66,7 +66,7 @@
       "slot": "csm",
       "role": "csm",
       "title": "Customer Success Liaison",
-      "name": "Thea",
+      "name": "Helena",
       "focus": [
         "Coordinates follow-through when support issues affect onboarding or account goals."
       ],
@@ -83,7 +83,7 @@
       "slot": "voc",
       "role": "voc",
       "title": "Feedback Analyst",
-      "name": "Sawyer",
+      "name": "Weston",
       "focus": [
         "Finds recurring issues and recommends service, documentation, or product improvements."
       ],

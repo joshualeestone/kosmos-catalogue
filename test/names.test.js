@@ -9,7 +9,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { soundKey, teamClash, catalogueClash, nameProblems } = require('../lib/names');
+const { soundKey, teamClash, catalogueClash, skipped, nameProblems } = require('../lib/names');
 
 const REPO = path.join(__dirname, '..');
 const POOL = JSON.parse(fs.readFileSync(path.join(REPO, 'names-us.json'), 'utf8'));
@@ -22,14 +22,20 @@ test('every member\'s name keeps the rules', () => {
 });
 
 test('spellings of one name, and rhymes, are caught', () => {
-  for (const [a, b] of [['Grayson', 'Greyson'], ['Jackson', 'Jaxson'], ['Layla', 'Leila'], ['Ximena', 'Jimena'], ['Zoe', 'Zoey'], ['Sara', 'Sarah'], ['Reagan', 'Raegan'], ['Rylee', 'Ryleigh'], ['Aaliyah', 'Aliyah']]) {
+  for (const [a, b] of [['Grayson', 'Greyson'], ['Jackson', 'Jaxson'], ['Layla', 'Leila'], ['Ximena', 'Jimena'], ['Zoe', 'Zoey'], ['Sara', 'Sarah'], ['Reagan', 'Raegan'], ['Rylee', 'Ryleigh'], ['Aaliyah', 'Aliyah'],
+    ['Aiden', 'Aidan'], ['Kira', 'Keira'], ['Adeline', 'Adalynn'], ['Kayden', 'Caden'], ['Hailey', 'Haley'], ['Steven', 'Stephen'],
+    ['Sean', 'Shawn'], ['Emily', 'Emely'], ['Vivian', 'Vivienne'], ['Quinn', 'Kwinn']]) {
     assert.ok(catalogueClash(a, b), `${a} and ${b} (${soundKey(a)}, ${soundKey(b)})`);
   }
-  for (const [a, b] of [['Camila', 'Khalil'], ['Omar', 'Amir'], ['Ethan', 'Ryan'], ['Riley', 'Ellie'], ['Mia', 'Max']]) assert.ok(teamClash(a, b), `${a} and ${b}`);
+  for (const [a, b] of [['Camila', 'Khalil'], ['Omar', 'Amir'], ['Ethan', 'Ryan'], ['Riley', 'Ellie'], ['Mia', 'Max'], ['Aylin', 'Jaylen'],
+    ['Christopher', 'Kennedy'], ['Genevieve', 'Juliette'], ['Cecilia', 'Camila']]) assert.ok(teamClash(a, b), `${a} and ${b}`);
+  // A spelling of a skipped name is skipped too.
+  for (const n of ['Journee', 'Kailani', 'Vivian']) assert.ok(skipped(n, POOL), n);
+  assert.ok(!skipped('Emma', POOL));
   // Controls: different names pass, so the checks above could fail.
   assert.ok(!catalogueClash('Emma', 'Olivia') && !teamClash('Emma', 'Liam') && !teamClash('Noah', 'Grace'));
-  // Names one sound apart are different names, so the catalogue may hold both.
-  for (const [a, b] of [['Mia', 'Maya'], ['Ava', 'Eva'], ['Ethan', 'Evan'], ['Luna', 'Lena']]) assert.ok(!catalogueClash(a, b), `${a} and ${b}`);
+  // Different names keep different keys (the key is coarse, so some near names share one; these must not).
+  for (const [a, b] of [['Emma', 'Olivia'], ['Liam', 'Noah'], ['Grace', 'Sophia'], ['Ethan', 'Evan'], ['Lucas', 'Luca']]) assert.ok(!catalogueClash(a, b), `${a} and ${b}`);
 });
 
 test('a team breaking each rule is reported', () => {

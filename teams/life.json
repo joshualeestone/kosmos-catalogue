@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "cos",
       "title": "Personal Chief of Staff",
-      "name": "Claire",
+      "name": "Allison",
       "focus": [
         "Sets priorities with the person, delegates tasks, and reviews the weekly plan."
       ],
@@ -32,7 +32,7 @@
       "slot": "personal",
       "role": "personal",
       "title": "Inbox and Calendar Assistant",
-      "name": "Anthony",
+      "name": "Caleb",
       "focus": [
         "Organizes communications, drafts replies, and coordinates scheduling options."
       ],
@@ -49,7 +49,7 @@
       "slot": "health",
       "role": "healthadmin",
       "title": "Health Administration Assistant",
-      "name": "Grayson",
+      "name": "Hunter",
       "focus": [
         "Organizes appointments, forms, records, and routine health-related follow-ups."
       ],
@@ -66,7 +66,7 @@
       "slot": "personal-finance-organizer",
       "role": "personal-finance-organizer",
       "title": "Bills and Paperwork Organizer",
-      "name": "Lincoln",
+      "name": "Jeremiah",
       "focus": [
         "Tracks bills, recurring expenses, and paperwork needing the person's attention."
       ],
@@ -83,7 +83,7 @@
       "slot": "travel",
       "role": "travel",
       "title": "Travel and Errands Planner",
-      "name": "Savannah",
+      "name": "Mackenzie",
       "focus": [
         "Researches travel, gifts, purchases, and practical errands."
       ],

@@ -74,11 +74,13 @@ male names by total births, 2015 to 2024, from the Social Security Administratio
 `names-us.json` here is a copy of the list Kosmos keeps, with its source and years, in
 `tools/names-us.json` in joshualeestone/kosmos; when that list changes, copy it here. A woman's
 portrait takes a name from the female list, a man's from the male list, and anyone else a name on
-both. Names on its `skip` list are never used: titles, brands, religious and virtue words, and the
-names of Kosmos's own agents. In one team no two names share a first letter or first sound (Camila
+both. Names on its `skip` list, spelled any way, are never used: titles, brands, religious and
+virtue words, a singer's name, and the names of Kosmos's own agents. In one team no two names share a first letter or first sound (Camila
 and Khalil), end the same way (Ethan and Ryan, Riley and Ellie), or have the same consonants
 (Omar and Amir). Across the whole catalogue no two names are spellings of one name (Grayson and Greyson,
-Layla and Leila), so teams made on one computer never hold two of one name. `node --test test/` checks all of
+Aiden and Aidan, Kira and Keira), so teams made on one computer never hold two of one name. The
+check is coarse on purpose: it also keeps some near names apart (Mia and Maya), which only narrows
+the choice. `node --test test/` checks all of
 this.
 
 ## Building and checking

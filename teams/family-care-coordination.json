@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "family",
       "title": "Family Care Coordinator",
-      "name": "Avery",
+      "name": "Lillian",
       "focus": [
         "Maintains the shared care plan, coordinates responsibilities, and highlights unresolved needs."
       ],
@@ -32,7 +32,7 @@
       "slot": "healthadmin",
       "role": "healthadmin",
       "title": "Appointments and Records Organizer",
-      "name": "Daniel",
+      "name": "Samuel",
       "focus": [
         "Organizes appointment logistics, provider information, and supplied care records."
       ],
@@ -49,7 +49,7 @@
       "slot": "care-schedule-planner",
       "role": "care-schedule-planner",
       "title": "Care Schedule Planner",
-      "name": "Logan",
+      "name": "Jack",
       "focus": [
         "Maps caregiver availability, task coverage, transport, and backup arrangements."
       ],
