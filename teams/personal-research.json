@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "researcher",
       "title": "Research Lead",
-      "name": "Jonathan",
+      "name": "Cameron",
       "focus": [
         "Defines the question, assigns research, and owns the final synthesis and uncertainty assessment."
       ],
@@ -32,7 +32,7 @@
       "slot": "researcher",
       "role": "researcher",
       "title": "Source Researcher",
-      "name": "Cooper",
+      "name": "Sawyer",
       "focus": [
         "Finds relevant primary sources and records evidence and disagreements."
       ],
@@ -49,7 +49,7 @@
       "slot": "evidence-reviewer",
       "role": "evidence-reviewer",
       "title": "Evidence Reviewer and Explainer",
-      "name": "Autumn",
+      "name": "Annabelle",
       "focus": [
         "Checks claims and citations and turns findings into an accessible explanation."
       ],

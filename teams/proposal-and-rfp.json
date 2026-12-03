@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "proposal-manager",
       "title": "Proposal Manager",
-      "name": "Maria",
+      "name": "Sloane",
       "focus": [
         "Owns the response schedule, assigns sections, and reviews the final submission package."
       ],
@@ -32,7 +32,7 @@
       "slot": "researcher",
       "role": "researcher",
       "title": "Requirements Analyst",
-      "name": "Axel",
+      "name": "Otto",
       "focus": [
         "Extracts requirements, scoring criteria, deadlines, and response instructions."
       ],
@@ -66,7 +66,7 @@
       "slot": "proposal-cost-analyst",
       "role": "proposal-cost-analyst",
       "title": "Commercial Analyst",
-      "name": "Otto",
+      "name": "Max",
       "focus": [
         "Builds pricing schedules and checks assumptions and commercial consistency."
       ],
@@ -83,7 +83,7 @@
       "slot": "proposal-reviewer",
       "role": "proposal-reviewer",
       "title": "Proposal Reviewer",
-      "name": "Luciana",
+      "name": "Alexis",
       "focus": [
         "Checks completeness, evidence, cross-references, and adherence to requested formats."
       ],

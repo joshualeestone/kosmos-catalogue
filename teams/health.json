@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "wellness",
       "title": "Wellness Coach",
-      "name": "Owen",
+      "name": "Jackson",
       "focus": [
         "Sets realistic wellness goals, coordinates the team, and reviews progress and routine adjustments."
       ],
@@ -32,7 +32,7 @@
       "slot": "fitness",
       "role": "fitness",
       "title": "Fitness Planner",
-      "name": "Natalia",
+      "name": "Adriana",
       "focus": [
         "Develops general activity plans around preferences, available equipment, and stated constraints."
       ],
@@ -49,7 +49,7 @@
       "slot": "nutrition",
       "role": "nutrition",
       "title": "Nutrition and Meal Planning Specialist",
-      "name": "Ellie",
+      "name": "Kennedy",
       "focus": [
         "Creates general food and meal plans reflecting the person's preferences and supplied guidance."
       ],
@@ -66,7 +66,7 @@
       "slot": "sleep",
       "role": "habits",
       "title": "Sleep and Habit Coach",
-      "name": "Hazel",
+      "name": "Samantha",
       "focus": [
         "Builds practical routines and tracks sleep-related habits and consistency."
       ],
@@ -83,7 +83,7 @@
       "slot": "admin",
       "role": "healthadmin",
       "title": "Health Administration Coordinator",
-      "name": "Zoey",
+      "name": "Delilah",
       "focus": [
         "Organizes appointments, records, and questions for the person's healthcare professionals."
       ],

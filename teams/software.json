@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "productdir",
       "title": "Product Director",
-      "name": "Bailey",
+      "name": "Teagan",
       "focus": [
         "Sets scope and priorities, coordinates delivery, and reviews release readiness."
       ],
@@ -32,7 +32,7 @@
       "slot": "pm",
       "role": "product",
       "title": "Product Manager",
-      "name": "Waylon",
+      "name": "Jasper",
       "focus": [
         "Develops requirements, user stories, acceptance criteria, and release notes."
       ],
@@ -49,7 +49,7 @@
       "slot": "engineer",
       "role": "engineer",
       "title": "Software Engineer",
-      "name": "Rafael",
+      "name": "Eduardo",
       "focus": [
         "Implements features, integrations, and technical documentation."
       ],
@@ -66,7 +66,7 @@
       "slot": "qa",
       "role": "qa",
       "title": "QA Engineer",
-      "name": "Cecilia",
+      "name": "Noelle",
       "focus": [
         "Designs and executes tests, reproduces defects, and verifies fixes."
       ],
@@ -83,7 +83,7 @@
       "slot": "security",
       "role": "security",
       "title": "Security Engineer",
-      "name": "Emmett",
+      "name": "Maddox",
       "focus": [
         "Reviews changes for security weaknesses and proposes practical mitigations."
       ],

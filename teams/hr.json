@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "hrlead",
       "title": "Head of People",
-      "name": "Theodore",
+      "name": "John",
       "focus": [
         "Sets people-work priorities, coordinates the team, and reviews employee-facing materials."
       ],
@@ -32,7 +32,7 @@
       "slot": "recruiting",
       "role": "recruiting",
       "title": "Recruiting Coordinator",
-      "name": "Willow",
+      "name": "Melanie",
       "focus": [
         "Drafts role descriptions, structures interview plans, and organizes candidate information."
       ],
@@ -49,7 +49,7 @@
       "slot": "onboarding",
       "role": "onboarding",
       "title": "Employee Onboarding Specialist",
-      "name": "Eliana",
+      "name": "Kaylee",
       "focus": [
         "Creates onboarding schedules, checklists, and first-month guidance."
       ],
@@ -66,7 +66,7 @@
       "slot": "policy",
       "role": "policy",
       "title": "People Policy Specialist",
-      "name": "Gabriel",
+      "name": "Asher",
       "focus": [
         "Organizes policy drafts and tracks questions for the employer's HR or legal advisers."
       ],
@@ -83,7 +83,7 @@
       "slot": "training",
       "role": "training",
       "title": "Learning and Development Specialist",
-      "name": "Dylan",
+      "name": "Robert",
       "focus": [
         "Builds training plans, learning resources, and development follow-ups."
       ],

@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "localization-lead",
       "title": "Localization Lead",
-      "name": "Esther",
+      "name": "Angelina",
       "focus": [
         "Defines languages, scope, terminology standards, and review priorities, and coordinates delivery."
       ],
@@ -49,7 +49,7 @@
       "slot": "cultural-adaptation-specialist",
       "role": "cultural-adaptation-specialist",
       "title": "Cultural Adaptation Specialist",
-      "name": "Brooks",
+      "name": "Enzo",
       "focus": [
         "Adapts examples, phrasing, formats, and tone for the target audience."
       ],
@@ -66,7 +66,7 @@
       "slot": "translator-2",
       "role": "translator",
       "title": "Localization QA Specialist",
-      "name": "Harrison",
+      "name": "Graham",
       "focus": [
         "Checks terminology, consistency, formatting, and content fit in the final context."
       ],
