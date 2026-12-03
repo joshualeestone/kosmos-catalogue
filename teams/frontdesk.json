@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "officemgr",
       "title": "Office Manager",
-      "name": "Madison",
+      "name": "Avery",
       "focus": [
         "Sets service priorities, coordinates the front-office workflow, and reviews unresolved issues."
       ],
@@ -32,7 +32,7 @@
       "slot": "booking",
       "role": "booking",
       "title": "Booking Coordinator",
-      "name": "Joseph",
+      "name": "Matthew",
       "focus": [
         "Organizes appointments, availability, reminders, and scheduling-change options."
       ],
@@ -83,7 +83,7 @@
       "slot": "books",
       "role": "books",
       "title": "Office Bookkeeper",
-      "name": "Alana",
+      "name": "Eleanor",
       "focus": [
         "Organizes receipts, invoice drafts, payment records, and billing follow-ups."
       ],
