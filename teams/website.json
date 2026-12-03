@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "webdir",
       "title": "Website Lead",
-      "name": "Abel",
+      "name": "Aidan",
       "focus": [
         "Defines the site brief, coordinates specialists, and reviews delivery and maintenance priorities."
       ],
@@ -32,7 +32,7 @@
       "slot": "design",
       "role": "webdesign",
       "title": "Web Designer",
-      "name": "Mckenna",
+      "name": "Reese",
       "focus": [
         "Creates site structure, layouts, visual design, and interaction specifications."
       ],
@@ -49,7 +49,7 @@
       "slot": "copy",
       "role": "copy",
       "title": "Website Copywriter",
-      "name": "Raegan",
+      "name": "Genevieve",
       "focus": [
         "Writes page copy, navigation labels, and calls to action."
       ],
@@ -66,7 +66,7 @@
       "slot": "dev",
       "role": "webdev",
       "title": "Web Developer",
-      "name": "Talia",
+      "name": "Kimberly",
       "focus": [
         "Implements pages, functionality, integrations, and technical maintenance."
       ],
@@ -83,7 +83,7 @@
       "slot": "seo",
       "role": "seo",
       "title": "Website SEO Specialist",
-      "name": "Harlow",
+      "name": "Juliette",
       "focus": [
         "Plans search-focused architecture, metadata, and on-page optimization."
       ],
@@ -100,7 +100,7 @@
       "slot": "qa",
       "role": "qa",
       "title": "Website Tester",
-      "name": "Walker",
+      "name": "Nathaniel",
       "focus": [
         "Checks functionality, responsive layouts, accessibility, and release readiness."
       ],

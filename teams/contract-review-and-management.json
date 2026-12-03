@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "legal",
       "title": "Contract Operations Lead",
-      "name": "James",
+      "name": "Kian",
       "focus": [
         "Coordinates review, prioritizes open issues, and prepares the final summary for the person and counsel."
       ],
@@ -32,7 +32,7 @@
       "slot": "terms-obligations-analyst",
       "role": "terms-obligations-analyst",
       "title": "Terms and Obligations Analyst",
-      "name": "Miriam",
+      "name": "Amina",
       "focus": [
         "Extracts dates, deliverables, payment terms, responsibilities, and renewal conditions."
       ],
@@ -49,7 +49,7 @@
       "slot": "legal",
       "role": "legal",
       "title": "Contract Comparison Specialist",
-      "name": "Dominic",
+      "name": "Luca",
       "focus": [
         "Compares versions and flags changed language, inconsistencies, and negotiation questions."
       ],

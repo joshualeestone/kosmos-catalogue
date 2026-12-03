@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "researcher",
       "title": "Property Research Lead",
-      "name": "Tyler",
+      "name": "Parker",
       "focus": [
         "Sets investment criteria, coordinates analysis, and owns the property comparison."
       ],
@@ -32,7 +32,7 @@
       "slot": "real-estate-specialist",
       "role": "real-estate-specialist",
       "title": "Market and Property Researcher",
-      "name": "Rosalie",
+      "name": "Isabelle",
       "focus": [
         "Researches local conditions, comparable properties, rents, and property characteristics."
       ],
@@ -49,7 +49,7 @@
       "slot": "finance",
       "role": "finance",
       "title": "Property Financial Analyst",
-      "name": "Gavin",
+      "name": "Max",
       "focus": [
         "Models income, expenses, financing assumptions, vacancy, and sensitivity scenarios."
       ],
@@ -66,7 +66,7 @@
       "slot": "purchase-diligence-organizer",
       "role": "purchase-diligence-organizer",
       "title": "Property Diligence Coordinator",
-      "name": "Olive",
+      "name": "Lyla",
       "focus": [
         "Organizes inspection records, operating documents, and questions for local professionals."
       ],

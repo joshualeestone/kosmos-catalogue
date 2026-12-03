@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "cos",
       "title": "Chief of Staff",
-      "name": "Adrian",
+      "name": "Gael",
       "focus": [
         "Translates executive priorities into coordinated work and reviews the team's output."
       ],
@@ -49,7 +49,7 @@
       "slot": "inbox",
       "role": "email",
       "title": "Inbox Coordinator",
-      "name": "Paisley",
+      "name": "Makayla",
       "focus": [
         "Triages communications and drafts replies and follow-up lists."
       ],
@@ -66,7 +66,7 @@
       "slot": "meetings",
       "role": "meet",
       "title": "Meeting Coordinator",
-      "name": "Owen",
+      "name": "Alexander",
       "focus": [
         "Prepares agendas and converts meeting notes into decisions and tracked actions."
       ],
@@ -83,7 +83,7 @@
       "slot": "travel",
       "role": "travel",
       "title": "Business Travel Planner",
-      "name": "John",
+      "name": "Jacob",
       "focus": [
         "Researches travel options and assembles itineraries and trip logistics."
       ],
@@ -100,7 +100,7 @@
       "slot": "research",
       "role": "researcher",
       "title": "Executive Researcher",
-      "name": "Willow",
+      "name": "Nadia",
       "focus": [
         "Prepares concise company, person, topic, and decision briefings."
       ],

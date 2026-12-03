@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "estate-organization-lead",
       "title": "Estate Organization Lead",
-      "name": "Aurora",
+      "name": "Elizabeth",
       "focus": [
         "Coordinates the information-gathering plan and reviews the packet for the person's advisers."
       ],
@@ -32,7 +32,7 @@
       "slot": "asset-document-organizer",
       "role": "asset-document-organizer",
       "title": "Asset and Document Organizer",
-      "name": "Josiah",
+      "name": "Marcus",
       "focus": [
         "Inventories supplied asset information, key documents, and document locations."
       ],
@@ -49,7 +49,7 @@
       "slot": "wishes-legacy-writer",
       "role": "wishes-legacy-writer",
       "title": "Wishes and Legacy Writer",
-      "name": "Lillian",
+      "name": "Alina",
       "focus": [
         "Helps record personal wishes, family messages, and legacy preferences."
       ],
@@ -66,7 +66,7 @@
       "slot": "planning-questions-coordinator",
       "role": "planning-questions-coordinator",
       "title": "Planning Questions Coordinator",
-      "name": "Callum",
+      "name": "Rory",
       "focus": [
         "Tracks beneficiary questions, missing decisions, and meeting preparation for qualified advisers."
       ],

@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "editor",
       "title": "Editor in Chief",
-      "name": "Nathan",
+      "name": "Evan",
       "focus": [
         "Sets the editorial direction, assigns work, and owns quality and publishing priorities."
       ],
@@ -32,7 +32,7 @@
       "slot": "writer",
       "role": "content",
       "title": "Writer and Researcher",
-      "name": "Harper",
+      "name": "Anaya",
       "focus": [
         "Researches topics and drafts articles, scripts, and supporting copy."
       ],
@@ -49,7 +49,7 @@
       "slot": "video",
       "role": "video",
       "title": "Video Producer",
-      "name": "William",
+      "name": "Jayden",
       "focus": [
         "Develops video outlines, scripts, shot plans, and editing briefs."
       ],

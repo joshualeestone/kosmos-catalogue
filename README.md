@@ -76,9 +76,9 @@ male names by total births, 2015 to 2024, from the Social Security Administratio
 portrait takes a name from the female list, a man's from the male list, and anyone else a name on
 both. Names on its `skip` list are never used: titles, brands, religious and virtue words, and the
 names of Kosmos's own agents. In one team no two names share a first letter or first sound (Camila
-and Khalil), end in the same sound (Ethan and Ryan, Riley and Ellie), or have the same consonants
-(Omar and Amir). Across the whole catalogue no two names sound alike (Grayson and Greyson, Layla and
-Leila), so teams made on one computer never hold two of one name. `node --test test/` checks all of
+and Khalil), end the same way (Ethan and Ryan, Riley and Ellie), or have the same consonants
+(Omar and Amir). Across the whole catalogue no two names are spellings of one name (Grayson and Greyson,
+Layla and Leila), so teams made on one computer never hold two of one name. `node --test test/` checks all of
 this.
 
 ## Building and checking
