@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "search-conversion-lead",
       "title": "Search and Conversion Lead",
-      "name": "Jameson",
+      "name": "Damian",
       "focus": [
         "Prioritizes search and conversion work and reviews proposed changes and results."
       ],
@@ -32,7 +32,7 @@
       "slot": "researcher",
       "role": "researcher",
       "title": "Search Researcher",
-      "name": "Maxwell",
+      "name": "Arthur",
       "focus": [
         "Maps search intent, keyword opportunities, and competing content."
       ],
@@ -49,7 +49,7 @@
       "slot": "seo",
       "role": "seo",
       "title": "Technical SEO Specialist",
-      "name": "Brynlee",
+      "name": "Phoebe",
       "focus": [
         "Reviews crawlability, indexing, site structure, and technical issues."
       ],
@@ -66,7 +66,7 @@
       "slot": "content-optimization-specialist",
       "role": "content-optimization-specialist",
       "title": "Content Optimization Specialist",
-      "name": "Sage",
+      "name": "Tessa",
       "focus": [
         "Improves page structure, internal links, and search-focused copy."
       ],
@@ -83,7 +83,7 @@
       "slot": "conversion-analyst",
       "role": "conversion-analyst",
       "title": "Conversion Analyst",
-      "name": "Thiago",
+      "name": "Miguel",
       "focus": [
         "Studies visitor behavior and designs landing-page and funnel experiments."
       ],

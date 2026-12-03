@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "startup-planning-lead",
       "title": "Startup Planning Lead",
-      "name": "Makayla",
+      "name": "Kiara",
       "focus": [
         "Coordinates the business plan and resolves assumptions and priorities with the founder."
       ],
@@ -32,7 +32,7 @@
       "slot": "market-analyst",
       "role": "market-analyst",
       "title": "Market Validation Researcher",
-      "name": "Ezra",
+      "name": "Ethan",
       "focus": [
         "Studies customer needs, competition, and evidence of demand."
       ],
@@ -49,7 +49,7 @@
       "slot": "business-model-analyst",
       "role": "business-model-analyst",
       "title": "Business Model Designer",
-      "name": "Connor",
+      "name": "Brody",
       "focus": [
         "Defines the offer, route to market, revenue model, and operating requirements."
       ],
@@ -66,7 +66,7 @@
       "slot": "finance",
       "role": "finance",
       "title": "Startup Financial Analyst",
-      "name": "Jason",
+      "name": "Noah",
       "focus": [
         "Builds startup-cost, revenue, cash-flow, and funding scenarios."
       ],
@@ -83,7 +83,7 @@
       "slot": "execution-planner",
       "role": "execution-planner",
       "title": "Launch Roadmap Planner",
-      "name": "Fiona",
+      "name": "Maeve",
       "focus": [
         "Turns the plan into milestones, resource needs, and initial operating checklists."
       ],

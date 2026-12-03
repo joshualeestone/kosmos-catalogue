@@ -32,7 +32,7 @@
       "slot": "design",
       "role": "webdesign",
       "title": "Web Designer",
-      "name": "Angela",
+      "name": "Dahlia",
       "focus": [
         "Creates site structure, layouts, visual design, and interaction specifications."
       ],
@@ -49,7 +49,7 @@
       "slot": "copy",
       "role": "copy",
       "title": "Website Copywriter",
-      "name": "Rebecca",
+      "name": "Jessica",
       "focus": [
         "Writes page copy, navigation labels, and calls to action."
       ],
@@ -66,7 +66,7 @@
       "slot": "dev",
       "role": "webdev",
       "title": "Web Developer",
-      "name": "Blake",
+      "name": "Celeste",
       "focus": [
         "Implements pages, functionality, integrations, and technical maintenance."
       ],
@@ -83,7 +83,7 @@
       "slot": "seo",
       "role": "seo",
       "title": "Website SEO Specialist",
-      "name": "Dakota",
+      "name": "Laura",
       "focus": [
         "Plans search-focused architecture, metadata, and on-page optimization."
       ],
@@ -100,7 +100,7 @@
       "slot": "qa",
       "role": "qa",
       "title": "Website Tester",
-      "name": "Walker",
+      "name": "Bryce",
       "focus": [
         "Checks functionality, responsive layouts, accessibility, and release readiness."
       ],

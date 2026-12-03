@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "personal-coach",
       "title": "Learning Coach",
-      "name": "Anthony",
+      "name": "Jonathan",
       "focus": [
         "Sets learning goals, coordinates instruction, and adjusts the plan based on progress."
       ],
@@ -32,7 +32,7 @@
       "slot": "tutor",
       "role": "tutor",
       "title": "Subject Tutor",
-      "name": "Quinn",
+      "name": "Margaret",
       "focus": [
         "Explains concepts and works through examples at the learner's level."
       ],
@@ -49,7 +49,7 @@
       "slot": "tutor-2",
       "role": "tutor",
       "title": "Practice and Assessment Designer",
-      "name": "Hadley",
+      "name": "Charlie",
       "focus": [
         "Creates exercises, quizzes, and feedback that reveal understanding and gaps."
       ],

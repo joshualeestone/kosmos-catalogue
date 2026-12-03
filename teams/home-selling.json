@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "home-sale-coordinator",
       "title": "Home Sale Coordinator",
-      "name": "Aiden",
+      "name": "Hudson",
       "focus": [
         "Sets preparation priorities, coordinates specialists, and tracks the sale plan."
       ],
@@ -32,7 +32,7 @@
       "slot": "real-estate-specialist",
       "role": "real-estate-specialist",
       "title": "Market Comparison Researcher",
-      "name": "Lydia",
+      "name": "Mackenzie",
       "focus": [
         "Researches comparable listings and sales and summarizes pricing considerations."
       ],
@@ -49,7 +49,7 @@
       "slot": "home-preparation-planner",
       "role": "home-preparation-planner",
       "title": "Home Preparation Planner",
-      "name": "Christopher",
+      "name": "Cooper",
       "focus": [
         "Organizes repair, staging, photography, and vendor checklists."
       ],
@@ -66,7 +66,7 @@
       "slot": "listing-transaction-organizer",
       "role": "listing-transaction-organizer",
       "title": "Listing and Transaction Organizer",
-      "name": "Julia",
+      "name": "Remi",
       "focus": [
         "Drafts listing materials and tracks showing feedback, offers, and document milestones."
       ],

@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "cxlead",
       "title": "Head of Customer Experience",
-      "name": "Ada",
+      "name": "Giselle",
       "focus": [
         "Sets service priorities, coordinates escalations, and reviews resolution quality."
       ],
@@ -32,7 +32,7 @@
       "slot": "support",
       "role": "support",
       "title": "Support Specialist",
-      "name": "Nicole",
+      "name": "Saylor",
       "focus": [
         "Triages incoming inquiries and prepares accurate, context-specific responses."
       ],
@@ -83,7 +83,7 @@
       "slot": "voc",
       "role": "voc",
       "title": "Feedback Analyst",
-      "name": "Weston",
+      "name": "Braxton",
       "focus": [
         "Finds recurring issues and recommends service, documentation, or product improvements."
       ],

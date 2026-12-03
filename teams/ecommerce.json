@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "ecom",
       "title": "E-commerce Manager",
-      "name": "Bryan",
+      "name": "Nathan",
       "focus": [
         "Sets store priorities, coordinates work, and reviews performance and operational issues."
       ],
@@ -49,7 +49,7 @@
       "slot": "orders",
       "role": "orders",
       "title": "Orders and Returns Coordinator",
-      "name": "Michael",
+      "name": "Samuel",
       "focus": [
         "Tracks order exceptions, returns, and fulfillment follow-through."
       ],
@@ -66,7 +66,7 @@
       "slot": "stock",
       "role": "inventory",
       "title": "Inventory Specialist",
-      "name": "Violet",
+      "name": "Zoey",
       "focus": [
         "Monitors stock records, availability, and replenishment needs."
       ],
@@ -83,7 +83,7 @@
       "slot": "ads",
       "role": "ppc",
       "title": "E-commerce Advertising Specialist",
-      "name": "Zoey",
+      "name": "Hannah",
       "focus": [
         "Plans promotional campaigns and analyzes store advertising performance."
       ],
@@ -100,7 +100,7 @@
       "slot": "support",
       "role": "support",
       "title": "Customer Support Specialist",
-      "name": "Jacob",
+      "name": "Levi",
       "focus": [
         "Drafts responses to product, order, delivery, and return inquiries."
       ],

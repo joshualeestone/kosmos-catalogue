@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "emailmkt",
       "title": "Email Marketing Lead",
-      "name": "Nadia",
+      "name": "Selena",
       "focus": [
         "Owns the campaign plan, coordinates production, and reviews launch readiness and results."
       ],
@@ -32,7 +32,7 @@
       "slot": "audience-lifecycle-strategist",
       "role": "audience-lifecycle-strategist",
       "title": "Audience and Lifecycle Strategist",
-      "name": "Sebastian",
+      "name": "Matias",
       "focus": [
         "Defines segments, customer journeys, and campaign triggers."
       ],
@@ -66,7 +66,7 @@
       "slot": "design",
       "role": "design",
       "title": "Email Designer and Builder",
-      "name": "Hazel",
+      "name": "Aurora",
       "focus": [
         "Creates layouts and assembles responsive email templates."
       ],
@@ -83,7 +83,7 @@
       "slot": "qa",
       "role": "qa",
       "title": "Deliverability and QA Specialist",
-      "name": "Matthew",
+      "name": "Logan",
       "focus": [
         "Checks rendering, links, list hygiene, and sending configuration."
       ],
@@ -100,7 +100,7 @@
       "slot": "performance-analyst",
       "role": "performance-analyst",
       "title": "Performance Analyst",
-      "name": "Aurora",
+      "name": "Natalie",
       "focus": [
         "Reports campaign outcomes and recommends the next experiments."
       ],
