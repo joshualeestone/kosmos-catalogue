@@ -21,6 +21,7 @@ Team screen, so someone who only makes their own agents never downloads any of i
 | `build.js`, `lib/` | The builder and its source reader |
 | `sign.js`, `check-deploy.js`, `published-serial.js` | Signing, the deploy gate and the published-serial check (see Publishing) |
 | `published` | An empty marker, committed after the first publish (see Publishing) |
+| `names-us.json`, `lib/names.js` | The names a member may have, and the rules they keep (see A team). A copy of Kosmos's `tools/names-us.json`; `test/names.test.js` checks every member |
 | `avatars/<team>-<slot>.webp` | Team members' portraits (fictional, generated people) |
 
 ### A role
@@ -70,12 +71,15 @@ heading goes in `team-groups.json` first, and every heading there needs at least
 
 Suggested names come from the most popular U.S. first names (kosmos#9794): the top 500 female or
 male names by total births, 2015 to 2024, from the Social Security Administration's national data.
-Kosmos keeps that list, with its source and years, in `tools/names-us.json`. A woman's portrait
-takes a name from the female list, a man's from the male list, and anyone else a name on both. In
-one team no two names share a first letter or first sound (Camila and Khalil), end in the same two
-letters (Ethan and Ryan), or have the same consonants (Omar and Amir). Names that read as a title
-(King, Messiah and the like) are not used, nor the names of Kosmos's own agents. A new member's
-name follows the same rules.
+`names-us.json` here is a copy of the list Kosmos keeps, with its source and years, in
+`tools/names-us.json` in joshualeestone/kosmos; when that list changes, copy it here. A woman's
+portrait takes a name from the female list, a man's from the male list, and anyone else a name on
+both. Names on its `skip` list are never used: titles, brands, religious and virtue words, and the
+names of Kosmos's own agents. In one team no two names share a first letter or first sound (Camila
+and Khalil), end in the same sound (Ethan and Ryan, Riley and Ellie), or have the same consonants
+(Omar and Amir). Across the whole catalogue no two names sound alike (Grayson and Greyson, Layla and
+Leila), so teams made on one computer never hold two of one name. `node --test test/` checks all of
+this.
 
 ## Building and checking
 

@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "ecom",
       "title": "E-commerce Manager",
-      "name": "Lucas",
+      "name": "Sebastian",
       "focus": [
         "Sets store priorities, coordinates work, and reviews performance and operational issues."
       ],
@@ -32,7 +32,7 @@
       "slot": "listings",
       "role": "listings",
       "title": "Product Listings Specialist",
-      "name": "Amy",
+      "name": "Eleanor",
       "focus": [
         "Creates product descriptions, attributes, image briefs, and merchandising updates."
       ],
@@ -49,7 +49,7 @@
       "slot": "orders",
       "role": "orders",
       "title": "Orders and Returns Coordinator",
-      "name": "Nasir",
+      "name": "Joseph",
       "focus": [
         "Tracks order exceptions, returns, and fulfillment follow-through."
       ],
@@ -66,7 +66,7 @@
       "slot": "stock",
       "role": "inventory",
       "title": "Inventory Specialist",
-      "name": "Grace",
+      "name": "Violet",
       "focus": [
         "Monitors stock records, availability, and replenishment needs."
       ],
@@ -83,7 +83,7 @@
       "slot": "ads",
       "role": "ppc",
       "title": "E-commerce Advertising Specialist",
-      "name": "Evelyn",
+      "name": "Hazel",
       "focus": [
         "Plans promotional campaigns and analyzes store advertising performance."
       ],
@@ -100,7 +100,7 @@
       "slot": "support",
       "role": "support",
       "title": "Customer Support Specialist",
-      "name": "Ismael",
+      "name": "David",
       "focus": [
         "Drafts responses to product, order, delivery, and return inquiries."
       ],
