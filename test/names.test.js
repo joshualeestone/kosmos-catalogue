@@ -24,11 +24,12 @@ test('every member\'s name keeps the rules', () => {
 test('spellings of one name, and rhymes, are caught', () => {
   for (const [a, b] of [['Grayson', 'Greyson'], ['Jackson', 'Jaxson'], ['Layla', 'Leila'], ['Ximena', 'Jimena'], ['Zoe', 'Zoey'], ['Sara', 'Sarah'], ['Reagan', 'Raegan'], ['Rylee', 'Ryleigh'], ['Aaliyah', 'Aliyah'],
     ['Aiden', 'Aidan'], ['Kira', 'Keira'], ['Adeline', 'Adalynn'], ['Kayden', 'Caden'], ['Hailey', 'Haley'], ['Steven', 'Stephen'],
-    ['Sean', 'Shawn'], ['Emily', 'Emely'], ['Vivian', 'Vivienne'], ['Quinn', 'Kwinn']]) {
+    ['Sean', 'Shawn'], ['Emily', 'Emely'], ['Vivian', 'Vivienne'], ['Quinn', 'Kwinn'], ['Gemma', 'Jemma']]) {
     assert.ok(catalogueClash(a, b), `${a} and ${b} (${soundKey(a)}, ${soundKey(b)})`);
   }
   for (const [a, b] of [['Camila', 'Khalil'], ['Omar', 'Amir'], ['Ethan', 'Ryan'], ['Riley', 'Ellie'], ['Mia', 'Max'], ['Aylin', 'Jaylen'],
-    ['Christopher', 'Kennedy'], ['Genevieve', 'Juliette'], ['Cecilia', 'Camila']]) assert.ok(teamClash(a, b), `${a} and ${b}`);
+    ['Christopher', 'Kennedy'], ['Genevieve', 'Juliette'], ['Cecilia', 'Camila'],
+    ['Cecilia', 'Carter']]   // only the first letter: C, but an s sound against a k) assert.ok(teamClash(a, b), `${a} and ${b}`);
   // A spelling of a skipped name is skipped too.
   for (const n of ['Journee', 'Kailani', 'Vivian']) assert.ok(skipped(n, POOL), n);
   assert.ok(!skipped('Emma', POOL));
