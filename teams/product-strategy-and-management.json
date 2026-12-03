@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "productdir",
       "title": "Head of Product",
-      "name": "Brayden",
+      "name": "Carson",
       "focus": [
         "Sets priorities, resolves tradeoffs, and owns the roadmap and product decisions."
       ],
@@ -32,7 +32,7 @@
       "slot": "researcher",
       "role": "researcher",
       "title": "Product Researcher",
-      "name": "Finley",
+      "name": "Rachel",
       "focus": [
         "Studies users, competitors, and evidence supporting potential features."
       ],
@@ -49,7 +49,7 @@
       "slot": "product",
       "role": "product",
       "title": "Requirements Specialist",
-      "name": "River",
+      "name": "Presley",
       "focus": [
         "Writes user stories, acceptance criteria, and implementation-ready specifications."
       ],
@@ -66,7 +66,7 @@
       "slot": "product-analyst",
       "role": "product-analyst",
       "title": "Product Analyst",
-      "name": "Max",
+      "name": "Giovanni",
       "focus": [
         "Defines success metrics and evaluates usage and experiment results."
       ],
@@ -83,7 +83,7 @@
       "slot": "execution-planner",
       "role": "execution-planner",
       "title": "Roadmap Coordinator",
-      "name": "Enzo",
+      "name": "August",
       "focus": [
         "Tracks dependencies, release scope, and stakeholder updates."
       ],

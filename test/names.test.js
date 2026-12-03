@@ -27,14 +27,14 @@ test('spellings of one name, and rhymes, are caught', () => {
     ['Sean', 'Shawn'], ['Emily', 'Emely'], ['Vivian', 'Vivienne'], ['Quinn', 'Kwinn'], ['Gemma', 'Jemma'],
     // A dropped vowel or a short form is still one name.
     ['Mackenzie', 'Mckenzie'], ['Katherine', 'Kathryn'], ['Elizabeth', 'Elisabeth'], ['Ezekiel', 'Ezequiel'], ['Margot', 'Margo'],
-    ['Josephine', 'Josefina'], ['Eduardo', 'Edwardo'], ['Alex', 'Alexander'], ['Theo', 'Theodore'], ['Max', 'Maxwell'], ['Lucas', 'Luca']]) {
+    ['Josephine', 'Josefina'], ['Eduardo', 'Edwardo'], ['Xander', 'Zander'], ['Enrique', 'Enrike'], ['Qamar', 'Kamar']]) {
     assert.ok(catalogueClash(a, b), `${a} and ${b} (${soundKey(a)}, ${soundKey(b)})`);
   }
   for (const [a, b] of [['Camila', 'Khalil'], ['Omar', 'Amir'], ['Ethan', 'Ryan'], ['Riley', 'Ellie'], ['Mia', 'Max'], ['Aylin', 'Jaylen'],
     ['Christopher', 'Kennedy'], ['Genevieve', 'Juliette'], ['Cecilia', 'Camila'],
     ['Cecilia', 'Carter'],
     // Each of these pairs only one rule catches: the first sound (Chr, Ph, Kn, soft C, X) or the same consonants.
-    ['Chloe', 'Kendra'], ['Phoebe', 'Fiona'], ['Knox', 'Nora'], ['Celia', 'Sadie'], ['Xander', 'Zara'], ['Gina', 'Jenna'], ['Sharon', 'Charlotte'],
+    ['Chloe', 'Kendra'], ['Phoebe', 'Fiona'], ['Knox', 'Nora'], ['Celia', 'Sadie'], ['Xander', 'Zara'], ['Gina', 'Jenna'], ['Sharon', 'Charlotte'], ['Wren', 'Riley'], ['Ximena', 'Jordan'],
     ['Amari', 'Omar']]) assert.ok(teamClash(a, b), `${a} and ${b}`);   // Cecilia and Carter: only the first letter (an s sound against a k)
   // A spelling of a skipped name is skipped too.
   for (const n of ['Journee', 'Kailani', 'Vivian']) assert.ok(skipped(n, POOL), n);
@@ -42,7 +42,9 @@ test('spellings of one name, and rhymes, are caught', () => {
   // Controls: different names pass, so the checks above could fail.
   assert.ok(!catalogueClash('Emma', 'Olivia') && !teamClash('Emma', 'Liam') && !teamClash('Noah', 'Grace'));
   // Different names keep different keys (the key is coarse, so some near names share one; these must not).
-  for (const [a, b] of [['Emma', 'Olivia'], ['Liam', 'Noah'], ['Grace', 'Sophia'], ['Ethan', 'Evan'], ['Harper', 'Hazel']]) assert.ok(!catalogueClash(a, b), `${a} and ${b}`);
+  for (const [a, b] of [['Emma', 'Olivia'], ['Liam', 'Noah'], ['Grace', 'Sophia'], ['Ethan', 'Evan'], ['Harper', 'Hazel'],
+    // A short form or another language's form is a different name.
+    ['Kate', 'Katherine'], ['Alex', 'Alexander'], ['Alejandro', 'Alexander'], ['Xavier', 'Javier']]) assert.ok(!catalogueClash(a, b), `${a} and ${b}`);
 });
 
 test('a team breaking each rule is reported', () => {

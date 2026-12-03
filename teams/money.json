@@ -49,7 +49,7 @@
       "slot": "bills",
       "role": "subscriptions",
       "title": "Subscriptions Auditor",
-      "name": "Juliette",
+      "name": "Summer",
       "focus": [
         "Reviews recurring charges and prepares cancellation, renewal, and comparison options."
       ],
@@ -66,7 +66,7 @@
       "slot": "tax",
       "role": "taxprep",
       "title": "Tax Records Organizer",
-      "name": "Ariel",
+      "name": "Anastasia",
       "focus": [
         "Collects tax-related documents and maintains questions for the tax preparer."
       ],
@@ -83,7 +83,7 @@
       "slot": "invest",
       "role": "investing",
       "title": "Investment Research Analyst",
-      "name": "Brooks",
+      "name": "Vincent",
       "focus": [
         "Compares investment features, costs, diversification, and scenarios for the person's review."
       ],

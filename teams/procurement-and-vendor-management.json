@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "vendors",
       "title": "Procurement Manager",
-      "name": "Carson",
+      "name": "Roman",
       "focus": [
         "Defines purchasing criteria, coordinates evaluations, and owns vendor recommendations."
       ],
@@ -49,7 +49,7 @@
       "slot": "vendors",
       "role": "vendors",
       "title": "Bid and Cost Analyst",
-      "name": "Rosalie",
+      "name": "Blakely",
       "focus": [
         "Compares bids, total costs, assumptions, and commercial tradeoffs."
       ],
@@ -66,7 +66,7 @@
       "slot": "vendors-2",
       "role": "vendors",
       "title": "Vendor Coordinator",
-      "name": "Gemma",
+      "name": "Ember",
       "focus": [
         "Tracks service commitments, renewal dates, performance issues, and follow-ups."
       ],
