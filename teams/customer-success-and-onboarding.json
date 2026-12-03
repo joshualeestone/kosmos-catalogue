@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "csm",
       "title": "Head of Customer Success",
-      "name": "Chaiwat",
+      "name": "Nathan",
       "focus": [
         "Sets customer success plans, coordinates specialists, and owns account priorities."
       ],
@@ -32,7 +32,7 @@
       "slot": "csm",
       "role": "csm",
       "title": "Onboarding Specialist",
-      "name": "Guadalupe",
+      "name": "Camila",
       "focus": [
         "Builds kickoff materials, setup checklists, and first-value milestones."
       ],
@@ -49,7 +49,7 @@
       "slot": "training",
       "role": "training",
       "title": "Adoption and Training Specialist",
-      "name": "Tanvir",
+      "name": "Khalil",
       "focus": [
         "Creates enablement materials and identifies barriers to product use."
       ],
@@ -66,7 +66,7 @@
       "slot": "data",
       "role": "data",
       "title": "Account Health Analyst",
-      "name": "Latoya",
+      "name": "Aaliyah",
       "focus": [
         "Reviews usage, feedback, and agreed success measures for signs of risk."
       ],
@@ -83,7 +83,7 @@
       "slot": "csm-2",
       "role": "csm",
       "title": "Renewal and Growth Coordinator",
-      "name": "Tui",
+      "name": "William",
       "focus": [
         "Prepares account reviews, renewal plans, and relevant expansion opportunities."
       ],

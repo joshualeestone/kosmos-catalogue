@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "security",
       "title": "Security Lead",
-      "name": "Luana",
+      "name": "Lucia",
       "focus": [
         "Defines the authorized review scope, coordinates specialists, and prioritizes findings."
       ],
@@ -32,7 +32,7 @@
       "slot": "security",
       "role": "security",
       "title": "Security Configuration Analyst",
-      "name": "Naoko",
+      "name": "Kailani",
       "focus": [
         "Reviews supplied configurations and inventories for exposure and hardening opportunities."
       ],
@@ -49,7 +49,7 @@
       "slot": "identity-access-specialist",
       "role": "identity-access-specialist",
       "title": "Identity and Access Specialist",
-      "name": "Anirban",
+      "name": "James",
       "focus": [
         "Reviews account access, permissions, authentication, and offboarding practices."
       ],
@@ -66,7 +66,7 @@
       "slot": "security-2",
       "role": "security",
       "title": "Incident Preparedness Specialist",
-      "name": "Revathi",
+      "name": "Maya",
       "focus": [
         "Develops response procedures, communication templates, and recovery exercises."
       ],
@@ -83,7 +83,7 @@
       "slot": "training",
       "role": "training",
       "title": "Security Awareness Writer",
-      "name": "Kamau",
+      "name": "Elijah",
       "focus": [
         "Creates practical staff guidance and tracks recommended improvements."
       ],

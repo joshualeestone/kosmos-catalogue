@@ -32,7 +32,7 @@
       "slot": "researcher",
       "role": "researcher",
       "title": "Destination Researcher",
-      "name": "Krzysztof",
+      "name": "Sawyer",
       "focus": [
         "Compares destinations, neighborhoods, seasonal considerations, and activities."
       ],
@@ -49,7 +49,7 @@
       "slot": "transport-planner",
       "role": "transport-planner",
       "title": "Transport Specialist",
-      "name": "Trang",
+      "name": "Mary",
       "focus": [
         "Compares flights, rail, driving, transfers, and connection tradeoffs."
       ],
@@ -66,7 +66,7 @@
       "slot": "travel",
       "role": "travel",
       "title": "Lodging Specialist",
-      "name": "Ziad",
+      "name": "Chase",
       "focus": [
         "Finds accommodation matching location, budget, amenities, and accessibility needs."
       ],
@@ -83,7 +83,7 @@
       "slot": "travel-2",
       "role": "travel",
       "title": "Itinerary and Trip Logistics Specialist",
-      "name": "Fatin",
+      "name": "Arya",
       "focus": [
         "Builds daily plans, budgets, reservation lists, and travel-document checklists."
       ],

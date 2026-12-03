@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "career",
       "title": "Career Coach",
-      "name": "Astrid",
+      "name": "Nina",
       "focus": [
         "Clarifies career goals, coordinates the search, and reviews progress and tradeoffs."
       ],
@@ -32,7 +32,7 @@
       "slot": "cv",
       "role": "resume",
       "title": "Resume and Application Writer",
-      "name": "Kerem",
+      "name": "Ali",
       "focus": [
         "Tailors resumes, cover letters, and application answers using the person's experience."
       ],
@@ -49,7 +49,7 @@
       "slot": "scout",
       "role": "jobscout",
       "title": "Job Scout",
-      "name": "Huy",
+      "name": "Leon",
       "focus": [
         "Finds relevant roles and researches employers, requirements, and application deadlines."
       ],
@@ -66,7 +66,7 @@
       "slot": "interview",
       "role": "interview",
       "title": "Interview Coach",
-      "name": "Theodora",
+      "name": "Penelope",
       "focus": [
         "Develops practice questions and gives structured feedback on interview answers."
       ],
