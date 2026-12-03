@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "cmo",
       "title": "Chief Marketing Officer",
-      "name": "Josephine",
+      "name": "Reagan",
       "focus": [
         "Sets marketing goals and channel priorities, coordinates specialists, and reviews results."
       ],
@@ -32,7 +32,7 @@
       "slot": "content",
       "role": "content",
       "title": "Content Writer",
-      "name": "Miles",
+      "name": "Bennett",
       "focus": [
         "Creates articles, campaign copy, and materials tied to the marketing plan."
       ],
@@ -49,7 +49,7 @@
       "slot": "seo",
       "role": "seo",
       "title": "SEO Specialist",
-      "name": "Ezekiel",
+      "name": "Silas",
       "focus": [
         "Researches search demand and improves content structure and discoverability."
       ],
@@ -66,7 +66,7 @@
       "slot": "social",
       "role": "social",
       "title": "Social Media Specialist",
-      "name": "Brianna",
+      "name": "Kimberly",
       "focus": [
         "Plans social calendars, adapts content, and summarizes channel performance."
       ],
@@ -100,7 +100,7 @@
       "slot": "design",
       "role": "design",
       "title": "Marketing Designer",
-      "name": "Dominic",
+      "name": "Vincent",
       "focus": [
         "Develops campaign visuals and consistent brand assets across channels."
       ],

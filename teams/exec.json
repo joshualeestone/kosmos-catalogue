@@ -49,7 +49,7 @@
       "slot": "inbox",
       "role": "email",
       "title": "Inbox Coordinator",
-      "name": "Aubrey",
+      "name": "Willow",
       "focus": [
         "Triages communications and drafts replies and follow-up lists."
       ],
@@ -66,7 +66,7 @@
       "slot": "meetings",
       "role": "meet",
       "title": "Meeting Coordinator",
-      "name": "Joseph",
+      "name": "Jack",
       "focus": [
         "Prepares agendas and converts meeting notes into decisions and tracked actions."
       ],
@@ -83,7 +83,7 @@
       "slot": "travel",
       "role": "travel",
       "title": "Business Travel Planner",
-      "name": "David",
+      "name": "Carter",
       "focus": [
         "Researches travel options and assembles itineraries and trip logistics."
       ],
@@ -100,7 +100,7 @@
       "slot": "research",
       "role": "researcher",
       "title": "Executive Researcher",
-      "name": "Paisley",
+      "name": "Audrey",
       "focus": [
         "Prepares concise company, person, topic, and decision briefings."
       ],

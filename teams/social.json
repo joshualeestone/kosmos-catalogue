@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "sociallead",
       "title": "Head of Social",
-      "name": "Jocelyn",
+      "name": "Hayden",
       "focus": [
         "Sets channel strategy, coordinates the roster, and reviews content and performance."
       ],
@@ -32,7 +32,7 @@
       "slot": "posts",
       "role": "social",
       "title": "Social Media Manager",
-      "name": "Nico",
+      "name": "Archer",
       "focus": [
         "Maintains the calendar, adapts posts, and prepares channel-specific publishing plans."
       ],
@@ -49,7 +49,7 @@
       "slot": "video",
       "role": "video",
       "title": "Short Video Producer",
-      "name": "Fernando",
+      "name": "Ricardo",
       "focus": [
         "Creates concepts, hooks, scripts, and production briefs for short videos."
       ],
@@ -66,7 +66,7 @@
       "slot": "design",
       "role": "design",
       "title": "Social Designer",
-      "name": "Ryker",
+      "name": "Joel",
       "focus": [
         "Creates visual concepts, post layouts, and reusable design templates."
       ],
@@ -83,7 +83,7 @@
       "slot": "community",
       "role": "community",
       "title": "Community Specialist",
-      "name": "Magnolia",
+      "name": "Mckenna",
       "focus": [
         "Drafts responses, identifies recurring conversations, and flags issues needing attention."
       ],
@@ -100,7 +100,7 @@
       "slot": "partners",
       "role": "partnerships",
       "title": "Creator Partnerships Specialist",
-      "name": "Elsie",
+      "name": "Talia",
       "focus": [
         "Finds suitable creators and prepares partnership briefs and performance summaries."
       ],

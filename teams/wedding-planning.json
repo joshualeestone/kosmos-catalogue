@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "wedding-planner",
       "title": "Wedding Planning Director",
-      "name": "Evangeline",
+      "name": "Carmen",
       "focus": [
         "Owns the couple's brief, coordinates the team, and resolves budget and scheduling tradeoffs."
       ],
@@ -32,7 +32,7 @@
       "slot": "researcher",
       "role": "researcher",
       "title": "Venue and Vendor Researcher",
-      "name": "Alex",
+      "name": "Beckett",
       "focus": [
         "Finds and compares venues, catering, photography, and other service providers."
       ],
@@ -49,7 +49,7 @@
       "slot": "events",
       "role": "events",
       "title": "Budget and Booking Coordinator",
-      "name": "Timothy",
+      "name": "Peter",
       "focus": [
         "Maintains cost scenarios, deposits, payment dates, and booking records."
       ],
@@ -66,7 +66,7 @@
       "slot": "guest-experience-coordinator",
       "role": "guest-experience-coordinator",
       "title": "Guest Experience Coordinator",
-      "name": "Kendall",
+      "name": "Heidi",
       "focus": [
         "Organizes guest lists, invitations, seating requirements, and travel information."
       ],
@@ -83,7 +83,7 @@
       "slot": "design",
       "role": "design",
       "title": "Wedding Design Specialist",
-      "name": "Victor",
+      "name": "Knox",
       "focus": [
         "Develops decor, stationery, styling, and ceremony concepts."
       ],
@@ -100,7 +100,7 @@
       "slot": "wedding-planner",
       "role": "wedding-planner",
       "title": "Wedding Timeline Coordinator",
-      "name": "Margot",
+      "name": "Ophelia",
       "focus": [
         "Builds planning milestones and the event-day schedule and handoff notes."
       ],

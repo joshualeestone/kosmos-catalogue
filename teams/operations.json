@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "coo",
       "title": "Chief Operating Officer",
-      "name": "Reagan",
+      "name": "Katherine",
       "focus": [
         "Sets operating priorities, coordinates specialists, and reviews service and efficiency outcomes."
       ],
@@ -32,7 +32,7 @@
       "slot": "ops",
       "role": "ops",
       "title": "Operations Manager",
-      "name": "Summer",
+      "name": "Ember",
       "focus": [
         "Maintains operating schedules, task ownership, and issue follow-through."
       ],
@@ -49,7 +49,7 @@
       "slot": "process",
       "role": "process",
       "title": "Process Specialist",
-      "name": "Everett",
+      "name": "Beau",
       "focus": [
         "Documents workflows and develops practical process improvements."
       ],

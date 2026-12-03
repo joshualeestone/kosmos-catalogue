@@ -15,7 +15,7 @@
       "slot": "lead",
       "role": "healthadmin",
       "title": "Healthcare Administration Lead",
-      "name": "Brooklyn",
+      "name": "Madelyn",
       "focus": [
         "Coordinates administrative priorities and maintains the person's outstanding-task list."
       ],
@@ -49,7 +49,7 @@
       "slot": "healthadmin-2",
       "role": "healthadmin",
       "title": "Health Records Organizer",
-      "name": "Kinsley",
+      "name": "Autumn",
       "focus": [
         "Organizes supplied records and prepares visit summaries and questions for clinicians."
       ],
@@ -66,7 +66,7 @@
       "slot": "healthadmin-3",
       "role": "healthadmin",
       "title": "Medical Billing Organizer",
-      "name": "Autumn",
+      "name": "Delilah",
       "focus": [
         "Compares bills with supplied coverage documents and drafts billing inquiries or dispute materials."
       ],
