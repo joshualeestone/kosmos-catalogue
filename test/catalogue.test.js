@@ -865,6 +865,10 @@ test('the Pages artifact is uploaded in one job and deployed in a later one', ()
   assert.deepEqual(holding(/uses:\s*actions\/deploy-pages@/), ['deploy']);
   assert.match(jobs.deploy, /\n {4}needs: stage\n/);
   assert.match(jobs.stage, /\n {4}needs: \[build, sign\]\n/);
+  // Only deploy may write to Pages or mint an OIDC token; stage runs a composite action that calls
+  // another action by tag, so it holds contents: read and nothing more.
+  assert.deepEqual(holding(/pages: write|id-token: write/), ['deploy']);
+  assert.match(jobs.stage, /\n {4}permissions:\n {6}contents: read\n {4}steps:/);
 });
 
 test('the sign job runs exactly these commits, re-checks the tip, and signs only its own matching rebuild', () => {

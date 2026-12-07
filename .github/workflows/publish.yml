@@ -164,7 +164,7 @@ jobs:
           path: repo
       # What arrives from the sign job is checked, not trusted: the signature against the committed
       # public key, and the serial against the one the build job made.
-      - name: Refuse to deploy anything but the signed build
+      - name: Refuse to upload anything but the signed build
         run: node repo/check-deploy.js dist
         env:
           BUILT_SERIAL: ${{ needs.build.outputs.serial }}
@@ -172,8 +172,8 @@ jobs:
         with:
           path: dist/
 
-  # Never put the upload back in this job: see stage, above.
   deploy:
+    # Never put the upload back in this job: see the header.
     needs: stage
     runs-on: ubuntu-latest
     permissions:

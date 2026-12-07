@@ -1,6 +1,7 @@
 'use strict';
 /**
- * The deploy job's last gate: what came from the sign job is checked, not trusted.
+ * The stage job's gate before it uploads the Pages artifact: what came from the sign job is
+ * checked, not trusted.
  *
  *     BUILT_SERIAL=<the build job's serial> node check-deploy.js <dist folder>
  *
