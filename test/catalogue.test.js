@@ -776,7 +776,7 @@ test('only the sign job can read the key, and it runs only checkout, download-ar
     const m = /^ {2}([a-z-]+):$/.exec(line);
     if (m) { current = m[1]; jobs[current] = ''; } else if (current) jobs[current] += line + '\n';
   }
-  assert.deepEqual(Object.keys(jobs), ['build', 'sign', 'deploy', 'confirm']);
+  assert.deepEqual(Object.keys(jobs), ['build', 'sign', 'stage', 'deploy', 'confirm']);
   for (const [name, body] of Object.entries(jobs)) {
     assert.equal(body.includes('CATALOGUE_SIGNING_KEY'), name === 'sign', `${name}: the key`);
   }
@@ -841,15 +841,30 @@ test('sign.js signs only a version 2 catalogue with a serial', () => {
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('no job but sign names a secret or the signing environment, and deploy re-checks the hand-off', () => {
+test('no job but sign names a secret or the signing environment, and stage re-checks the hand-off', () => {
   const text = fs.readFileSync(path.join(REPO, '.github', 'workflows', 'publish.yml'), 'utf8');
   const parts = text.slice(text.indexOf('\njobs:\n')).split(/\n {2}(?=[a-z-]+:\n)/).slice(1);
   const jobs = Object.fromEntries(parts.map((p) => [p.slice(0, p.indexOf(':')), p]));
-  for (const name of ['build', 'deploy', 'confirm']) {
+  for (const name of ['build', 'stage', 'deploy', 'confirm']) {
     assert.doesNotMatch(jobs[name], /secrets\.|catalogue-signing/, name);
   }
-  assert.match(jobs.deploy, /node repo\/check-deploy\.js dist/);
-  assert.match(jobs.deploy, /BUILT_SERIAL: \$\{\{ needs\.build\.outputs\.serial \}\}/);
+  assert.match(jobs.stage, /node repo\/check-deploy\.js dist/);
+  assert.match(jobs.stage, /BUILT_SERIAL: \$\{\{ needs\.build\.outputs\.serial \}\}/);
+  assert.ok(jobs.stage.indexOf('check-deploy.js') < jobs.stage.indexOf('upload-pages-artifact'), 'check before upload');
+});
+
+// kosmos#10417: deploy-pages looks the github-pages artifact up in the run's artifact list, which
+// can lag a fresh upload; a lookup half a second after an upload in the same job missed it twice on
+// 2026-12-07. Uploaded by an earlier job, the artifact has always been listed.
+test('the Pages artifact is uploaded in one job and deployed in a later one', () => {
+  const text = fs.readFileSync(path.join(REPO, '.github', 'workflows', 'publish.yml'), 'utf8');
+  const parts = text.slice(text.indexOf('\njobs:\n')).split(/\n {2}(?=[a-z-]+:\n)/).slice(1);
+  const jobs = Object.fromEntries(parts.map((p) => [p.slice(0, p.indexOf(':')), p]));
+  const holding = (re) => Object.keys(jobs).filter((name) => re.test(jobs[name]));
+  assert.deepEqual(holding(/uses:\s*actions\/upload-pages-artifact@/), ['stage']);
+  assert.deepEqual(holding(/uses:\s*actions\/deploy-pages@/), ['deploy']);
+  assert.match(jobs.deploy, /\n {4}needs: stage\n/);
+  assert.match(jobs.stage, /\n {4}needs: \[build, sign\]\n/);
 });
 
 test('the sign job runs exactly these commits, re-checks the tip, and signs only its own matching rebuild', () => {
@@ -866,10 +881,10 @@ test('the sign job runs exactly these commits, re-checks the tip, and signs only
   const jobs = Object.fromEntries(parts.map((p) => [p.slice(0, p.indexOf(':')), p]));
   const used = (jobs.sign.match(/uses:\s*(\S+)/g) || []).map((u) => u.replace(/uses:\s*/, '')).sort();
   assert.deepEqual(used, PINNED);
-  for (const name of ['build', 'sign', 'deploy']) assert.match(jobs[name], /Refuse anything but the tip of main/, name);
+  for (const name of ['build', 'sign', 'stage', 'deploy']) assert.match(jobs[name], /Refuse anything but the tip of main/, name);
   assert.match(jobs.sign, /CATALOGUE_PREVIOUS_SERIAL=\$\(\(BUILT_SERIAL - 1\)\) node build\.js\n\s+diff -r unsigned dist/);
   assert.ok(jobs.sign.indexOf('diff -r unsigned dist') < jobs.sign.indexOf('node sign.js'), 'compare before signing');
-  assert.match(jobs.deploy, /check-deploy\.js/);
+  assert.match(jobs.stage, /check-deploy\.js/);
 });
 
 // Same node, so this proves the build is deterministic for one serial; the cross-version guarantee

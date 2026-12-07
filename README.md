@@ -184,7 +184,9 @@ signed. The key is a secret of the `catalogue-signing` environment, which only `
 a workflow on another branch cannot read it.
 
 **The key shares a job with as little code as possible.** `publish.yml` builds in one job, signs in
-a second, deploys in a third and confirms in a fourth; only the signing job can read the key, and
+a second, checks and uploads the signed files in a third, deploys them in a fourth and confirms in
+a fifth (the upload and the deploy are separate jobs because the deploy's lookup can miss an
+artifact uploaded a moment earlier in its own job, kosmos#10417); only the signing job can read the key, and
 it runs just three actions (checkout, download-artifact and upload-artifact), each pinned to a
 commit, plus the builder and `sign.js`, on the runner's own node (20 or later; the build was
 measured byte-identical on 22 and 26, and a mismatch fails closed). It builds the catalogue again
@@ -192,7 +194,7 @@ from its own checkout and signs only if that matches what the build job made, by
 nothing that runs in the build job chooses the content that is signed. The one value it takes from
 the build job is the serial, which the builder bounds below by the commit time and above by an hour
 past the clock.
-Every job re-checks that it is running for the tip of `main`, and the deploy job re-verifies the
+Every job re-checks that it is running for the tip of `main`, and the job that uploads to Pages re-verifies the
 signature and publishes exactly the catalogue, its signature and the portraits it names.
 Dependabot proposes updates to the pins as pull requests; the tests list the sign job's three
 commits, so an update to one of them fails until someone edits that list after reading the change.
