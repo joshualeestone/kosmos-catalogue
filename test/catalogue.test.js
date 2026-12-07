@@ -294,9 +294,11 @@ test('kosmos#6257: portraits are published, and every member of this catalogue n
 
 test('kosmos#10407: every portrait is a 512 by 512 lossy WebP, so a new one matches the published set', () => {
   const files = fs.readdirSync(path.join(REPO, 'avatars')).filter((n) => n.endsWith('.webp'));
+  // A floor, raised by hand when portraits are added: a portrait that goes missing fails here, not only in the hash test.
   assert.ok(files.length >= 370, `only ${files.length} portraits`);
   for (const n of files) {
     const b = fs.readFileSync(path.join(REPO, 'avatars', n));
+    assert.ok(b.length >= 30, `${n} is too short to be an image`);
     assert.equal(b.toString('latin1', 0, 4) + b.toString('latin1', 8, 16), 'RIFFWEBPVP8 ', `${n} is not a lossy WebP`);
     assert.deepEqual([b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff], [512, 512], `${n} is not 512 by 512`);
   }
