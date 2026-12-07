@@ -295,7 +295,7 @@ test('kosmos#6257: portraits are published, and every member of this catalogue n
 });
 
 test('kosmos#10406: every id awaiting a portrait is a real member and still has none (the list only shrinks)', () => {
-  const ids = new Set(built().teams.flatMap((t) => t.members.map((m) => m.avatar.id)));
+  const ids = new Set([...built().teams, ...built().workflowTeams].flatMap((t) => t.members.map((m) => m.avatar.id)));
   for (const id of AWAITING_PORTRAITS) {
     assert.ok(ids.has(id), `${id} is not a member: take it off AWAITING_PORTRAITS`);
     assert.equal(fs.existsSync(path.join(REPO, 'avatars', `${id}.webp`)), false, `${id} now has a portrait: take it off AWAITING_PORTRAITS`);
@@ -1134,9 +1134,28 @@ test('#10403: every team heading has exactly one icon and colour from the fixed 
     assert.ok(build.GROUP_COLOURS.includes(catalogue.groupLooks[g].colour), g);
   }
   // kosmos#10406 (slice D): exactly the three first workflow teams carry one; every other team is unchanged.
-  assert.deepEqual(catalogue.teams.filter((t) => t.workflow !== undefined).map((t) => t.key).sort(),
+  assert.deepEqual(catalogue.workflowTeams.map((t) => t.key).sort(),
     ['accounts-payable', 'month-end-close', 'sales-lead-generation'],
     'only the slice D teams carry a workflow');
+});
+
+/* kosmos#10403 (Splinter's catalogue hold, 2026-12-07): boards before the marketplace list "teams" as their Create a
+   Team menu and ignore other top-level keys, so a workflow team must never be in "teams". */
+test('#10403: a team with a workflow is published under workflowTeams only, never in teams', () => {
+  const { catalogue, problems } = build.build();
+  assert.deepEqual(problems, []);
+  assert.equal(catalogue.teams.filter((t) => t.workflow !== undefined).length, 0, 'a workflow team is in "teams", which every older board lists');
+  assert.ok(catalogue.workflowTeams.length > 0, 'CONTROL: the sources have workflow teams, so the split is exercised');
+  assert.ok(catalogue.workflowTeams.every((t) => t.workflow && typeof t.workflow.promise === 'string'));
+  const keys = [...catalogue.teams, ...catalogue.workflowTeams].map((t) => t.key);
+  assert.equal(new Set(keys).size, keys.length, 'a key in both lists');
+  assert.equal(catalogue.teams.length, 77, 'the 77 teams every board has listed since 12-03 stay in "teams"');
+  // A team given a workflow moves; the same team without one stays.
+  const { teamsSource } = source.read();
+  const k = teamsSource.teams.find((t) => t.workflow === undefined).key;
+  teamsSource.teams.find((t) => t.key === k).workflow = READY();
+  const moved = build.build({ teamsSource }).catalogue;
+  assert.ok(moved.workflowTeams.some((t) => t.key === k) && !moved.teams.some((t) => t.key === k));
 });
 
 test('#10403: a missing look, an unknown heading, a free icon or colour value, and an extra field are refused (CONTROL: the copy passes)', () => {
@@ -1172,10 +1191,13 @@ test('#10403: a well formed workflow block is carried into the entry unchanged, 
   teamsSource.teams[1].workflow = { ...READY(), featured: true };
   const { catalogue, problems } = build.build({ teamsSource });
   assert.deepEqual(problems, []);
-  const by = (k) => catalogue.teams.find((t) => t.key === k);
+  const by = (k) => catalogue.workflowTeams.find((t) => t.key === k);
   assert.deepEqual(by(teamsSource.teams[0].key).workflow, READY());
   assert.deepEqual(by(teamsSource.teams[1].key).workflow, { ...READY(), featured: true });
-  assert.equal(by(teamsSource.teams[2].key).workflow, undefined);
+  // A team without a workflow stays in "teams", unchanged (teams[2] may itself be a workflow team, so pick one that is not).
+  const plain = teamsSource.teams.find((t) => t.workflow === undefined).key;
+  assert.ok(catalogue.teams.some((t) => t.key === plain && t.workflow === undefined));
+  assert.equal(by(plain), undefined);
 });
 
 test('#10403: each malformed workflow block is refused alone, and never reaches the entry (CONTROL: READY passes)', () => {
@@ -1227,7 +1249,7 @@ test('#10405: asked, optional and default are carried unchanged when well formed
   teamsSource.teams[0].workflow = m;
   const { catalogue, problems } = build.build({ teamsSource });
   assert.deepEqual(problems, []);
-  assert.deepEqual(catalogue.teams.find((t) => t.key === teamsSource.teams[0].key).workflow, m);
+  assert.deepEqual(catalogue.workflowTeams.find((t) => t.key === teamsSource.teams[0].key).workflow, m);
   const many = (n) => ({ ...READY(), setup: Array.from({ length: n }, (_, i) => ({ key: 'k' + i, ask: 'A?', asked: 'later' })) });
   assert.deepEqual(build.workflowProblems(many(60)), [], 'CONTROL: 60 questions pass');
   assert.ok(build.workflowProblems(many(61)).some((x) => /1 to 60 questions/.test(x)));

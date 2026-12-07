@@ -45,7 +45,8 @@ function checkDeploy({ dist, builtSerial, publicKeyFile = PUBLIC_KEY }) {
   if (!c || c.version !== 2 || !Array.isArray(c.teams)) return { ok: false, message: 'refused: catalogue.json is not a version 2 catalogue' };
   if (String(c.serial) !== String(builtSerial)) return { ok: false, message: `refused: serial ${c.serial} is not the built ${builtSerial}` };
   const want = new Set(['catalogue.json', 'catalogue.json.sig']);
-  for (const t of c.teams || []) {
+  if (c.workflowTeams !== undefined && !Array.isArray(c.workflowTeams)) return { ok: false, message: 'refused: workflowTeams is not a list' };
+  for (const t of [...c.teams, ...(c.workflowTeams || [])]) {
     for (const m of t.members || []) {
       if (!m.avatar || !m.avatar.image) continue;
       want.add(m.avatar.image);

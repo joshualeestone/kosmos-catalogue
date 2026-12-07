@@ -78,6 +78,11 @@ Every team is on the one marketplace, sorted by its group. A team may also carry
 (kosmos#10403): its tile then shows "Workflow included", and `"featured": true` also puts it in the row at the
 top.
 
+A team with a workflow is published under its own top-level key, `workflowTeams`, never in `teams`. Kosmos boards
+before the marketplace list `teams` as their Create a Team menu and ignore any other top-level key, so they never
+show a workflow team; a marketplace board reads both, and shows workflow teams only while the person's
+marketplace switch (`kosmos marketplace on`) is on. `test/catalogue.test.js` holds a workflow team out of `teams`.
+
 ```json
 "workflow": {
   "promise": "One line: what the team gets done for you.",
