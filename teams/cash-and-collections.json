@@ -19,7 +19,7 @@
       { "key": "bank-file", "ask": "Which file, or files, will hold the payments you received, for example bank statement exports?", "help": "The team matches each payment in it to an invoice where one fits and lists the rest as not matched. It never applies the cash in your accounting system." },
       { "key": "reminder-schedule", "ask": "When should a reminder be drafted for an unpaid invoice, for example 3 days after the due date and again 14 days later?" },
       { "key": "sign-off", "ask": "Whose name should reminders be signed with, and in what tone?", "help": "Any part left blank is filled with your business name or a warm, plain tone.", "optional": true },
-      { "key": "match-tolerance", "ask": "Below what difference, an amount or a percentage, should a payment still count as matching its invoice, for example a bank fee taken off?", "help": "With no answer, a match counts as exact only when its invoice number fits and the amount is equal; any other fit is likely, for you to confirm; otherwise not matched.", "asked": "later", "optional": true },
+      { "key": "match-tolerance", "ask": "Below what difference, an amount or a percentage, should a payment still count as matching its invoice, for example a bank fee taken off?", "help": "With no answer, a match counts as exact only when its invoice number and currency fit and the amount is equal; any other fit is likely, for you to confirm; otherwise not matched.", "asked": "later", "optional": true },
       { "key": "do-not-remind", "ask": "Which customers should never get a reminder drafted, for example ones on a payment plan or in a dispute?", "help": "With no answer, reminders are drafted as the schedule says for every customer, and you decide which to send.", "asked": "later", "optional": true }
     ]
   },
@@ -53,7 +53,7 @@
       "name": "Tristan",
       "focus": [
         "Matches each payment in the setup bank file to an open invoice by invoice number, customer and amount, and marks each exact, likely with the reason, or not matched.",
-        "Counts a match as exact only when its invoice number fits and the amounts are equal or differ by less than any setup match tolerance; any other fit is likely, with the reason.",
+        "Counts a match as exact only when its invoice number and currency fit and the amounts are equal or differ by less than any setup match tolerance; any other fit is likely, with the reason.",
         "Never picks an invoice when no reference or amount fits, or when several fit equally; lists that payment as not matched with any candidates, and marks a line it cannot read instead of guessing."
       ],
       "avatar": {
