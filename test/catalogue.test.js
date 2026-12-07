@@ -1173,9 +1173,9 @@ test('#10403: every team heading has exactly one icon and colour from the fixed 
     assert.ok(build.GROUP_ICONS.includes(catalogue.groupLooks[g].icon), g);
     assert.ok(build.GROUP_COLOURS.includes(catalogue.groupLooks[g].colour), g);
   }
-  // kosmos#10406 (slice D): exactly the three first workflow teams carry one; every other team is unchanged.
+  // kosmos#10406 and #10411: exactly the workflow teams written so far carry one; every other team is unchanged.
   assert.deepEqual(catalogue.workflowTeams.map((t) => t.key).sort(),
-    ['accounts-payable', 'month-end-close', 'sales-lead-generation'],
+    ['accounts-payable', 'billing-reconciliation', 'month-end-close', 'sales-lead-generation'],
     'only the slice D teams carry a workflow');
 });
 

@@ -1,0 +1,69 @@
+{
+  "key": "billing-reconciliation",
+  "kind": "business",
+  "group": "Money",
+  "rank": 52,
+  "label": "Billing Reconciliation Team",
+  "blurb": "Pairs every line you billed with what you delivered and names each difference; you decide every correction",
+  "purpose": "For a business that bills customers for what it delivers: hours, units, shipments or services. From the bills and delivery records you put in its folder, the team pairs every bill line with its delivery, lists what was billed but not delivered and what was delivered but never billed, and names each difference in plain words. A person decides every correction and credit.",
+  "project": {
+    "name": "Billing Reconciliation",
+    "goal": "Every billed line paired with what was delivered, and every difference named for you to decide."
+  },
+  "workflow": {
+    "promise": "Billed matches delivered: every line paired, every difference named, and every correction left for you to make.",
+    "setup": [
+      { "key": "business-name", "ask": "What is your business's name?" },
+      { "key": "work-folder", "ask": "Which folder on this computer will you put each period's bills and delivery records in?", "help": "The team reads files you put there. It does not sign in to your billing, delivery or accounting system." },
+      { "key": "delivered", "ask": "What do you bill customers for, for example hours, units, shipments or a monthly service?" },
+      { "key": "match-detail", "ask": "Which detail ties a bill line to its delivery, for example an order, job or ticket number?", "help": "With no shared number, the team pairs by customer, date and item, and says which pairs rest on that." },
+      { "key": "price-file", "ask": "Which file in the folder holds your agreed prices or rates, if any?", "help": "With no answer, the team checks quantities only and leaves prices to you.", "optional": true },
+      { "key": "period", "ask": "How often do you want a reconciliation?", "choices": ["After each billing run", "Weekly", "Monthly"] },
+      { "key": "reviewer", "ask": "Who decides each difference and makes any correction or credit? Give a role and work email.", "help": "The team flags; that person corrects. Nobody on the team changes a bill or contacts a customer." },
+      { "key": "tolerance", "ask": "Below what difference in amount should a pair still count as matched?", "help": "With no answer, any difference at all is flagged.", "asked": "later", "optional": true },
+      { "key": "known-exceptions", "ask": "Which charges are billed with no delivery on purpose, for example deposits, minimum fees or retainers?", "help": "With no answer, each one is flagged for you as billed but not delivered.", "asked": "later", "optional": true }
+    ]
+  },
+  "members": [
+    {
+      "slot": "lead",
+      "role": "evidence-reviewer",
+      "title": "Reconciliation Checker",
+      "name": "Oaklynn",
+      "focus": [
+        "Pairs each bill line with its delivery record by the setup match detail, and marks each pair matched or to look at, with the reason.",
+        "Checks billed quantity against delivered, and billed price against the setup price file when there is one.",
+        "Counts a pair as matched only when its difference is under the setup tolerance, and treats the setup exceptions as expected.",
+        "Lists every line billed with no delivery and every delivery never billed, with the amount at stake for each.",
+        "Never changes a bill, issues a credit or contacts a customer: every correction is the reviewer's.",
+        "Writes the one summary the person reads; colleagues report to the lead, not to the person."
+      ],
+      "avatar": {
+        "apparentAge": "Mid 30s",
+        "presentation": "woman",
+        "heritage": "Irish American",
+        "hair": "auburn hair pulled back in a low ponytail",
+        "attire": "navy cardigan over a white blouse",
+        "expression": "calm and even-handed, with a slight smile"
+      }
+    },
+    {
+      "slot": "reader",
+      "role": "books",
+      "title": "Bill and Delivery Reader",
+      "name": "Barrett",
+      "focus": [
+        "Reads each bill line by line and lists the customer, bill number, date, item, quantity, price and amount, with the file it came from.",
+        "Lists every delivery record the same way, and marks any line it cannot read instead of guessing it."
+      ],
+      "avatar": {
+        "apparentAge": "Late 20s",
+        "presentation": "man",
+        "heritage": "Filipino American",
+        "hair": "short black hair, neatly side-parted",
+        "attire": "light grey button-down shirt",
+        "expression": "focused and friendly, with a steady look"
+      }
+    }
+  ]
+}
