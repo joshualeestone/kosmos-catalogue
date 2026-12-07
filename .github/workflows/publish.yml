@@ -192,17 +192,17 @@ jobs:
           tip=$(git ls-remote https://github.com/${{ github.repository }} refs/heads/main | cut -f1)
           if [ "$tip" != "$GITHUB_SHA" ]; then echo "refused: $GITHUB_SHA is not the tip of main ($tip)"; exit 1; fi
       # Waits, up to a minute, until the run's artifact list (the REST one) shows exactly one
-      # github-pages artifact (kosmos#10417).
+      # unexpired github-pages artifact (kosmos#10417).
       - name: Wait until the run lists its github-pages artifact
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           for try in $(seq 1 10); do
-            n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" --jq .total_count 2> "$RUNNER_TEMP/list.err") || n=unknown
+            n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" --jq '[.artifacts[] | select(.expired | not)] | length' 2> "$RUNNER_TEMP/list.err") || n=unknown
             case "$n" in
               1) echo "listed"; exit 0 ;;
-              0|unknown) echo "try $try: github-pages is not listed yet ($n)"; cat "$RUNNER_TEMP/list.err" ;;
-              *) echo "the run holds $n github-pages artifacts; start a new run instead"; exit 1 ;;
+              [2-9]|[1-9][0-9]*) echo "the run holds $n github-pages artifacts; start a new run instead"; exit 1 ;;
+              *) echo "try $try: github-pages is not listed yet ($n)"; cat "$RUNNER_TEMP/list.err" ;;
             esac
             if [ "$try" -lt 10 ]; then sleep 6; fi
           done
