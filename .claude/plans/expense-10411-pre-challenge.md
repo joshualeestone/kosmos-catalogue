@@ -2,10 +2,10 @@
 pre_challenge: true
 method: challenge-loop
 branch: expense-10411
-diff_hash: ae6f19fb7361e500191ccdcb9c03cd3511e522b0824d591764f539d1d6d91b49
+diff_hash: 188daa3555bbcc989c1f4e30351a105e84092b1caa002e0b6cbdd34fc07438fb
 validation: passed
 subdir_audit: passed
-timestamp: 2026-12-07T23:11:25Z
+timestamp: 2026-12-07T23:27:52Z
 iterations: 8
 converged: true
 ---
@@ -70,3 +70,6 @@ Every round was a fresh blind reviewer on the whole branch, nothing pre-cleared.
 
 **Tests:** catalogue 132/132, build --check ok (154 roles, 81 teams, 4 of them with a workflow). Old board (0.8.51) lists 77, workflowTeams [].
 **Trials:** three, #9768's method, same inputs and answer key: on the first text (kosmos#10411 comment 7497791463), after round 4, and on the final text after round 8. Every trap caught in all three; sources unchanged each time.
+
+#### Iteration (post-review change, 2026-12-07 17:27 CST)
+Rebased onto main after kosmos-catalogue#20 (emptied AWAITING_PORTRAITS) and #22 (billing-reconciliation joined workflowTeams). Conflicts resolved by hand: AWAITING_PORTRAITS takes main's empty list (this branch ships its two portraits), the workflowTeams list keeps both keys. Team file, portraits and plan are byte-identical to the reviewed branch. One blind round (Opus): no BLOCKER; test change is exactly expense-review joining the list; 134 of 134 pass (exit 0); every member of 82 teams has its portrait. Its WARNING that this proof predated the rebase is what this entry fixes. Old board 0.8.51 lists 77 on this build. Ship: yes.
