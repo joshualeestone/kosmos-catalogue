@@ -90,7 +90,8 @@ top.
 
 A promise and 1 to 40 setup questions are required, each question with a key (lowercase words and hyphens,
 once per team), an ask, an optional help line and optional choices (2 to 12 different lines). Every line is at
-most 200 characters, and no other field is taken. The text gets every check the rest of the team gets, because
+most 200 characters, and no other field is taken. A team file may hold only the fields `TEAM_FIELDS` in
+`build.js` lists, so a new team field is added there first; a misspelt one is refused rather than dropped. The text gets every check the rest of the team gets, because
 the board refuses the whole catalogue over a marker or comment anywhere in a team.
 
 Suggested names come from the most popular U.S. first names (kosmos#9794): the top 500 female or

@@ -288,7 +288,8 @@ function build(src = {}) {
       if (!l || typeof l !== 'object' || Array.isArray(l) || Object.keys(l).sort().join() !== 'colour,icon'
         || !GROUP_ICONS.includes(l.icon) || !GROUP_COLOURS.includes(l.colour)) {
         problems.push(`group-looks.json: ${JSON.stringify(g)} needs exactly an icon (one of ${GROUP_ICONS.join(', ')}) and a colour (one of ${GROUP_COLOURS.join(', ')})`);
-      } else looks[g] = { icon: l.icon, colour: l.colour };
+      // defineProperty, not assignment: a heading named __proto__ would otherwise go through the setter and vanish.
+      } else Object.defineProperty(looks, g, { value: { icon: l.icon, colour: l.colour }, enumerable: true, writable: true, configurable: true });
     }
   }
   const teamGroupUsed = new Set();

@@ -1247,3 +1247,16 @@ test('#10403: a catalogue that would pass the board\'s 8 MiB cap is refused at b
   const r = build.build({ teamsSource: ts });
   assert.ok(r.problems.some((x) => /^catalogue\.json would be \d+ bytes, over 6291456/.test(x)), r.problems.slice(0, 3).join(' | '));
 });
+
+test('#10403: a heading named __proto__ keeps its look in the published catalogue', () => {
+  const ts = source.read().teamsSource;
+  const tg = JSON.parse(JSON.stringify(ts.TEAM_GROUPS));
+  tg.business.push('__proto__');
+  ts.teams.find((t) => t.kind === 'business').group = '__proto__';
+  const looks = JSON.parse(JSON.stringify(ts.GROUP_LOOKS));
+  const withProto = JSON.parse('{"__proto__": {"icon": "star", "colour": "blue"}}');
+  for (const [k, v] of Object.entries(looks)) withProto[k] = v;
+  const r = build.build({ teamsSource: ts, teamGroups: tg, groupLooks: withProto });
+  assert.deepEqual(r.problems.filter((x) => /group-looks/.test(x)), []);
+  assert.deepEqual(JSON.parse(r.text).groupLooks.__proto__, { icon: 'star', colour: 'blue' });
+});
