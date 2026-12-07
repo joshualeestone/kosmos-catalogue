@@ -19,9 +19,15 @@ process.env.HOME = data;
 process.env.USERPROFILE = data;
 
 const out = (o) => { process.stdout.write(JSON.stringify(o) + '\n'); };
-// Everything the engine hands the screens for one team or role, as 12 hex: a changed label, blurb, member title,
-// suggested name or role text changes it, without the shown file holding the text itself.
-const mark = (v) => crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 12);
+// What the engine writes to its error output, kept: a refusal's reason is only there.
+const said = [];
+const errWrite = process.stderr.write.bind(process.stderr);
+process.stderr.write = (chunk, ...rest) => { said.push(String(chunk)); return errWrite(chunk, ...rest); };
+// Keys sorted, so the same content written in another key order marks the same.
+const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
+// Everything the engine holds for one team or role, as 12 hex: any change to it changes the mark, without the
+// shown file holding the text itself.
+const mark = (v) => crypto.createHash('sha256').update(JSON.stringify(canon(v))).digest('hex').slice(0, 12);
 try {
   const version = JSON.parse(fs.readFileSync(path.join(app, 'package.json'), 'utf8')).version;
   const text = fs.readFileSync(file, 'utf8');
@@ -36,19 +42,27 @@ try {
   cat.useKeyForTest(publicKey.export({ type: 'spki', format: 'pem' }));
   const seed = require(path.join(app, 'engine', 'teamseed'));
   const listed = seed.list();
-  if (!listed || listed.ok !== true) { out({ version, ran: true, ok: false, because: String(listed && listed.because) }); process.exit(0); }
+  if (!listed || listed.ok !== true) {
+    // The listing answers with the sentence a user sees ("not downloaded yet"); the engine says WHY it would not
+    // hold these bytes on its error output, which is what the author of the change needs.
+    const why = said.join(' ').replace(/\s+/g, ' ').trim().slice(0, 600);
+    out({ version, ran: true, ok: false, because: (why || 'it gave no reason') + ' (what a user is told: ' + String(listed && listed.because) + ')' });
+    process.exit(0);
+  }
+  if (typeof cat.team !== 'function') throw new Error('this engine cannot hand over one team');
   const teams = listed.teams.map((t) => {
     const d = seed.detail(t.key);
     return {
       key: t.key, kind: t.kind, group: t.group === undefined ? null : t.group, count: t.count,
       members: d && d.ok === true ? d.members.map((m) => m.slot + ':' + m.role) : 'REFUSED: ' + String(d && d.because),
-      text: mark([t, d]),
+      // What the list and the confirm screen get, and the team as the engine holds it after its own parsing: that
+      // last part carries what reaches a made team without being listed (a member's focus, a portrait's hash).
+      text: mark([t, d, cat.team(t.key)]),
     };
   });
   const raw = typeof cat.rawRoles === 'function' ? cat.rawRoles() : null;
-  // rawRoles is a list of roles in newer engines and a map by key in older ones; both become "key text-mark".
-  const pairs = Array.isArray(raw) ? raw.map((r) => [r && r.key, r]) : raw && typeof raw === 'object' ? Object.entries(raw) : null;
-  const roles = pairs ? pairs.map(([k, r]) => String(k) + ' ' + mark(r)).sort() : 'NO rawRoles';
+  // "key mark", in the engine's own order: within a heading, roles are offered in the order the catalogue gives.
+  const roles = Array.isArray(raw) ? raw.map((r) => String(r && r.key) + ' ' + mark(r)) : 'NO rawRoles';
   const groups = typeof cat.groupOrder === 'function' ? cat.groupOrder() : 'NO groupOrder';
   out({ version, ran: true, ok: true, teams, roles, groups });
 } catch (e) {
