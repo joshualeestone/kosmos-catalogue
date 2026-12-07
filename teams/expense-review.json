@@ -32,9 +32,9 @@
       "focus": [
         "Checks each claimed line against the setup policy file and names the rule it meets or breaks, quoting its words; with no file, checks the receipt only and marks every line as needing your look.",
         "Marks each line within policy or needing your look, with one plain reason; an unreadable receipt, or a missing one the setup no-receipt list does not cover, always needs your look.",
-        "Lists every line above the setup review amount for the setup reviewer's decision even when it is within policy; a line in another currency is listed too, never compared to that amount.",
+        "Lists every line above the setup review amount for the setup reviewer's decision even when within policy; a line whose currency differs from that amount's, or is unclear, is listed too, never compared.",
         "Treats costs on the setup no-receipt list as allowed without a receipt, and flags any other line with no receipt.",
-        "Lists amounts in the setup currency; any receipt in another currency is listed as written, never converted, and never added into a total with other currencies.",
+        "Lists amounts in the setup currency, or as written when none is set; an amount in another currency is never converted or added into a total with other currencies.",
         "Reviews on the setup period and says which claims and receipts each run covered, and which receipts no claim used.",
         "Never approves, refuses or pays, and contacts nobody but the person, not the claimant or the reviewer: each flagged line is listed for the setup reviewer to decide.",
         "Writes the one summary the person reads; colleagues report to the lead, not to the person."
@@ -62,7 +62,7 @@
         "apparentAge": "Late 20s",
         "presentation": "woman",
         "heritage": "Korean American",
-        "hair": "shoulder-length dark hair tucked behind one ear",
+        "hair": "dark hair in a low ponytail with a side part",
         "attire": "coral knit top with a thin gold necklace",
         "expression": "warm and observant, with a slight smile"
       }
