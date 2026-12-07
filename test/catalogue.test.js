@@ -1264,7 +1264,8 @@ test('#10405: no question asks for a secret, in its ask or its help (CONTROL: or
     'Send the access token', 'TOKENS for the feed?', 'Your bank account number', 'The routing number for payments', 'Account Numbers by vendor',
     'Your social security number', 'Which passwords are shared?', 'Which PIN does the card use?', 'Your credit card number',
     'Your SSN', 'Your API credentials', 'Your bank login', 'Pass phrase please', 'The private key file', 'Your license key',
-    'Your login details', 'The security code on the card', 'Your one-time code', 'Your seed phrase', 'Your recovery phrase'];
+    'Your login details', 'The security code on the card', 'Your one-time code', 'Your seed phrase', 'Your recovery phrase',
+    'Your CVV', 'The CVC please', 'Your IBAN', 'Your sort code'];
   for (const text of bad) {
     for (const f of ['ask', 'help']) {
       const m = READY(); m.setup[0][f] = text;
@@ -1278,6 +1279,8 @@ test('#10405: no question asks for a secret, in its ask or its help (CONTROL: or
   assert.ok(build.workflowProblems(c).some((x) => /^setup 1: a choice asks for a secret/.test(x)));
   const cOk = READY(); cOk.setup[0].choices = ['Key suppliers', 'Everyone'];
   assert.deepEqual(build.workflowProblems(cOk), [], 'CONTROL: an ordinary choice passes');
+  const dOk = READY(); dOk.setup[0].choices = ['Key suppliers', 'Everyone']; dOk.setup[0].default = 'Key suppliers';
+  assert.deepEqual(build.workflowProblems(dOk), [], 'CONTROL: an ordinary default passes');
 });
 
 test('#10403: workflow text gets the same guards as the rest of the team (a bad string would cost every board its catalogue)', () => {
@@ -1333,7 +1336,7 @@ test('#10403: a catalogue that would pass the board\'s 8 MiB cap is refused at b
   const ts = source.read().teamsSource;
   const long = (c) => c.repeat(200);
   for (const t of ts.teams) {
-    // kosmos#10405: the largest legal block, 60 questions all asked later (8 asked now is the cap).
+    // kosmos#10405: a near-largest legal block, 60 questions all asked later (8 asked now is the cap); it only has to pass the cap.
     t.workflow = { promise: long('p'), setup: Array.from({ length: 60 }, (_, i) => ({ key: 'q' + i, ask: long('a'), help: long('h'), asked: 'later',
       choices: Array.from({ length: 12 }, (_, j) => long(String.fromCharCode(98 + j))) })) };
   }
