@@ -1173,6 +1173,7 @@ test('#10403: each malformed workflow block is refused alone, and never reaches 
     [{ ...READY(), setup: [] }, /1 to 40 questions/],
     [{ ...READY(), setup: Array.from({ length: 41 }, (_, i) => ({ key: 'k' + i, ask: 'A?' })) }, /1 to 40 questions/],
     [q({ key: 'Bad Key' }), /key must be lowercase/],
+    [q({ key: 'k'.repeat(65) }), /64 characters at most/],
     [{ ...READY(), setup: [{ key: 'a', ask: 'A?' }, { key: 'a', ask: 'B?' }] }, /key a is used twice/],
     [q({ ask: '' }), /ask must be one line/],
     [q({ help: '' }), /help must be one line/],
@@ -1226,6 +1227,10 @@ test('#10403: group-looks.json reads and writes back byte for byte, so an import
 test('#10403: a misspelt team field is refused rather than dropped (CONTROL: the real sources have none)', () => {
   const { teamsSource } = source.read();
   assert.deepEqual(build.build({ teamsSource }).problems, [], 'CONTROL');
+  { const ts = source.read().teamsSource;
+    ts.teams[0].workflows = {}; ts.teams[0].members[0].slot = 'Bad Slot';
+    const p = build.build({ teamsSource: ts }).problems;
+    assert.ok(p.some((x) => x.includes(': unknown fields workflows ')), 'a typo hidden behind a member problem: ' + p.join(' | ')); }
   for (const f of ['workflows', 'Workflow', 'featured']) {
     const ts = source.read().teamsSource;
     ts.teams[0][f] = { x: 1 };

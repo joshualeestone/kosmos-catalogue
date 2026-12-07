@@ -303,6 +303,9 @@ function build(src = {}) {
   for (const t of ts.teams) {
     // Keys and slots name files (avatars/<key>-<slot>.webp), so they are checked before any use.
     if (!KEY_RE.test(String(t.key))) { problems.push(`team key ${JSON.stringify(t.key)} must be lowercase words joined by hyphens`); continue; }
+    // kosmos#10403: a misspelt optional field (workflows, Workflow) would otherwise be dropped with nothing said.
+    { const unknown = Object.keys(t).filter((f) => !TEAM_FIELDS.includes(f));
+      if (unknown.length) problems.push(`${t.key}: unknown fields ${unknown.join(', ')} (a team takes ${TEAM_FIELDS.join(', ')})`); }
     if (!Array.isArray(t.members) || !t.members.every((m) => m && typeof m === 'object')) { problems.push(`${t.key}: members must be a list of people`); continue; }
     const badSlot = t.members.find((m) => !KEY_RE.test(String(m.slot)));
     if (badSlot) { problems.push(`${t.key}: slot ${JSON.stringify(badSlot.slot)} must be lowercase words joined by hyphens`); continue; }
@@ -328,9 +331,6 @@ function build(src = {}) {
       if (seenNames.has(slug)) problems.push(`suggested name ${m.name} is used by ${seenNames.get(slug)} and ${t.key}`);
       seenNames.set(slug, t.key);
     }
-    // kosmos#10403: a misspelt optional field (workflows, Workflow) would otherwise be dropped with nothing said.
-    { const unknown = Object.keys(t).filter((f) => !TEAM_FIELDS.includes(f));
-      if (unknown.length) problems.push(`${t.key}: unknown fields ${unknown.join(', ')} (a team takes ${TEAM_FIELDS.join(', ')})`); }
     if (!['business', 'personal'].includes(t.kind)) problems.push(`${t.key}: kind must be business or personal`);
     if (!Number.isInteger(t.rank) || t.rank < 1) problems.push(`${t.key}: rank must be a whole number from 1`);
     /* kosmos#5021 (Mona, 08:07): the board does NOT refuse a malformed group (refusing would drop the whole
@@ -467,7 +467,7 @@ function workflowProblems(w) {
       if (!q || typeof q !== 'object' || Array.isArray(q)) { out.push(`${at} must be an object`); return; }
       const qx = Object.keys(q).filter((f) => !['key', 'ask', 'help', 'choices'].includes(f));
       if (qx.length) out.push(`${at} has unknown fields ${qx.join(', ')}`);
-      if (typeof q.key !== 'string' || !KEY_RE.test(q.key)) out.push(`${at}: key must be lowercase words joined by hyphens`);
+      if (typeof q.key !== 'string' || !KEY_RE.test(q.key) || q.key.length > 64) out.push(`${at}: key must be lowercase words joined by hyphens, 64 characters at most`);
       else if (keys.has(q.key)) out.push(`${at}: key ${q.key} is used twice`);
       else keys.add(q.key);
       if (!line(q.ask)) out.push(`${at}: ask must be one line of 1 to ${MAX_LINE} characters`);
