@@ -1,7 +1,7 @@
 'use strict';
 /**
- * kosmos#10418: released board engines are asked what they show for the catalogue this checkout builds
- * (tools/old-board.js). These tests download the pinned engines once (cached), so they need the network; a run
+ * kosmos#10418: released board engines are asked what they list for the catalogue this checkout builds
+ * (tools/old-board.js): red only when one refuses it, or a key appears, disappears or moves to another heading. These tests download the pinned engines once (cached), so they need the network; a run
  * that cannot fetch or run an engine FAILS, it never skips.
  *
  *   node --test test/
@@ -21,7 +21,7 @@ function byEngine(report) {
   const out = new Map(PINS.engines.map((e) => [e.version, null]));
   let at = null;
   for (const l of report) {
-    const m = /^A board on (\S+) would show something/.exec(l) || /^(\d+\.\d+\.\d+): /.exec(l);
+    const m = /^A board on (\S+) would list something/.exec(l) || /^(\d+\.\d+\.\d+): /.exec(l);
     if (m) { at = m[1]; if (/^A board on/.test(l)) out.set(at, []); continue; }
     if (at && out.get(at) && l.startsWith('  - ')) out.get(at).push(l.slice(4));
   }
@@ -34,12 +34,12 @@ function everyEngineSays(report, want, what) {
   }
 }
 
-test('every pinned released engine shows for this build what old-board/ says it shows', async () => {
+test('every pinned released engine lists for this build what old-board/ says it lists', async () => {
   const { ok, report } = await ob.check({ text: TEXT });
   assert.ok(ok, '\n' + report.join('\n'));
   // The check ran every pin: one line an engine, each naming teams it listed.
   assert.equal(report.length, PINS.engines.length);
-  for (const line of report) assert.match(line, /shows what it showed \(\d+ teams, \d+ roles\)/);
+  for (const line of report) assert.match(line, /lists what it listed \(\d+ teams, \d+ roles\)/);
 });
 
 test('CONTROL: the build that had the workflow teams in the list old boards read is RED on every engine', async () => {
@@ -88,28 +88,40 @@ test('an undeclared ordinary team is red, and the same change with old-board/ re
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('a change of content a released board holds is red on every engine, each kind named', async () => {
+test('what is NOT a difference in kind stays green with nothing to run: wording, a portrait, a member, an order', async () => {
   const first = JSON.parse(TEXT);
-  const team = first.teams[0].key, role = first.teams[0].members[0].role;
+  const role = first.teams[0].members[0].role;
   const roleOf = (cat, key) => cat.roles.find((r) => r.key === key);
-  const withFocus = first.teams.findIndex((t) => t.members.some((m) => Array.isArray(m.focus) && m.focus.length));
   const withFace = first.teams.findIndex((t) => t.members.some((m) => m.avatar && m.avatar.imageSha256));
-  assert.ok(withFocus >= 0 && withFace >= 0, 'no listed team has a focus line or a portrait hash to change');
-  const teamSays = (i) => `team ${first.teams[i].key} holds different content`;
-  const roleSays = `role ${role} holds different content`;
+  assert.ok(withFace >= 0, 'no listed team has a portrait to change');
   const cases = [
-    ['team label', (c) => { c.teams[0].label += ' X'; }, teamSays(0)],
-    ['team blurb', (c) => { c.teams[0].blurb += ' X'; }, teamSays(0)],
-    ['team purpose', (c) => { c.teams[0].purpose += ' X'; }, teamSays(0)],
-    ['member title', (c) => { c.teams[0].members[0].title += ' X'; }, teamSays(0)],
-    // Not on any list or confirm screen, yet written into the made agent's instructions.
-    ['member focus', (c) => { const m = c.teams[withFocus].members.find((x) => Array.isArray(x.focus) && x.focus.length); m.focus[0] += ' X'; }, teamSays(withFocus)],
-    // Same path, another face.
-    ['portrait hash', (c) => { const m = c.teams[withFace].members.find((x) => x.avatar && x.avatar.imageSha256); m.avatar.imageSha256 = m.avatar.imageSha256.replace(/^./, (ch) => (ch === '0' ? '1' : '0')); }, teamSays(withFace)],
-    ['role label', (c) => { roleOf(c, role).label += ' X'; }, roleSays],
-    ['role blurb', (c) => { roleOf(c, role).blurb += ' X'; }, roleSays],
-    ['role first action', (c) => { roleOf(c, role).firstAction += ' X'; }, roleSays],
-    ['role order', (c) => { const g = c.roles[0].group; const j = c.roles.findIndex((r, i) => i > 0 && r.group === g); assert.ok(j > 0); [c.roles[0], c.roles[j]] = [c.roles[j], c.roles[0]]; }, 'the roles are listed in a different order'],
+    ['team label and blurb', (c) => { c.teams[0].label += ' X'; c.teams[0].blurb += ' X'; }],
+    ['member title', (c) => { c.teams[0].members[0].title += ' X'; }],
+    ['portrait hash', (c) => { const m = c.teams[withFace].members.find((x) => x.avatar && x.avatar.imageSha256); m.avatar.imageSha256 = m.avatar.imageSha256.replace(/^./, (ch) => (ch === '0' ? '1' : '0')); }],
+    ['role label and blurb', (c) => { roleOf(c, role).label += ' X'; roleOf(c, role).blurb += ' X'; }],
+    ['roles in another order', (c) => { c.roles.reverse(); }],
+    ['teams in another order', (c) => { c.teams.reverse(); }],
+  ];
+  for (const [name, change] of cases) {
+    const cat = JSON.parse(TEXT);
+    const before = JSON.stringify(cat);
+    change(cat);
+    assert.notEqual(JSON.stringify(cat), before, name + ' changed nothing');
+    const { ok, report } = await ob.check({ text: JSON.stringify(cat) });
+    assert.ok(ok, name + ' went red:\n' + report.join('\n'));
+  }
+});
+
+test('a difference in kind is red on every engine: a role that appears, leaves or moves heading, a team that leaves', async () => {
+  const first = JSON.parse(TEXT);
+  const unused = first.roles.find((r) => !first.teams.some((t) => t.members.some((m) => m.role === r.key)) && !(first.workflowTeams || []).some((t) => t.members.some((m) => m.role === r.key)));
+  assert.ok(unused, 'every role is used by a team, so none can be removed alone');
+  const other = first.roles.find((r) => r.group !== unused.group).group;
+  const cases = [
+    ['role appears', (c) => { c.roles.push({ ...c.roles.find((r) => r.key === unused.key), key: 'zz-new-role', label: 'New' }); }, 'role zz-new-role APPEARS'],
+    ['role disappears', (c) => { c.roles = c.roles.filter((r) => r.key !== unused.key); c.kosmosRoles = (c.kosmosRoles || []).filter((k) => k !== unused.key); }, `role ${unused.key} DISAPPEARS`],
+    ['role moves heading', (c) => { c.roles.find((r) => r.key === unused.key).group = other; }, `role ${unused.key} MOVES`],
+    ['team disappears', (c) => { c.teams.shift(); }, `team ${first.teams[0].key} DISAPPEARS`],
   ];
   for (const [name, change, want] of cases) {
     const cat = JSON.parse(TEXT);
@@ -118,12 +130,6 @@ test('a change of content a released board holds is red on every engine, each ki
     assert.equal(ok, false, name + ' was not seen');
     everyEngineSays(report, want, name);
   }
-  // The same content with a team's keys written in another order is NOT a change.
-  const cat = JSON.parse(TEXT);
-  cat.teams[0] = Object.fromEntries(Object.entries(cat.teams[0]).reverse());
-  const same = await ob.check({ text: JSON.stringify(cat) });
-  assert.ok(same.ok, same.report.join('\n'));
-  void team;
 });
 
 test('a catalogue a released board refuses outright fails the check, and --write will not record it', async () => {
@@ -140,24 +146,30 @@ test('a catalogue a released board refuses outright fails the check, and --write
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('a team that disappears, changes its members or loses a role is each named', () => {
-  const T = (key, text, members) => ({ key, kind: 'business', group: null, count: members.length, members, text });
-  const before = { version: 'x', teams: [T('a', 't1', ['lead:r1']), T('b', 't2', ['lead:r2']), T('c', 't3', ['lead:r1'])], roles: ['r1 m1', 'r2 m2'], groups: ['G'] };
+test('each difference in kind is named, and nothing else is one', () => {
+  const T = (key, kind, group) => ({ key, kind, group });
+  const R = (key, group) => ({ key, group });
+  const before = { version: 'x', teams: [T('a', 'business', 'G'), T('b', 'business', 'G'), T('c', 'personal', null)], roles: [R('r1', 'G'), R('r2', 'G')], groups: ['G', 'H'] };
   assert.deepEqual(ob.differences(before, JSON.parse(JSON.stringify(before))), []);
-  const now = { version: 'x', teams: [T('c', 't3', ['lead:r1']), T('a', 't9', ['lead:r1', 'two:r3'])], roles: ['r1 CHANGED', 'r3 m3'], groups: ['G', 'H'] };
-  const d = ob.differences(before, now);
-  for (const want of ['team b DISAPPEARS', 'role r3 APPEARS', 'role r2 DISAPPEARS', 'the teams are listed in a different order']) assert.ok(d.includes(want), want + ' missing:\n' + d.join('\n'));
-  assert.ok(d.some((l) => l.startsWith('team a CHANGES')) && d.some((l) => l.startsWith('the headings change')) && d.some((l) => l.startsWith('role r1 holds different content')), d.join('\n'));
-  // Only the mark differs: said as a change of wording.
-  const reworded = JSON.parse(JSON.stringify(before)); reworded.teams[1].text = 'other';
-  const rd = ob.differences(before, reworded);
-  assert.ok(rd.length === 1 && rd[0].startsWith('team b holds different content'), rd.join('\n'));
-  const swappedRoles = { ...before, roles: ['r2 m2', 'r1 m1'] };
-  assert.deepEqual(ob.differences(before, swappedRoles), ['the roles are listed in a different order']);
+  // Order is not a difference, in any of the three lists.
+  assert.deepEqual(ob.differences(before, { version: 'x', teams: before.teams.slice().reverse(), roles: before.roles.slice().reverse(), groups: ['H', 'G'] }), []);
+  const now = { version: 'x', teams: [T('a', 'business', 'H'), T('c', 'business', null), T('d', 'personal', null)], roles: [R('r1', 'H'), R('r3', 'G')], groups: ['G', 'K'] };
+  assert.deepEqual(ob.differences(before, now).sort(), [
+    'heading "H" DISAPPEARS', 'heading "K" APPEARS',
+    'role r1 MOVES: was "G", now "H"', 'role r2 DISAPPEARS', 'role r3 APPEARS ("G")',
+    'team a MOVES: was business, under "G", now business, under "H"', 'team b DISAPPEARS',
+    'team c MOVES: was personal, now business', 'team d APPEARS (personal)',
+  ].sort());
   // A key listed twice is named, never folded into one.
-  const twice = JSON.parse(JSON.stringify(before)); twice.teams.push(T('a', 't1', ['lead:r1'])); twice.roles.push('r1 m1');
-  const dd = ob.differences(before, twice);
-  assert.ok(dd.includes('team a is listed TWICE') && dd.includes('role r1 is listed TWICE'), dd.join('\n'));
+  const twice = JSON.parse(JSON.stringify(before)); twice.teams.push(T('a', 'business', 'G')); twice.roles.push(R('r1', 'G'));
+  assert.deepEqual(ob.differences(before, twice), ['team a is listed TWICE', 'role r1 is listed TWICE']);
+});
+
+test('the shown file is sorted by key, so the catalogue\'s order never changes it', () => {
+  const a = { version: 'x', teams: [{ key: 'b', kind: 'k', group: null }, { key: 'a', kind: 'k', group: null }], roles: [{ key: 'z', group: 'G' }, { key: 'y', group: 'G' }], groups: ['H', 'G'] };
+  const b = { version: 'x', teams: a.teams.slice().reverse(), roles: a.roles.slice().reverse(), groups: ['G', 'H'] };
+  assert.equal(ob.format(a), ob.format(b));
+  assert.deepEqual(JSON.parse(ob.format(a)).teams.map((t) => t.key), ['a', 'b']);
 });
 
 test('an engine that cannot be run fails the check: nothing passes by skipping', async () => {

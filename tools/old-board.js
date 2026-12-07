@@ -4,16 +4,14 @@
  *
  * The catalogue's other checks read the JSON themselves. This one asks released board engines, by running their own
  * code: each engine pinned in old-boards.json is downloaded from the published release, verified by its sha256, and
- * given the built catalogue signed with a throwaway key (tools/old-board-run.js). What it lists (the teams of
- * "Create a Team" with each one's members, the roles, the headings) is compared with old-board/shown-<version>.json.
- * Each team and role also carries a 12-hex mark of everything the engine holds for it after its own parsing (label,
- * blurb, purpose, each member's title, name, focus and portrait hash, the role's text), so a change of content is a
- * difference too. What it cannot see is named in the README: a part of the catalogue no pinned engine reads.
+ * given the built catalogue signed with a throwaway key (tools/old-board-run.js).
  *
- * Those files are what the same engines showed for the catalogue on main, which is the one last published. A team
- * or role that appears, disappears or changes shape for a released board is a difference, and a difference is red
- * until the pull request changes the shown file too. That edit is the declaration: a reviewer reads, in the diff,
- * exactly what released boards will newly show.
+ * It is red only on what a released board would show differently IN KIND:
+ *   1. the engine refuses the built file at all;
+ *   2. a key appears in, or disappears from, what it lists (teams, roles, headings), or moves to another heading.
+ * A reworded role, a new portrait, a changed member, a reordering: green, with nothing to run. So old-board/
+ * shown-<version>.json holds only keys and their headings, sorted, and it changes rarely enough to be read: a pull
+ * request that means to change what released boards list edits it (--write), and that edit is the declaration.
  *
  *   node tools/old-board.js            check; exit 1 with every difference
  *   node tools/old-board.js --write    rewrite old-board/shown-*.json from this build (then review the diff)
@@ -165,44 +163,32 @@ function shownBy(app, text) {
   } finally { fs.rmSync(run, { recursive: true, force: true }); }
 }
 
-/** The shown file's text: one team a line, so a pull request's diff reads as a list of what changed. */
+/** The shown file's text: one key a line, sorted, so a pull request's diff of it is the list of what changed and a
+ *  reordering in the catalogue changes nothing here. */
 function format(shown) {
-  const teams = shown.teams.map((t) => '    ' + JSON.stringify(t)).join(',\n');
-  const roles = shown.roles.map((r) => '    ' + JSON.stringify(r)).join(',\n');
-  const groups = shown.groups.map((g) => '    ' + JSON.stringify(g)).join(',\n');
-  return `{\n  "version": ${JSON.stringify(shown.version)},\n  "teams": [\n${teams}\n  ],\n  "roles": [\n${roles}\n  ],\n  "groups": [\n${groups}\n  ]\n}\n`;
+  const by = (a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+  const lines = (list) => list.map((x) => '    ' + JSON.stringify(x)).join(',\n');
+  return `{\n  "version": ${JSON.stringify(shown.version)},\n  "teams": [\n${lines(shown.teams.slice().sort(by))}\n  ],\n  "roles": [\n${lines(shown.roles.slice().sort(by))}\n  ],\n  "groups": [\n${lines(shown.groups.slice().sort())}\n  ]\n}\n`;
 }
 
-/** Every difference between what was shown before and what is shown now, in words; [] when none. */
+/** Every difference IN KIND between what was listed before and what is listed now, in words; [] when none.
+ *  Order is never a difference, and nothing but a key and where it sits is looked at. */
 function differences(before, now) {
   const out = [];
-  const twice = (list, what) => { const seen = new Set(); for (const k of list) { if (seen.has(k)) out.push(`${what} ${k} is listed TWICE`); seen.add(k); } };
-  twice(now.teams.map((t) => t.key), 'team');
-  const byKey = (list) => new Map(list.map((t) => [t.key, t]));
-  const b = byKey(before.teams), n = byKey(now.teams);
-  for (const [key, t] of n) {
-    if (!b.has(key)) { out.push(`team ${key} APPEARS (${t.kind}, ${Array.isArray(t.members) ? t.members.length + ' members' : t.members})`); continue; }
-    const { text: wasText, ...was } = b.get(key);
-    const { text: isText, ...is } = t;
-    if (JSON.stringify(was) !== JSON.stringify(is)) out.push(`team ${key} CHANGES: was ${JSON.stringify(was)}, now ${JSON.stringify(is)}`);
-    else if (wasText !== isText) out.push(`team ${key} holds different content (anything in its team file: wording, purpose, a member's title, name, focus or portrait)`);
+  const place = (x, what) => (what === 'team' ? `${x.kind}${x.group === null || x.group === undefined ? '' : ', under ' + JSON.stringify(x.group)}` : JSON.stringify(x.group));
+  for (const [what, field] of [['team', 'teams'], ['role', 'roles']]) {
+    const seen = new Set();
+    for (const x of now[field]) { if (seen.has(x.key)) out.push(`${what} ${x.key} is listed TWICE`); seen.add(x.key); }
+    const b = new Map(before[field].map((x) => [x.key, x])), n = new Map(now[field].map((x) => [x.key, x]));
+    for (const [key, x] of n) {
+      if (!b.has(key)) out.push(`${what} ${key} APPEARS (${place(x, what)})`);
+      else if (place(b.get(key), what) !== place(x, what)) out.push(`${what} ${key} MOVES: was ${place(b.get(key), what)}, now ${place(x, what)}`);
+    }
+    for (const key of b.keys()) if (!n.has(key)) out.push(`${what} ${key} DISAPPEARS`);
   }
-  for (const key of b.keys()) if (!n.has(key)) out.push(`team ${key} DISAPPEARS`);
-  // The order of the teams both lists hold, so a reordering is named even beside other changes.
-  const order = (list, other) => list.map((t) => t.key).filter((k) => other.has(k)).join(' ');
-  if (order(before.teams, n) !== order(now.teams, b)) out.push('the teams are listed in a different order');
-  // A role is "key mark": the mark is everything the engine holds for it.
-  const roleMap = (list) => new Map(list.map((r) => { const i = String(r).indexOf(' '); return i < 0 ? [String(r), ''] : [String(r).slice(0, i), String(r).slice(i + 1)]; }));
-  twice(now.roles.map((r) => String(r).split(' ')[0]), 'role');
-  const br = roleMap(before.roles), nr = roleMap(now.roles);
-  for (const [k, m] of nr) {
-    if (!br.has(k)) out.push(`role ${k} APPEARS`);
-    else if (br.get(k) !== m) out.push(`role ${k} holds different content (anything in its role: label, blurb, first action, caution, instructions)`);
-  }
-  for (const k of br.keys()) if (!nr.has(k)) out.push(`role ${k} DISAPPEARS`);
-  const roleOrder = (m, other) => [...m.keys()].filter((k) => other.has(k)).join(' ');
-  if (roleOrder(br, nr) !== roleOrder(nr, br)) out.push('the roles are listed in a different order');
-  if (JSON.stringify(before.groups) !== JSON.stringify(now.groups)) out.push(`the headings change: was ${JSON.stringify(before.groups)}, now ${JSON.stringify(now.groups)}`);
+  const bg = new Set(before.groups), ng = new Set(now.groups);
+  for (const g of ng) if (!bg.has(g)) out.push(`heading ${JSON.stringify(g)} APPEARS`);
+  for (const g of bg) if (!ng.has(g)) out.push(`heading ${JSON.stringify(g)} DISAPPEARS`);
   return out;
 }
 
@@ -240,15 +226,15 @@ async function check({ text = builtText(), write = false, shownDir = SHOWN_DIR, 
     const diffs = differences(before, now);
     if (diffs.length) {
       ok = false;
-      report.push(`A board on ${pin.version} would show something it does not show today:`);
+      report.push(`A board on ${pin.version} would list something it does not list today:`);
       for (const d of diffs) report.push('  - ' + d);
     } else {
-      report.push(`${pin.version}: shows what it showed (${now.teams.length} teams, ${now.roles.length} roles)`);
+      report.push(`${pin.version}: lists what it listed (${now.teams.length} teams, ${now.roles.length} roles)`);
     }
   }
   if (!ok) {
     report.push('This is the old-board check (README, "What released boards show"): released copies of Kosmos were given this build.');
-    report.push('If released boards are MEANT to get this, declare it: run node tools/old-board.js --write and commit old-board/ with the change.');
+    report.push('If released boards are MEANT to list this, declare it: run node tools/old-board.js --write and commit old-board/ with the change.');
     report.push('If not, the change must stay out of what released boards read (see workflowTeams in the README).');
   }
   return { ok, report };
