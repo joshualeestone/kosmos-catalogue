@@ -14,13 +14,18 @@ engine/catalogue, so there is nothing older to ask. Only app/engine and app/pack
 Built on the hand script of the builder of kosmos#10411 (signing the exact bytes with a throwaway key through the
 engine's own useKeyForTest seam).
 
+Each listed team and role carries a 12-hex mark of everything the engine returns for it, so wording is compared too
+(review round 1 measured that a changed label, blurb, member title or role label was green without it).
+
 ## Rejected
 
 - A separate "declared additions" file naming keys. It would be a second copy of what the shown file already says, and
   it cannot express a changed member list or a removed role. The shown file is the declaration.
 - Comparing with the catalogue served at the moment of the check. The check would then change its answer with no change
   to the branch, and fail when the host is slow. The shown files are main's, and main is what is published.
-- A cache step in publish.yml. The tool trusts a cached engine by its marker file; publish downloads and re-hashes.
+- A cache step in publish.yml. A cached engine is re-hashed on every use (archive hash and the hash of the extracted
+  files, since round 1), but the publish job still downloads fresh: it is the one place a wrong engine would cost most.
+- Recording "the engine refuses this catalogue" as a declarable state. A refusal is always red.
 - An engine from an installed copy: the card forbids it.
 
 ## Weakest premise

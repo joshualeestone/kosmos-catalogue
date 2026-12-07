@@ -100,7 +100,9 @@ The checks above read the catalogue themselves. `test/old-board.test.js` asks re
 each engine pinned in `old-boards.json` (the oldest release that lists teams from the catalogue, and the newest
 production one) is downloaded from the published release, refused unless its sha256 is the pinned one, and given
 this build. What it lists for "Create a Team" (each team with its members), the roles and the headings must equal
-`old-board/shown-<version>.json`.
+`old-board/shown-<version>.json`. Each team and role there also carries a short mark of everything the engine hands
+the screens for it (label, blurb, member titles and suggested names, the role's text), so a change of wording is seen
+as "reads differently" without the file holding the words. A catalogue a released board refuses outright always fails.
 
 So a change that makes a released board show something new is red until it is declared:
 
@@ -109,10 +111,11 @@ node tools/old-board.js            # what differs, in words
 node tools/old-board.js --write    # declare it: rewrites old-board/, then commit and let a reviewer read the diff
 ```
 
-Adding an ordinary team is one added line in each shown file. A team that must NOT reach released boards (a
-workflow team) changes neither file. When a newer release is promoted, move the last pin in `old-boards.json` to
+Adding an ordinary team is one added line in each shown file, and rewording a team or role changes its mark there. A
+team that must NOT reach released boards (a workflow team) changes neither file. When a newer release is promoted, move the last pin in `old-boards.json` to
 it (version, artifact name, and the sha256 the release's pointer names) and run `--write`. The check needs the
-network the first time; it fails, never skips, when an engine cannot be fetched or run.
+network the first time (the engines are then kept under `~/.cache/kosmos-catalogue-old-boards`, and re-hashed on
+every use); it fails, never skips, when an engine cannot be fetched or run.
 
 A promise and 1 to 60 setup questions are required, each question with a key (lowercase words and hyphens,
 once per team), an ask, an optional help line and optional choices (2 to 12 different lines). Three more are
