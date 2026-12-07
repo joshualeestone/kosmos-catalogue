@@ -82,15 +82,20 @@ top.
 "workflow": {
   "promise": "One line: what the team gets done for you.",
   "setup": [
-    { "key": "ledger", "ask": "Which accounting system do you use?", "help": "Optional line.", "choices": ["QuickBooks Online", "Xero", "Other"] }
+    { "key": "ledger", "ask": "Which accounting system do you use?", "help": "Optional line.", "choices": ["QuickBooks Online", "Xero", "Other"], "default": "Xero" },
+    { "key": "approvers", "ask": "Who approves bills over your limit?", "asked": "later", "optional": true }
   ],
   "featured": true
 }
 ```
 
-A promise and 1 to 40 setup questions are required, each question with a key (lowercase words and hyphens,
-once per team), an ask, an optional help line and optional choices (2 to 12 different lines). Every line is at
-most 200 characters, and no other field is taken. A team file may hold only the fields `TEAM_FIELDS` in
+A promise and 1 to 60 setup questions are required, each question with a key (lowercase words and hyphens,
+once per team), an ask, an optional help line and optional choices (2 to 12 different lines). Three more are
+optional (kosmos#10405): `asked` is "now" (asked on a step before Add, the default) or "later" (the team's lead
+asks it in conversation), and at most 8 per team are asked now; `optional` is true or false (false when left
+out); `default` is one line, and one of the choices when there are choices. No ask, help, default or choice may
+ask for a secret (a password, PIN, API key, token, login or account number): those go through Connections in
+Kosmos. Every line is at most 200 characters, and no other field is taken. A team file may hold only the fields `TEAM_FIELDS` in
 `build.js` lists, so a new team field is added there first; a misspelt one is refused rather than dropped. The text gets every check the rest of the team gets, because
 the board refuses the whole catalogue over a marker or comment anywhere in a team.
 

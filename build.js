@@ -447,7 +447,7 @@ const SECRET_ASK_RE = new RegExp('\\b(?:' + [
   'pass(?:word|code|phrase)s?', 'pass phrases?', '(?<!trade )secrets?(?!-)', 'tokens?', 'credentials?', 'SSNs?',
   '(?:api|access|license|licence|product|private|secret|ssh|encryption|recovery|signing) keys?',
   '(?:bank|email|admin|portal|account|website) logins?', 'login (?:details|info|information)',
-  '(?:security|verification|one-time|2fa|mfa) codes?', '(?:seed|recovery) phrases?',
+  '(?:security|verification|one-time|2fa|mfa|sort) codes?', '(?:seed|recovery) phrases?', 'CVVs?', 'CVCs?', 'IBANs?',
   '(?:account|routing|social security|card|credit card|debit card) numbers?',
 ].join('|') + ')\\b', 'i');
 /** A PIN is the capital word only: "pin" is also an ordinary verb. */
