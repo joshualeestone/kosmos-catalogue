@@ -2,10 +2,10 @@
 pre_challenge: true
 method: challenge-loop
 branch: yearend-10411
-diff_hash: e145cb1157152c28efc2b32ea6931d6ee485d656bc5d1cca6ada908b6b9800c7
+diff_hash: 8000454537c806a237053caae2552fba836cd750760d1d3ac2833b390f225ecb
 validation: passed
 subdir_audit: passed
-timestamp: 2026-12-07T23:40:25Z
+timestamp: 2026-12-07T23:46:42Z
 iterations: 8
 converged: true
 ---
@@ -68,3 +68,6 @@ Every round was a fresh blind reviewer on the whole branch, nothing pre-cleared,
 - `node build.js --check`: ok.
 - Old board 0.8.51 lists 77 on this build.
 - Trial on the final text: every answer-key item met; sources unchanged.
+
+#### Iteration (post-review change, 2026-12-07 17:46 CST)
+PigeonPete's five portraits added (each checked by eye against its avatar block; bytes equal to his files), and the five ids taken off AWAITING_PORTRAITS. Rebased onto main after kosmos-catalogue#25; test conflicts resolved by bin/resolve-catalogue-test.py. Net test change is exactly year-end-close joining the workflowTeams list; the team file and plan are byte-identical to the reviewed branch. 134 of 134 pass (exit 0); old board 0.8.51 lists 77 on this build. Ship: yes.
