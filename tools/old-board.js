@@ -33,20 +33,25 @@ const PINS_FILE = path.join(REPO, 'old-boards.json');
 const SHOWN_DIR = path.join(REPO, 'old-board');
 const RUNNER = path.join(__dirname, 'old-board-run.js');
 
+/** Why one pin is not usable, or null. `tree` is asked for unless the pin is only being measured (--tree). */
+function pinProblem(e, { tree = true } = {}) {
+  if (!e || !/^\d+\.\d+\.\d+$/.test(String(e.version)) || !/^[0-9a-f]{64}$/.test(String(e.sha256)) || !/^[A-Za-z0-9._-]+\.tar\.gz$/.test(String(e.artifact))
+    || (tree && !/^[0-9a-f]{64}$/.test(String(e.tree)))) {
+    return 'a pin needs a version, a .tar.gz artifact name, the archive\'s 64-hex sha256' + (tree ? ' and the 64-hex tree hash of its engine' : '') + ': ' + JSON.stringify(e);
+  }
+  return null;
+}
+
 /** The pins, checked: a careless edit that drops an engine, repeats one or loosens a hash is refused here. */
 function pins(p = JSON.parse(fs.readFileSync(PINS_FILE, 'utf8'))) {
   if (!p || typeof p.base !== 'string' || !Array.isArray(p.engines) || p.engines.length < 2) throw new Error('old-boards.json must name a base and at least two engines');
   if (!/^https:\/\//.test(p.base)) throw new Error('old-boards.json: base must be an https address');
   if (new Set(p.engines.map((e) => e && e.version)).size !== p.engines.length) throw new Error('old-boards.json names one version twice');
-  for (const e of p.engines) {
-    if (!e || !/^\d+\.\d+\.\d+$/.test(String(e.version)) || !/^[0-9a-f]{64}$/.test(String(e.sha256)) || !/^[0-9a-f]{64}$/.test(String(e.tree)) || !/^[A-Za-z0-9._-]+\.tar\.gz$/.test(String(e.artifact))) {
-      throw new Error('old-boards.json: a pin needs a version, a .tar.gz artifact name, the archive\'s 64-hex sha256 and the 64-hex tree hash of its engine: ' + JSON.stringify(e));
-    }
-  }
+  for (const e of p.engines) { const why = pinProblem(e); if (why) throw new Error('old-boards.json: ' + why); }
   return p;
 }
 
-function cacheDir() { return process.env.OLD_BOARD_CACHE || path.join(os.homedir(), '.cache', 'kosmos-catalogue-old-boards'); }
+function cacheDir() { return path.join(os.homedir(), '.cache', 'kosmos-catalogue-old-boards'); }
 
 function sha256File(file) { return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'); }
 
@@ -81,16 +86,19 @@ function cachedIsGood(home, pin) {
 
 const FETCH_TRIES = 3;
 const FETCH_TIMEOUT_MS = 180000;
+const FETCH_PAUSE_MS = 2000;
 
-/** The archive's bytes, tried a few times: one slow answer from the host must not turn an unrelated change red. */
-async function download(url, { tries = FETCH_TRIES, timeoutMs = FETCH_TIMEOUT_MS } = {}) {
+/** The archive's bytes, tried a few times with a pause between: one slow or busy answer from the host must not turn
+ *  an unrelated change red. A plain "not there" (a 4xx other than 408 and 429) is not asked again. */
+async function download(url, { tries = FETCH_TRIES, timeoutMs = FETCH_TIMEOUT_MS, pauseMs = FETCH_PAUSE_MS } = {}) {
   let last = '';
   for (let i = 0; i < tries; i++) {
+    if (i > 0) await new Promise((r) => setTimeout(r, pauseMs * i));
     try {
       const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(timeoutMs) });
       if (res.ok) return Buffer.from(await res.arrayBuffer());
       last = 'answered ' + res.status;
-      if (res.status >= 400 && res.status < 500) break; // the host says it is not there: asking again changes nothing
+      if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) break;
     } catch (e) { last = String(e && e.message || e); }
   }
   throw new Error(`${url} ${last}`);
@@ -163,7 +171,7 @@ function shownBy(app, text) {
     if (got.version !== JSON.parse(fs.readFileSync(path.join(app, 'package.json'), 'utf8')).version) throw new Error('the engine answered as another version');
     if (!Array.isArray(got.roles) || !Array.isArray(got.groups)) throw new Error(`engine ${got.version} has no way to list roles or headings: ${JSON.stringify([got.roles, got.groups]).slice(0, 200)}`);
     // Never part of what is declared: a team the engine lists and cannot make is red whatever the shown file says.
-    const unmakeable = got.teams.filter((t) => t.cannot).map((t) => `team ${t.key} is listed but CANNOT BE MADE on this board: ${t.cannot}`);
+    const unmakeable = got.teams.filter((t) => t.cannot).map((t) => `team ${t.key} CANNOT BE MADE: ${t.cannot}`);
     const teams = got.teams.map(({ cannot, ...t }) => t);
     return { version: got.version, teams, roles: got.roles, groups: got.groups, unmakeable };
   } finally { fs.rmSync(run, { recursive: true, force: true }); }
@@ -215,9 +223,9 @@ async function check({ text = builtText(), write = false, shownDir = SHOWN_DIR, 
   const shown = [];
   for (const pin of p.engines) shown.push([pin, shownBy(await ensureEngine(pin, p.base, cache), text)]);
   const report = [];
-  let ok = true;
+  let ok = true, cannotMake = false, differs = false;
   if (write) {
-    const bad = shown.flatMap(([pin, now]) => (now.unmakeable || []).map((l) => `${pin.version}: ${l}`));
+    const bad = shown.flatMap(([pin, now]) => now.unmakeable.map((l) => `${pin.version}: ${l}`));
     if (bad.length) throw new Error('nothing written: ' + bad.join('; '));
     fs.mkdirSync(shownDir, { recursive: true });
     for (const [pin, now] of shown) {
@@ -231,17 +239,22 @@ async function check({ text = builtText(), write = false, shownDir = SHOWN_DIR, 
     if (!fs.existsSync(file)) { ok = false; report.push(`${pin.version}: ${path.relative(REPO, file)} is missing; run node tools/old-board.js --write and review it`); continue; }
     const before = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (before.version !== pin.version) { ok = false; report.push(`${pin.version}: ${path.relative(REPO, file)} says it is what ${before.version} showed`); continue; }
-    const diffs = [...(now.unmakeable || []), ...differences(before, now)];
+    const diffs = differences(before, now);
+    if (now.unmakeable.length) {
+      ok = false; cannotMake = true;
+      report.push(`A board on ${pin.version} lists a team it could not make:`);
+      for (const d of now.unmakeable) report.push('  - ' + d);
+    }
     if (diffs.length) {
-      ok = false;
+      ok = false; differs = true;
       report.push(`A board on ${pin.version} would list something it does not list today:`);
       for (const d of diffs) report.push('  - ' + d);
-    } else {
-      report.push(`${pin.version}: lists what it listed (${now.teams.length} teams, ${now.roles.length} roles)`);
     }
+    if (!now.unmakeable.length && !diffs.length) report.push(`${pin.version}: lists what it listed (${now.teams.length} teams, ${now.roles.length} roles)`);
   }
-  if (!ok) {
-    report.push('This is the old-board check (README, "What released boards show"): released copies of Kosmos were given this build.');
+  if (!ok) report.push('This is the old-board check (README, "What released boards show"): released copies of Kosmos were given this build.');
+  if (cannotMake) report.push('A team a released board cannot make cannot be declared: fix the team (the reason is the engine\'s own).');
+  if (differs) {
     report.push('If released boards are MEANT to list this, declare it: run node tools/old-board.js --write and commit old-board/ with the change.');
     report.push('If not, the change must stay out of what released boards read (see workflowTeams in the README).');
   }
@@ -251,8 +264,10 @@ async function check({ text = builtText(), write = false, shownDir = SHOWN_DIR, 
 if (require.main === module && process.argv[2] === '--tree') {
   // For a new pin: node tools/old-board.js --tree <version> <artifact> <sha256 from the release's pointer>
   const [version, artifact, sha256] = process.argv.slice(3);
+  const why = pinProblem({ version, artifact, sha256 }, { tree: false });
+  if (why) { process.stderr.write('usage: node tools/old-board.js --tree <version> <artifact> <sha256>\n' + why + '\n'); process.exit(1); }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'old-board-tree-'));
-  fetchInto({ version, artifact, sha256 }, JSON.parse(fs.readFileSync(PINS_FILE, 'utf8')).base, tmp)
+  fetchInto({ version, artifact, sha256 }, pins().base, tmp)
     .then((tree) => { process.stdout.write(tree + '\n'); }, (e) => { process.stderr.write(String(e && e.message || e) + '\n'); process.exitCode = 1; })
     .finally(() => fs.rmSync(tmp, { recursive: true, force: true }));
 } else if (require.main === module) {
@@ -265,4 +280,4 @@ if (require.main === module && process.argv[2] === '--tree') {
   });
 }
 
-module.exports = { pins, cacheDir, verify, treeHash, cachedIsGood, download, fetchInto, ensureEngine, shownBy, format, differences, shownFile, builtText, check };
+module.exports = { pins, pinProblem, cacheDir, verify, treeHash, cachedIsGood, download, fetchInto, ensureEngine, shownBy, format, differences, shownFile, builtText, check };

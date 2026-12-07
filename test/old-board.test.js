@@ -1,7 +1,8 @@
 'use strict';
 /**
  * kosmos#10418: released board engines are asked what they list for the catalogue this checkout builds
- * (tools/old-board.js): red only when one refuses it, or a key appears, disappears or moves to another heading. These tests download the pinned engines once (cached), so they need the network; a run
+ * (tools/old-board.js). Red only when an engine refuses the build, when a key appears, disappears or moves to
+ * another heading, or when an engine lists a team it could not make. These tests download the pinned engines once (cached), so they need the network; a run
  * that cannot fetch or run an engine FAILS, it never skips.
  *
  *   node --test test/
@@ -21,8 +22,8 @@ function byEngine(report) {
   const out = new Map(PINS.engines.map((e) => [e.version, null]));
   let at = null;
   for (const l of report) {
-    const m = /^A board on (\S+) would list something/.exec(l) || /^(\d+\.\d+\.\d+): /.exec(l);
-    if (m) { at = m[1]; if (/^A board on/.test(l)) out.set(at, []); continue; }
+    const m = /^A board on (\S+) (?:would list something|lists a team it could not make)/.exec(l) || /^(\d+\.\d+\.\d+): /.exec(l);
+    if (m) { at = m[1]; if (/^A board on/.test(l) && !out.get(at)) out.set(at, []); continue; }
     if (at && out.get(at) && l.startsWith('  - ')) out.get(at).push(l.slice(4));
   }
   return out;
@@ -154,7 +155,10 @@ test('a team a released board lists but could not make is red on every engine, a
   const text = JSON.stringify(cat);
   const { ok, report } = await ob.check({ text });
   assert.equal(ok, false, 'a team that cannot be made passed');
-  everyEngineSays(report, `team ${key} is listed but CANNOT BE MADE on this board: `, 'unmakeable');
+  everyEngineSays(report, `team ${key} CANNOT BE MADE: `, 'unmakeable');
+  // The author is told to fix the team, and is NOT sent to --write, which would refuse.
+  assert.ok(report.some((l) => l.startsWith('A team a released board cannot make cannot be declared')), report.join('\n'));
+  assert.ok(!report.some((l) => l.includes('--write')), report.join('\n'));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'old-board-unmakeable-'));
   try {
     await assert.rejects(ob.check({ text, write: true, shownDir: dir }), /nothing written: .*CANNOT BE MADE/);
@@ -165,15 +169,20 @@ test('a team a released board lists but could not make is red on every engine, a
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('--write writes every shown file or none: an engine that cannot be fetched leaves the folder as it was', async () => {
+test('--write writes every shown file or none: when the last engine cannot be fetched, the first one\'s file is not written', async () => {
   const h = await host((req, res) => { res.writeHead(404); res.end(); });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'old-board-allornone-'));
   try {
-    // The first engine comes from the cache; the last is made unfetchable (a tree no cached copy has, a host with nothing).
+    // The real cache: every engine but the last is found there and answers. The last is given a tree no copy has,
+    // so it must be fetched, and the host has nothing.
     const engines = PINS.engines.map((e, i) => (i === PINS.engines.length - 1 ? { ...e, tree: '0'.repeat(64) } : e));
-    await ob.ensureEngine(PINS.engines[0], PINS.base);
-    await assert.rejects(ob.check({ text: TEXT, write: true, shownDir: dir, cache: path.join(dir, 'cache'), from: { base: h.base, engines } }), /answered 404/);
-    assert.deepEqual(fs.readdirSync(dir).filter((n) => n.startsWith('shown-')), []);
+    for (const pin of PINS.engines) await ob.ensureEngine(pin, PINS.base);
+    const before = h.count();
+    await assert.rejects(ob.check({ text: TEXT, write: true, shownDir: dir, from: { base: h.base, engines } }), new RegExp(`engine ${engines[engines.length - 1].version}: .*answered 404`));
+    assert.equal(h.count(), before + 1, 'only the last engine should have been asked of the host');
+    assert.deepEqual(fs.readdirSync(dir), []);
+    // The good copy of the last engine in the real cache is still there and still good.
+    assert.equal(ob.cachedIsGood(path.dirname(await ob.ensureEngine(PINS.engines[PINS.engines.length - 1], PINS.base)), PINS.engines[PINS.engines.length - 1]), true);
   } finally { h.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -247,12 +256,12 @@ test('a host that serves other bytes for a pin: nothing is extracted, nothing is
 test('a host that fails twice and then answers is asked a third time; one that keeps failing is given up on', async () => {
   const h = await host((req, res, n) => { if (n < 3) { res.writeHead(503); res.end(); } else { res.writeHead(200); res.end('third'); } });
   try {
-    assert.equal(String(await ob.download(h.base + '/x')), 'third');
+    assert.equal(String(await ob.download(h.base + '/x', { pauseMs: 5 })), 'third');
     assert.equal(h.count(), 3);
   } finally { h.close(); }
   const down = await host((req, res) => { res.writeHead(503); res.end(); });
   try {
-    await assert.rejects(ob.download(down.base + '/x'), /answered 503/);
+    await assert.rejects(ob.download(down.base + '/x', { pauseMs: 5 }), /answered 503/);
     assert.equal(down.count(), 3);
   } finally { down.close(); }
 });
@@ -281,6 +290,13 @@ test('an archive with the right hash but another version inside, or other files 
       const before = h.count();
       await ob.ensureEngine({ version: '9.9.9', artifact: 'k.tar.gz', sha256: sha(bytes), tree }, h.base, cache);
       assert.equal(h.count(), before, 'a good cached engine was downloaded again');
+      // The copy in the cache is then changed: it is not run, it is fetched again and replaced by the true files.
+      fs.appendFileSync(path.join(app, 'engine', 'catalogue.js'), '// tampered\n');
+      const again = await ob.ensureEngine({ version: '9.9.9', artifact: 'k.tar.gz', sha256: sha(bytes), tree }, h.base, cache);
+      assert.equal(h.count(), before + 1, 'a tampered cached engine was not fetched again');
+      assert.equal(again, app);
+      assert.equal(fs.readFileSync(path.join(app, 'engine', 'catalogue.js'), 'utf8'), 'module.exports = {};\n');
+      assert.equal(ob.treeHash(app), tree);
     } finally { h.close(); }
   } finally { fs.rmSync(work, { recursive: true, force: true }); }
 });
@@ -318,6 +334,7 @@ test('the pins file is refused when an engine is dropped, repeated, or loses a h
     [(p) => { p.engines[0].sha256 = p.engines[0].sha256.slice(1); }, /a pin needs/],
     [(p) => { delete p.engines[1].tree; }, /a pin needs/],
     [(p) => { p.engines[0].artifact = '../x.tar.gz'; }, /a pin needs/],
+    [(p) => { p.engines[0].version = '1.2'; }, /a pin needs/],
   ];
   for (const [change, want] of bad) { const p = good(); change(p); assert.throws(() => ob.pins(p), want); }
 });
@@ -330,11 +347,15 @@ test('the released engine is run with none of this process\'s environment, and i
     fs.mkdirSync(path.join(app, 'engine'));
     fs.writeFileSync(path.join(app, 'package.json'), '{"version":"0.0.1"}');
     fs.writeFileSync(path.join(app, 'engine', 'catalogue.js'), "const path = require('node:path');\n"
-      + "module.exports = { useKeyForTest() {}, cacheFile: () => path.join(process.env.AGENT_WORKFORCE_DATA, 'catalogue', 'c.json'), team: () => ({}), rawRoles: () => [], groupOrder: () => [] };\n");
+      + "module.exports = { useKeyForTest() {}, cacheFile: () => path.join(process.env.AGENT_WORKFORCE_DATA, 'catalogue', 'c.json'), memberProblem: () => null, rawRoles: () => [], groupOrder: () => [] };\n");
     fs.writeFileSync(path.join(app, 'engine', 'teamseed.js'), "const os = require('node:os');\n"
       + "module.exports = { list: () => ({ ok: true, teams: [{ key: String(process.env.ZZ_OLD_BOARD_SECRET) + '|' + (os.homedir() === process.env.AGENT_WORKFORCE_DATA) + '|' + Object.keys(process.env).filter((k) => !k.startsWith('__')).sort().join(','), kind: 'business', count: 0 }] }), detail: () => ({ ok: true, members: [] }) };\n");
     const shown = ob.shownBy(app, TEXT);
     assert.equal(shown.teams[0].key, 'undefined|true|AGENT_WORKFORCE_DATA,HOME,PATH,TMPDIR,USERPROFILE');
+    // An engine that has no way to say whether a team can be made is not passed over: the check stops.
+    const cf = path.join(app, 'engine', 'catalogue.js');
+    fs.writeFileSync(cf, fs.readFileSync(cf, 'utf8').replace('memberProblem: () => null, ', ''));
+    assert.throws(() => ob.shownBy(app, TEXT), /could not be run: .*has no memberProblem/);
   } finally { delete process.env.ZZ_OLD_BOARD_SECRET; fs.rmSync(app, { recursive: true, force: true }); }
 });
 
