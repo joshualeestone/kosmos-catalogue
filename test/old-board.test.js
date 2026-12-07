@@ -16,7 +16,7 @@ const ob = require('../tools/old-board');
 const PINS = ob.pins();
 const TEXT = ob.builtText();
 
-/** The report's lines by engine: what follows "A board on <version> would show ..." up to the next engine's line. */
+/** The report's lines by engine: what follows "A board on <version> would list ..." up to the next engine's line. */
 function byEngine(report) {
   const out = new Map(PINS.engines.map((e) => [e.version, null]));
   let at = null;
@@ -144,6 +144,37 @@ test('a catalogue a released board refuses outright fails the check, and --write
     assert.deepEqual(fs.readdirSync(dir), []);
     await assert.rejects(ob.check({ text: bad }), /REFUSES this catalogue/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a team a released board lists but could not make is red on every engine, and --write refuses to record it', async () => {
+  // A member whose role no engine has: the file is accepted and the team listed; only making it would fail.
+  const cat = JSON.parse(TEXT);
+  const key = cat.teams[0].key;
+  cat.teams[0].members[1].role = 'zz-unknown-role';
+  const text = JSON.stringify(cat);
+  const { ok, report } = await ob.check({ text });
+  assert.equal(ok, false, 'a team that cannot be made passed');
+  everyEngineSays(report, `team ${key} is listed but CANNOT BE MADE on this board: `, 'unmakeable');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'old-board-unmakeable-'));
+  try {
+    await assert.rejects(ob.check({ text, write: true, shownDir: dir }), /nothing written: .*CANNOT BE MADE/);
+    assert.deepEqual(fs.readdirSync(dir), []);
+    // Declared against a folder written from the good build, it is still red: not a state a shown file can hold.
+    await ob.check({ text: TEXT, write: true, shownDir: dir });
+    assert.equal((await ob.check({ text, shownDir: dir })).ok, false);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('--write writes every shown file or none: an engine that cannot be fetched leaves the folder as it was', async () => {
+  const h = await host((req, res) => { res.writeHead(404); res.end(); });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'old-board-allornone-'));
+  try {
+    // The first engine comes from the cache; the last is made unfetchable (a tree no cached copy has, a host with nothing).
+    const engines = PINS.engines.map((e, i) => (i === PINS.engines.length - 1 ? { ...e, tree: '0'.repeat(64) } : e));
+    await ob.ensureEngine(PINS.engines[0], PINS.base);
+    await assert.rejects(ob.check({ text: TEXT, write: true, shownDir: dir, cache: path.join(dir, 'cache'), from: { base: h.base, engines } }), /answered 404/);
+    assert.deepEqual(fs.readdirSync(dir).filter((n) => n.startsWith('shown-')), []);
+  } finally { h.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('each difference in kind is named, and nothing else is one', () => {

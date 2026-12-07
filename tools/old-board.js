@@ -8,10 +8,13 @@
  *
  * It is red only on what a released board would show differently IN KIND:
  *   1. the engine refuses the built file at all;
- *   2. a key appears in, or disappears from, what it lists (teams, roles, headings), or moves to another heading.
+ *   2. a key appears in, or disappears from, what it lists (teams, roles, headings), or moves to another heading
+ *      (for a team, also from business to personal or back);
+ *   3. it lists a team it could not make (never declarable: such a team is always red).
  * A reworded role, a new portrait, a changed member, a reordering: green, with nothing to run. So old-board/
  * shown-<version>.json holds only keys and their headings, sorted, and it changes rarely enough to be read: a pull
  * request that means to change what released boards list edits it (--write), and that edit is the declaration.
+ * "Headings" are the role headings the engine reports; a team's heading is held with the team.
  *
  *   node tools/old-board.js            check; exit 1 with every difference
  *   node tools/old-board.js --write    rewrite old-board/shown-*.json from this build (then review the diff)
@@ -159,7 +162,10 @@ function shownBy(app, text) {
     if (got.ok !== true) throw new Error(`engine ${got.version} REFUSES this catalogue: ${got.because}`);
     if (got.version !== JSON.parse(fs.readFileSync(path.join(app, 'package.json'), 'utf8')).version) throw new Error('the engine answered as another version');
     if (!Array.isArray(got.roles) || !Array.isArray(got.groups)) throw new Error(`engine ${got.version} has no way to list roles or headings: ${JSON.stringify([got.roles, got.groups]).slice(0, 200)}`);
-    return { version: got.version, teams: got.teams, roles: got.roles, groups: got.groups };
+    // Never part of what is declared: a team the engine lists and cannot make is red whatever the shown file says.
+    const unmakeable = got.teams.filter((t) => t.cannot).map((t) => `team ${t.key} is listed but CANNOT BE MADE on this board: ${t.cannot}`);
+    const teams = got.teams.map(({ cannot, ...t }) => t);
+    return { version: got.version, teams, roles: got.roles, groups: got.groups, unmakeable };
   } finally { fs.rmSync(run, { recursive: true, force: true }); }
 }
 
@@ -211,6 +217,8 @@ async function check({ text = builtText(), write = false, shownDir = SHOWN_DIR, 
   const report = [];
   let ok = true;
   if (write) {
+    const bad = shown.flatMap(([pin, now]) => (now.unmakeable || []).map((l) => `${pin.version}: ${l}`));
+    if (bad.length) throw new Error('nothing written: ' + bad.join('; '));
     fs.mkdirSync(shownDir, { recursive: true });
     for (const [pin, now] of shown) {
       fs.writeFileSync(shownFile(pin.version, shownDir), format(now));
@@ -223,7 +231,7 @@ async function check({ text = builtText(), write = false, shownDir = SHOWN_DIR, 
     if (!fs.existsSync(file)) { ok = false; report.push(`${pin.version}: ${path.relative(REPO, file)} is missing; run node tools/old-board.js --write and review it`); continue; }
     const before = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (before.version !== pin.version) { ok = false; report.push(`${pin.version}: ${path.relative(REPO, file)} says it is what ${before.version} showed`); continue; }
-    const diffs = differences(before, now);
+    const diffs = [...(now.unmakeable || []), ...differences(before, now)];
     if (diffs.length) {
       ok = false;
       report.push(`A board on ${pin.version} would list something it does not list today:`);

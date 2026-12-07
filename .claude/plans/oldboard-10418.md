@@ -37,7 +37,14 @@ engine's own useKeyForTest seam).
 - Recording "the engine refuses this catalogue" as a declarable state. A refusal is always red.
 - An engine from an installed copy: the card forbids it.
 
+Round 3 (on the narrowed check) measured that a listed team with a member whose role no engine has stayed green: the
+engines check that only at Create. The runner now asks each engine's own memberProblem for every listed team, and a
+team that is listed but cannot be made is red and cannot be declared.
+
 ## Known gap, on purpose
+
+A catalogue role whose key equals one of a release's built-in roles is reported as appearing though that board shows
+nothing new (reasoned by round 3, not measured): a possible false red, cleared by declaring it.
 
 Nothing detects a stale newest pin, and a part of the catalogue that no pinned engine reads is not asked. Content is
 not compared at all: a reworded role reaches released boards with green checks, which is the narrowing's intent.

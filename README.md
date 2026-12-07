@@ -101,12 +101,14 @@ each engine pinned in `old-boards.json` is downloaded from the published release
 pinned one, and given this build. It is red only on what a released board would show differently in kind:
 
 1. the engine refuses the built file at all (the message carries the engine's own reason);
-2. a key appears in, or disappears from, what it lists (the teams of "Create a Team", the roles, the headings), or
-   moves to another heading.
+2. a key appears in, or disappears from, what it lists (the teams of "Create a Team", the roles, the role headings),
+   or moves to another heading (a team also when it moves between business and personal);
+3. it lists a team it could not make, such as one with a member whose role that release does not have. This one
+   cannot be declared: fix the team.
 
 Rewording a role, adding a portrait, changing a team's members, reordering: green, and there is nothing to run.
 
-`old-board/shown-<version>.json` is what each engine lists for main: keys and their headings, sorted. A pull request
+`old-board/shown-<version>.json` is what each engine lists for main: each key with its kind and heading, sorted. A pull request
 that MEANS to change what released boards list declares it by changing those files:
 
 ```
@@ -127,7 +129,8 @@ that a newer release exists: adding the pin is a step of promoting one.
 
 The engines are kept under `~/.cache/kosmos-catalogue-old-boards` and re-hashed against the pinned tree hash on
 every use, so nothing in that folder can pass as an engine. The first run needs the network (two downloads of
-about 60 MB). The check fails, never skips, when an engine cannot be fetched or run.
+about 60 MB). The check fails, never skips, when an engine cannot be fetched or run: a red that says "answered 5xx"
+or names a timeout is the release host, not your change, and a re-run is the answer.
 
 A promise and 1 to 60 setup questions are required, each question with a key (lowercase words and hyphens,
 once per team), an ask, an optional help line and optional choices (2 to 12 different lines). Three more are
