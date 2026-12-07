@@ -2,10 +2,10 @@
 pre_challenge: true
 method: challenge-loop
 branch: payroll-10411
-diff_hash: PENDING
+diff_hash: c608bacbf3fe1aa99ef0dfe431d213116ae382101f2622e3dc253d39bb5c6fab
 validation: passed
 subdir_audit: passed
-timestamp: PENDING
+timestamp: 2026-12-07T23:58:31Z
 iterations: 6
 converged: true
 ---
@@ -65,3 +65,6 @@ Every round was a fresh blind reviewer on the whole branch, nothing pre-cleared,
 - `node build.js --check`: ok.
 - Old board 0.8.51 lists 77 on this build.
 - Trial on the final text: every answer-key item met; sources unchanged; no bank detail in any written file.
+
+#### Iteration (post-review change, 2026-12-07 17:58 CST)
+PigeonPete's two portraits added (checked by eye against the avatar blocks; bytes equal to his files) and the two ids taken off AWAITING_PORTRAITS. Rebased onto main after kosmos-catalogue#26; test conflicts resolved by bin/resolve-catalogue-test.py. Net test change is exactly payroll-prep joining the workflowTeams list; the team file is byte-identical to the reviewed branch. 134 of 134 pass (exit 0); old board 0.8.51 lists 77 on this build. Ship: yes.
