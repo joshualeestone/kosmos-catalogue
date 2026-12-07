@@ -386,5 +386,9 @@ test('#10403: a replaced team keeps its published workflow (a packet carries non
     const r = importPacket({ teams: [execAsPacket()], roles: [] }, dir);
     assert.deepEqual(r.problems, []);
     assert.deepEqual(r.teamsSource.teams.find((t) => t.key === EXEC.key).workflow, wf);
+    // A packet that changes the team's kind is a different team: like its heading and rank, the workflow is not kept.
+    const other = EXEC.kind === 'business' ? 'personal' : 'business';
+    const moved = importPacket({ teams: [{ ...execAsPacket(), kind: other }], roles: [] }, dir);
+    assert.equal(moved.teamsSource.teams.find((t) => t.key === EXEC.key).workflow, undefined);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

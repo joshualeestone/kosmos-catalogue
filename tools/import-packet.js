@@ -90,8 +90,8 @@ function teamFrom(p, rank, published) {
     // A published team keeps its project name (several are not its label, e.g. exec's "My Office").
     project: { name: published ? published.project.name : String(p.label).replace(/ Team$/, ''), goal: p.goal },
     members,
-    // kosmos#10403: a packet carries no workflow yet, so a replaced team keeps its own, as it keeps its heading.
-    ...(published && published.workflow !== undefined ? { workflow: published.workflow } : {}),
+    // kosmos#10403: a packet carries no workflow yet, so a replaced team keeps its own on the same terms as its heading.
+    ...(published && published.kind === p.kind && published.workflow !== undefined ? { workflow: published.workflow } : {}),
   };
 }
 
