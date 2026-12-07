@@ -60,14 +60,15 @@ test('every role opens with the line the board reads, and keys are lowercase wor
 });
 
 test('teams: unique keys and ranks, a lead plus 1 to 5 reports, every member complete', () => {
-  const c = built();
-  assert.equal(new Set(c.teams.map((t) => t.key)).size, c.teams.length, 'two teams share a key');
+  // kosmos#10403: across both lists, since a marketplace board holds both.
+  const all = [...built().teams, ...built().workflowTeams];
+  assert.equal(new Set(all.map((t) => t.key)).size, all.length, 'two teams share a key');
   for (const kind of ['business', 'personal']) {
-    const ranks = c.teams.filter((t) => t.kind === kind).map((t) => t.rank);
+    const ranks = all.filter((t) => t.kind === kind).map((t) => t.rank);
     assert.equal(new Set(ranks).size, ranks.length, `two ${kind} teams share a rank`);
   }
   const ids = new Set();
-  for (const t of c.teams) {
+  for (const t of all) {
     assert.ok(['business', 'personal'].includes(t.kind));
     const leads = t.members.filter((m) => m.reportsTo === null);
     assert.equal(leads.length, 1, `${t.key} has ${leads.length} leads`);
@@ -93,7 +94,7 @@ test('teams: unique keys and ranks, a lead plus 1 to 5 reports, every member com
 });
 
 test('suggested names are unique across the whole catalogue, so two seeded teams can share a board', () => {
-  const names = built().teams.flatMap((t) => t.members.map((m) => build.slugFor(m.name)));
+  const names = [...built().teams, ...built().workflowTeams].flatMap((t) => t.members.map((m) => build.slugFor(m.name)));
   assert.equal(new Set(names).size, names.length);
 });
 
@@ -283,7 +284,7 @@ test('kosmos#6257: portraits are published, and every member of this catalogue n
   // Turning PUBLISH_PORTRAITS off again is a decision to change this test, not a silent flip.
   assert.equal(build.PUBLISH_PORTRAITS, true);
   const crypto = require('node:crypto');
-  const members = built().teams.flatMap((t) => t.members);
+  const members = [...built().teams, ...built().workflowTeams].flatMap((t) => t.members);
   assert.ok(members.length > 0);
   for (const m of members) {
     const a = m.avatar;
@@ -918,17 +919,19 @@ test('check-deploy passes exactly the signed build and refuses every other tree'
   try {
     const pubFile = path.join(root, 'pub.pem');
     fs.writeFileSync(pubFile, pair.publicKey.export({ type: 'spki', format: 'pem' }));
-    const make = (edit = () => {}) => {
+    // onWorkflow: the one portrait sits on a workflow team's member (kosmos#10403); shape edits the catalogue before it is signed.
+    const make = (edit = () => {}, { onWorkflow = false, shape = () => {} } = {}) => {
       const dist = fs.mkdtempSync(path.join(root, 'd-'));
       const c = build.build({ serial: 42 }).catalogue;
       // One portrait of the test's own, whatever the repo's avatars/ holds: the real portraits
       // (kosmos#4555) would otherwise be names this throwaway dist does not carry.
-      for (const t of c.teams) for (const x of t.members) { delete x.avatar.image; delete x.avatar.imageSha256; }
-      const m = c.teams[0].members[0];
+      for (const t of [...c.teams, ...c.workflowTeams]) for (const x of t.members) { delete x.avatar.image; delete x.avatar.imageSha256; }
+      const m = (onWorkflow ? c.workflowTeams : c.teams)[0].members[0];
       fs.mkdirSync(path.join(dist, 'avatars'));
       fs.writeFileSync(path.join(dist, 'avatars', m.avatar.id + '.webp'), webp('face'));
       m.avatar.image = `avatars/${m.avatar.id}.webp`;
       m.avatar.imageSha256 = build.sha256(webp('face'));
+      shape(c);
       const text = JSON.stringify(c, null, 2) + '\n';
       fs.writeFileSync(path.join(dist, 'catalogue.json'), text);
       fs.writeFileSync(path.join(dist, 'catalogue.json.sig'), sign(Buffer.from(text), priv) + '\n');
@@ -944,6 +947,10 @@ test('check-deploy passes exactly the signed build and refuses every other tree'
     assert.match(run(make((d, m) => fs.rmSync(path.join(d, 'avatars', m.avatar.id + '.webp')))).message, /is missing or does not match/);
     assert.match(run(make((d) => fs.appendFileSync(path.join(d, 'catalogue.json'), ' '))).message, /signature does not verify/);
     assert.match(run(make((d) => fs.rmSync(path.join(d, 'catalogue.json.sig')))).message, /signature is missing/);
+    // kosmos#10403: a workflow team's portrait is checked like any other, and workflowTeams must be a list.
+    assert.equal(run(make(() => {}, { onWorkflow: true })).ok, true, 'CONTROL: a portrait on a workflow team passes');
+    assert.match(run(make((d, m) => fs.writeFileSync(path.join(d, 'avatars', m.avatar.id + '.webp'), webp('other')), { onWorkflow: true })).message, /does not match its hash/);
+    assert.match(run(make(() => {}, { shape: (c) => { c.workflowTeams = {}; } })).message, /workflowTeams is not a list/);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
@@ -1149,6 +1156,7 @@ test('#10403: a team with a workflow is published under workflowTeams only, neve
   assert.ok(catalogue.workflowTeams.every((t) => t.workflow && typeof t.workflow.promise === 'string'));
   const keys = [...catalogue.teams, ...catalogue.workflowTeams].map((t) => t.key);
   assert.equal(new Set(keys).size, keys.length, 'a key in both lists');
+  // A tripwire while Splinter's hold of 12-07 stands: update the number when a plain team is added on purpose.
   assert.equal(catalogue.teams.length, 77, 'the 77 teams every board has listed since 12-03 stay in "teams"');
   // A team given a workflow moves; the same team without one stays.
   const { teamsSource } = source.read();
@@ -1232,7 +1240,8 @@ test('#10403: each malformed workflow block is refused alone, and never reaches 
     teamsSource.teams[0].workflow = m;
     const r = build.build({ teamsSource });
     assert.ok(r.problems.some((x) => x.startsWith(teamsSource.teams[0].key + ': workflow ')), 'not reported by build');
-    assert.equal(r.catalogue.teams.find((t) => t.key === teamsSource.teams[0].key).workflow, undefined, 'a bad block reached the entry');
+    assert.equal(r.catalogue.workflowTeams.find((t) => t.key === teamsSource.teams[0].key).workflow, undefined, 'a bad block reached the entry');
+    assert.ok(!r.catalogue.teams.some((t) => t.key === teamsSource.teams[0].key), 'a team with a refused block reached "teams"');
   }
 });
 
@@ -1286,7 +1295,8 @@ test('#10405: a malformed asked, optional or default is refused alone and never 
     teamsSource.teams[0].workflow = m;
     const r = build.build({ teamsSource });
     assert.ok(r.problems.some((x) => x.startsWith(teamsSource.teams[0].key + ': workflow ')), 'not reported by build');
-    assert.equal(r.catalogue.teams.find((t) => t.key === teamsSource.teams[0].key).workflow, undefined, 'a bad block reached the entry');
+    assert.equal(r.catalogue.workflowTeams.find((t) => t.key === teamsSource.teams[0].key).workflow, undefined, 'a bad block reached the entry');
+    assert.ok(!r.catalogue.teams.some((t) => t.key === teamsSource.teams[0].key), 'a team with a refused block reached "teams"');
   }
 });
 

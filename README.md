@@ -78,11 +78,6 @@ Every team is on the one marketplace, sorted by its group. A team may also carry
 (kosmos#10403): its tile then shows "Workflow included", and `"featured": true` also puts it in the row at the
 top.
 
-A team with a workflow is published under its own top-level key, `workflowTeams`, never in `teams`. Kosmos boards
-before the marketplace list `teams` as their Create a Team menu and ignore any other top-level key, so they never
-show a workflow team; a marketplace board reads both, and shows workflow teams only while the person's
-marketplace switch (`kosmos marketplace on`) is on. `test/catalogue.test.js` holds a workflow team out of `teams`.
-
 ```json
 "workflow": {
   "promise": "One line: what the team gets done for you.",
@@ -93,6 +88,11 @@ marketplace switch (`kosmos marketplace on`) is on. `test/catalogue.test.js` hol
   "featured": true
 }
 ```
+
+A team with a workflow is published under its own top-level key, `workflowTeams`, never in `teams`. Kosmos boards
+before the marketplace list `teams` as their Create a Team menu and ignore any other top-level key, so they never
+show a workflow team; a marketplace board reads both, and shows workflow teams only while the person's
+marketplace switch (`kosmos marketplace on`) is on. `test/catalogue.test.js` holds a workflow team out of `teams`.
 
 A promise and 1 to 60 setup questions are required, each question with a key (lowercase words and hyphens,
 once per team), an ask, an optional help line and optional choices (2 to 12 different lines). Three more are
