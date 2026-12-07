@@ -96,7 +96,7 @@ asks it in conversation), and at most 8 per team are asked now; `optional` is tr
 out); `default` is one line, and one of the choices when there are choices. No ask, help, default or choice may
 ask for a secret (a password, PIN, API key, token, bank or portal login, or account number): those go through
 Connections in Kosmos. The check is a list of words, not of meanings (`asksSecret` in `build.js`), so it also refuses some innocent
-lines ("Do you pay in tokens?"): reword those. Every line is
+lines ("Do you pay in tokens?", "How many account numbers do you reconcile?"): reword those. Every line is
 at most 200 characters, and no other field is taken. A team file may hold only the fields `TEAM_FIELDS` in
 `build.js` lists, so a new team field is added there first; a misspelt one is refused rather than dropped. The
 text gets every check the rest of the team gets, because the board refuses the whole catalogue over a marker or

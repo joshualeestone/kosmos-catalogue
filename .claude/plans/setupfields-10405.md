@@ -24,7 +24,11 @@ Measured first: the contributed teams' setup material is far more than a step be
 
 ## Done when
 The builder accepts the fields, refuses the bad shapes with a sentence each, and Kitty's three teams (#10406) build.
+Measured against her branch apteams-10406 (its teams marked 8 asked now, the rest later): workflowProblems returns
+no problem for any of the three. Her PR runs this builder on them for real once this is on main.
 
 ## Weakest premise
-SECRET_ASK_RE is a word list. It refuses the words, not the intent, so a question could still ask for a secret in
-other words; the board's brief also tells the lead never to ask for one.
+asksSecret is a word list. It refuses the words, not the intent, so a question could still ask for a secret in
+other words ("What is your pin?" in lower case passes, on purpose, since "pin" is also an ordinary verb); and it
+refuses some innocent lines ("Do you pay in tokens?", "How many account numbers do you reconcile?"), which the
+author rewords. The board's brief also tells the lead never to ask for a secret.
