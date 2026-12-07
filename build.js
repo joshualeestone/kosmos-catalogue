@@ -441,13 +441,18 @@ const MAX_SETUP = 60;
 /** At most this many questions asked before Add; the rest are asked later by the team's lead (kosmos#10405). */
 const MAX_ASKED_NOW = 8;
 /** A setup question never asks for a secret: those go through Connections, never into an answer (kosmos#10405, April's
- *  list). A key is matched as a secret's name ("API key", "private key"), never the bare word, which ordinary questions
- *  use ("your key suppliers"); "trade secrets" is not one either. */
+ *  list). Words ordinary questions also use are matched only as a secret's name: "API key" not "key suppliers", "bank
+ *  login" not "login method", "PIN" in capitals not "pin invoices", "secret" not "trade secrets" or "secret-handling". */
 const SECRET_ASK_RE = new RegExp('\\b(?:' + [
-  'pass(?:word|code|phrase)s?', 'pass phrases?', '(?<!trade )secrets?', 'tokens?', 'credentials?', 'logins?', 'PINs?', 'SSNs?',
+  'pass(?:word|code|phrase)s?', 'pass phrases?', '(?<!trade )secrets?(?!-)', 'tokens?', 'credentials?', 'SSNs?',
   '(?:api|access|license|licence|product|private|secret|ssh|encryption|recovery|signing) keys?',
+  '(?:bank|email|admin|portal|account|website) logins?', 'login (?:details|info|information)',
+  '(?:security|verification|one-time|2fa|mfa) codes?', '(?:seed|recovery) phrases?',
   '(?:account|routing|social security|card|credit card|debit card) numbers?',
 ].join('|') + ')\\b', 'i');
+/** A PIN is the capital word only: "pin" is also an ordinary verb. */
+const SECRET_PIN_RE = /\bPINs?\b/;
+const asksSecret = (text) => SECRET_ASK_RE.test(text) || SECRET_PIN_RE.test(text);
 const MAX_CHOICES = 12;
 const MAX_LINE = 200;
 
@@ -463,7 +468,8 @@ const MAX_LINE = 200;
  *  A key is lowercase words and hyphens, once per team; ask and help are one line each; choices are 2 to 12 distinct
  *  lines. asked is "now" (asked before Add, the default) or "later" (the team's lead asks it in conversation), and at
  *  most 8 per team are "now"; optional is true or false (false when left out); default is one line and, when the
- *  question has choices, one of them (kosmos#10405). No ask, help, default or choice may ask for a secret (SECRET_ASK_RE). No other field anywhere. The em dash, marker, hidden-character and outward guards run on the whole entry. */
+ *  question has choices, one of them (kosmos#10405). No ask, help, default or choice may ask for a secret (asksSecret).
+ *  No other field anywhere. The em dash, marker, hidden-character and outward guards run on the whole entry. */
 function workflowProblems(w) {
   const out = [];
   const line = (v) => typeof v === 'string' && v.trim() === v && v.length > 0 && v.length <= MAX_LINE && !/\s{2}|\n/.test(v);
@@ -499,10 +505,10 @@ function workflowProblems(w) {
       // Every line the person reads on the question: its ask, its help, its default and its choices.
       const said = [['ask', q.ask], ['help', q.help], ['default', q.default]].concat((Array.isArray(q.choices) ? q.choices : []).map((c) => ['a choice', c]));
       for (const [f, text] of said) {
-        if (typeof text === 'string' && SECRET_ASK_RE.test(text)) out.push(`${at}: ${f} asks for a secret (a password, PIN, API key, token, login or account number); those go through Connections, never into an answer`);
+        if (typeof text === 'string' && asksSecret(text)) out.push(`${at}: ${f} asks for a secret (a password, PIN, API key, token, login or account number); those go through Connections, never into an answer`);
       }
     });
-    const now = w.setup.filter((q) => q && typeof q === 'object' && q.asked !== 'later').length;
+    const now = w.setup.filter((q) => q && typeof q === 'object' && (q.asked === undefined || q.asked === 'now')).length;   // a bad asked is reported once, above
     if (now > MAX_ASKED_NOW) out.push(`setup asks ${now} questions before Add; at most ${MAX_ASKED_NOW}, mark the rest asked: later`);
   }
   return out;
