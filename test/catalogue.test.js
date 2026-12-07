@@ -271,14 +271,11 @@ test('a portrait is published with its sha256 inside the signed catalogue, and a
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-/* kosmos#10406: the slice D workflow teams' members whose portraits a person still has to supply (the 355 came
-   with the 09-29 packet; no agent makes them). This list may only shrink: a portrait arriving for one of these
-   ids turns the test below red until its id is taken off. */
-const AWAITING_PORTRAITS = [
-  'accounts-payable-lead', 'accounts-payable-intake', 'accounts-payable-match', 'accounts-payable-exceptions', 'accounts-payable-approvals',
-  'month-end-close-lead', 'month-end-close-journal', 'month-end-close-recon', 'month-end-close-variance', 'month-end-close-evidence',
-  'sales-lead-generation-lead', 'sales-lead-generation-research', 'sales-lead-generation-contacts', 'sales-lead-generation-writer', 'sales-lead-generation-qa',
-];
+/* kosmos#10406: members of this catalogue that have no portrait yet. EMPTY since kosmos#10407 (the 15 of the
+   slice D workflow teams were made with an image tool to the published set's size and look). A team that
+   arrives before its portraits lists its ids here, and the list may only shrink: a portrait arriving for a
+   listed id turns the test below red until its id is taken off. */
+const AWAITING_PORTRAITS = [];
 
 test('kosmos#6257: portraits are published, and every member of this catalogue names its own', () => {
   // Turning PUBLISH_PORTRAITS off again is a decision to change this test, not a silent flip.
@@ -292,6 +289,16 @@ test('kosmos#6257: portraits are published, and every member of this catalogue n
     assert.equal(a.image, `avatars/${a.id}.webp`, `${a.id} names no portrait`);
     const bytes = fs.readFileSync(path.join(REPO, a.image));
     assert.equal(a.imageSha256, crypto.createHash('sha256').update(bytes).digest('hex'), `${a.id} hash`);
+  }
+});
+
+test('kosmos#10407: every portrait is a 512 by 512 lossy WebP, so a new one matches the published set', () => {
+  const files = fs.readdirSync(path.join(REPO, 'avatars')).filter((n) => n.endsWith('.webp'));
+  assert.ok(files.length >= 370, `only ${files.length} portraits`);
+  for (const n of files) {
+    const b = fs.readFileSync(path.join(REPO, 'avatars', n));
+    assert.equal(b.toString('latin1', 0, 4) + b.toString('latin1', 8, 16), 'RIFFWEBPVP8 ', `${n} is not a lossy WebP`);
+    assert.deepEqual([b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff], [512, 512], `${n} is not 512 by 512`);
   }
 });
 
