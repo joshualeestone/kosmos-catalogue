@@ -411,7 +411,11 @@ function build(src = {}) {
   // than the one it already holds (a replayed old file carries a valid signature too).
   const catalogue = { generated: NOTE, version: 2, serial: src.serial || 0, kosmosRoles: kosmos.all.slice().sort(),
     groups, teamGroups, groupLooks: looks, roles, avatarStyle: ts.AVATAR_STYLE, teams };
-  return { catalogue, text: JSON.stringify(catalogue, null, 2) + '\n', problems };
+  const text = JSON.stringify(catalogue, null, 2) + '\n';
+  // kosmos#10403: workflow blocks can grow the file a long way; the board refuses one over its MAX_BYTES (8 MiB).
+  const bytes = Buffer.byteLength(text);
+  if (bytes > MAX_CATALOGUE_BYTES) problems.push(`catalogue.json would be ${bytes} bytes, over ${MAX_CATALOGUE_BYTES}; the board refuses one over 8 MiB`);
+  return { catalogue, text, problems };
 }
 
 const { KEY_RE } = source;
@@ -430,6 +434,8 @@ const GROUP_ICONS = ['megaphone', 'people', 'coins', 'compass', 'gear', 'chip', 
 const GROUP_COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'red', 'gold', 'pink', 'slate', 'indigo'];
 /** Every field a team source file may hold. */
 const TEAM_FIELDS = ['key', 'kind', 'group', 'rank', 'label', 'blurb', 'purpose', 'project', 'members', 'workflow'];
+/** A ceiling under the board's 8 MiB download cap (engine/catalogue.js MAX_BYTES in Kosmos), with room to spare. */
+const MAX_CATALOGUE_BYTES = 6 * 1024 * 1024;
 const MAX_SETUP = 40;
 const MAX_CHOICES = 12;
 const MAX_LINE = 200;

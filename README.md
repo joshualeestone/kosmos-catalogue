@@ -83,7 +83,8 @@ top.
   "promise": "One line: what the team gets done for you.",
   "setup": [
     { "key": "ledger", "ask": "Which accounting system do you use?", "help": "Optional line.", "choices": ["QuickBooks Online", "Xero", "Other"] }
-  ]
+  ],
+  "featured": true
 }
 ```
 

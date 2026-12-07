@@ -1233,3 +1233,17 @@ test('#10403: a misspelt team field is refused rather than dropped (CONTROL: the
     assert.ok(p.some((x) => x.startsWith(`${ts.teams[0].key}: unknown fields ${f} `)), f + ': ' + p.join(' | '));
   }
 });
+
+test('#10403: a catalogue that would pass the board\'s 8 MiB cap is refused at build (CONTROL: the real one is far under)', () => {
+  const real = build.build();
+  assert.deepEqual(real.problems, [], 'CONTROL');
+  assert.ok(Buffer.byteLength(real.text) < 2 * 1024 * 1024, 'CONTROL: the real catalogue is small');
+  const ts = source.read().teamsSource;
+  const long = (c) => c.repeat(200);
+  for (const t of ts.teams) {
+    t.workflow = { promise: long('p'), setup: Array.from({ length: 40 }, (_, i) => ({ key: 'q' + i, ask: long('a'), help: long('h'),
+      choices: Array.from({ length: 12 }, (_, j) => long(String.fromCharCode(98 + j))) })) };
+  }
+  const r = build.build({ teamsSource: ts });
+  assert.ok(r.problems.some((x) => /^catalogue\.json would be \d+ bytes, over 6291456/.test(x)), r.problems.slice(0, 3).join(' | '));
+});
