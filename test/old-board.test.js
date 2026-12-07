@@ -16,6 +16,24 @@ const ob = require('../tools/old-board');
 const PINS = ob.pins();
 const TEXT = ob.builtText();
 
+/** The report's lines by engine: what follows "A board on <version> would show ..." up to the next engine's line. */
+function byEngine(report) {
+  const out = new Map(PINS.engines.map((e) => [e.version, null]));
+  let at = null;
+  for (const l of report) {
+    const m = /^A board on (\S+) would show something/.exec(l) || /^(\d+\.\d+\.\d+): /.exec(l);
+    if (m) { at = m[1]; if (/^A board on/.test(l)) out.set(at, []); continue; }
+    if (at && out.get(at) && l.startsWith('  - ')) out.get(at).push(l.slice(4));
+  }
+  return out;
+}
+/** Asserts EVERY pinned engine reports a difference starting with want. */
+function everyEngineSays(report, want, what) {
+  for (const [version, lines] of byEngine(report)) {
+    assert.ok(lines && lines.some((l) => l.startsWith(want)), `${what}: engine ${version} does not say "${want}":\n${report.join('\n')}`);
+  }
+}
+
 test('every pinned released engine shows for this build what old-board/ says it shows', async () => {
   const { ok, report } = await ob.check({ text: TEXT });
   assert.ok(ok, '\n' + report.join('\n'));
@@ -33,11 +51,7 @@ test('CONTROL: the build that had the workflow teams in the list old boards read
   cat.workflowTeams = [];
   const { ok, report } = await ob.check({ text: JSON.stringify(cat) });
   assert.equal(ok, false, 'the earlier build passed the check');
-  for (const pin of PINS.engines) {
-    const at = report.indexOf(`A board on ${pin.version} would show something it does not show today:`);
-    assert.ok(at >= 0, `engine ${pin.version} did not report a difference:\n${report.join('\n')}`);
-    for (const k of keys) assert.ok(report.some((l) => l.startsWith(`  - team ${k} APPEARS`)), `team ${k} is not reported as appearing`);
-  }
+  for (const k of keys) everyEngineSays(report, `team ${k} APPEARS`, 'control');
 });
 
 test('an undeclared ordinary team is red, and the same change with old-board/ rewritten for it is green', async () => {
@@ -48,7 +62,7 @@ test('an undeclared ordinary team is red, and the same change with old-board/ re
   const text = JSON.stringify(cat);
   const red = await ob.check({ text });
   assert.equal(red.ok, false);
-  assert.ok(red.report.some((l) => l.startsWith('  - team zz-undeclared APPEARS')), red.report.join('\n'));
+  everyEngineSays(red.report, 'team zz-undeclared APPEARS', 'undeclared');
   // Declared: --write into a folder of its own, then the same check reads that folder and is green; this build,
   // which lacks the team, is red against it (so the folder is really what the check read).
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'old-board-declared-'));
@@ -59,37 +73,70 @@ test('an undeclared ordinary team is red, and the same change with old-board/ re
     assert.ok(green.ok, green.report.join('\n'));
     const back = await ob.check({ text: TEXT, shownDir: dir });
     assert.equal(back.ok, false);
-    assert.ok(back.report.includes('  - team zz-undeclared DISAPPEARS'), back.report.join('\n'));
+    everyEngineSays(back.report, 'team zz-undeclared DISAPPEARS', 'declared, then gone');
     // A shown file that is missing is red, not passed over.
     fs.rmSync(path.join(dir, `shown-${PINS.engines[0].version}.json`));
     const missing = await ob.check({ text, shownDir: dir });
     assert.equal(missing.ok, false);
     assert.ok(missing.report.some((l) => / is missing; run /.test(l)), missing.report.join('\n'));
+    // A shown file that is another engine's (copied under the wrong name) is red too.
+    const [a, b] = PINS.engines;
+    fs.copyFileSync(path.join(dir, `shown-${b.version}.json`), path.join(dir, `shown-${a.version}.json`));
+    const wrong = await ob.check({ text, shownDir: dir });
+    assert.equal(wrong.ok, false);
+    assert.ok(wrong.report.some((l) => l.endsWith(`says it is what ${b.version} showed`)), wrong.report.join('\n'));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('a change of wording a released board shows is red: a team\'s label and blurb, a member\'s title, a role\'s label', async () => {
-  const roleOf = (cat, key) => (Array.isArray(cat.roles) ? cat.roles.find((r) => r.key === key) : cat.roles[key]);
+test('a change of content a released board holds is red on every engine, each kind named', async () => {
+  const first = JSON.parse(TEXT);
+  const team = first.teams[0].key, role = first.teams[0].members[0].role;
+  const roleOf = (cat, key) => cat.roles.find((r) => r.key === key);
+  const withFocus = first.teams.findIndex((t) => t.members.some((m) => Array.isArray(m.focus) && m.focus.length));
+  const withFace = first.teams.findIndex((t) => t.members.some((m) => m.avatar && m.avatar.imageSha256));
+  assert.ok(withFocus >= 0 && withFace >= 0, 'no listed team has a focus line or a portrait hash to change');
+  const teamSays = (i) => `team ${first.teams[i].key} holds different content`;
+  const roleSays = `role ${role} holds different content`;
   const cases = [
-    ['label', (c) => { c.teams[0].label += ' X'; }, `team ${JSON.parse(TEXT).teams[0].key} reads differently`],
-    ['blurb', (c) => { c.teams[0].blurb += ' X'; }, `team ${JSON.parse(TEXT).teams[0].key} reads differently`],
-    ['member title', (c) => { c.teams[0].members[0].title += ' X'; }, `team ${JSON.parse(TEXT).teams[0].key} reads differently`],
-    ['role label', (c) => { roleOf(c, c.teams[0].members[0].role).label += ' X'; }, `role ${JSON.parse(TEXT).teams[0].members[0].role} reads differently`],
+    ['team label', (c) => { c.teams[0].label += ' X'; }, teamSays(0)],
+    ['team blurb', (c) => { c.teams[0].blurb += ' X'; }, teamSays(0)],
+    ['team purpose', (c) => { c.teams[0].purpose += ' X'; }, teamSays(0)],
+    ['member title', (c) => { c.teams[0].members[0].title += ' X'; }, teamSays(0)],
+    // Not on any list or confirm screen, yet written into the made agent's instructions.
+    ['member focus', (c) => { const m = c.teams[withFocus].members.find((x) => Array.isArray(x.focus) && x.focus.length); m.focus[0] += ' X'; }, teamSays(withFocus)],
+    // Same path, another face.
+    ['portrait hash', (c) => { const m = c.teams[withFace].members.find((x) => x.avatar && x.avatar.imageSha256); m.avatar.imageSha256 = m.avatar.imageSha256.replace(/^./, (ch) => (ch === '0' ? '1' : '0')); }, teamSays(withFace)],
+    ['role label', (c) => { roleOf(c, role).label += ' X'; }, roleSays],
+    ['role blurb', (c) => { roleOf(c, role).blurb += ' X'; }, roleSays],
+    ['role first action', (c) => { roleOf(c, role).firstAction += ' X'; }, roleSays],
+    ['role order', (c) => { const g = c.roles[0].group; const j = c.roles.findIndex((r, i) => i > 0 && r.group === g); assert.ok(j > 0); [c.roles[0], c.roles[j]] = [c.roles[j], c.roles[0]]; }, 'the roles are listed in a different order'],
   ];
   for (const [name, change, want] of cases) {
     const cat = JSON.parse(TEXT);
     change(cat);
     const { ok, report } = await ob.check({ text: JSON.stringify(cat) });
     assert.equal(ok, false, name + ' was not seen');
-    assert.ok(report.some((l) => l.startsWith('  - ' + want)), name + ':\n' + report.join('\n'));
+    everyEngineSays(report, want, name);
   }
+  // The same content with a team's keys written in another order is NOT a change.
+  const cat = JSON.parse(TEXT);
+  cat.teams[0] = Object.fromEntries(Object.entries(cat.teams[0]).reverse());
+  const same = await ob.check({ text: JSON.stringify(cat) });
+  assert.ok(same.ok, same.report.join('\n'));
+  void team;
 });
 
 test('a catalogue a released board refuses outright fails the check, and --write will not record it', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'old-board-refused-'));
   try {
-    await assert.rejects(ob.check({ text: '{"version":2,"teams":"no"}', write: true, shownDir: dir }), /REFUSES this catalogue|could not be run/);
+    // Two leads in one team: every engine refuses the whole catalogue, and the error carries the engine's own reason.
+    const cat = JSON.parse(TEXT);
+    cat.teams[0].members[1].role = cat.teams[0].members[0].role;
+    cat.teams[0].members[1].reportsTo = null;
+    const bad = JSON.stringify(cat);
+    await assert.rejects(ob.check({ text: bad, write: true, shownDir: dir }), /REFUSES this catalogue: .*is not a lead and 1 to 5 reports/);
     assert.deepEqual(fs.readdirSync(dir), []);
+    await assert.rejects(ob.check({ text: bad }), /REFUSES this catalogue/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -99,11 +146,14 @@ test('a team that disappears, changes its members or loses a role is each named'
   assert.deepEqual(ob.differences(before, JSON.parse(JSON.stringify(before))), []);
   const now = { version: 'x', teams: [T('c', 't3', ['lead:r1']), T('a', 't9', ['lead:r1', 'two:r3'])], roles: ['r1 CHANGED', 'r3 m3'], groups: ['G', 'H'] };
   const d = ob.differences(before, now);
-  for (const want of ['team b DISAPPEARS', 'role r3 APPEARS', 'role r2 DISAPPEARS', 'role r1 reads differently (its label, blurb or instructions)', 'the teams are listed in a different order']) assert.ok(d.includes(want), want + ' missing:\n' + d.join('\n'));
-  assert.ok(d.some((l) => l.startsWith('team a CHANGES')) && d.some((l) => l.startsWith('the headings change')), d.join('\n'));
+  for (const want of ['team b DISAPPEARS', 'role r3 APPEARS', 'role r2 DISAPPEARS', 'the teams are listed in a different order']) assert.ok(d.includes(want), want + ' missing:\n' + d.join('\n'));
+  assert.ok(d.some((l) => l.startsWith('team a CHANGES')) && d.some((l) => l.startsWith('the headings change')) && d.some((l) => l.startsWith('role r1 holds different content')), d.join('\n'));
   // Only the mark differs: said as a change of wording.
   const reworded = JSON.parse(JSON.stringify(before)); reworded.teams[1].text = 'other';
-  assert.deepEqual(ob.differences(before, reworded), ['team b reads differently (its label, blurb, or a member\'s title, name or portrait)']);
+  const rd = ob.differences(before, reworded);
+  assert.ok(rd.length === 1 && rd[0].startsWith('team b holds different content'), rd.join('\n'));
+  const swappedRoles = { ...before, roles: ['r2 m2', 'r1 m1'] };
+  assert.deepEqual(ob.differences(before, swappedRoles), ['the roles are listed in a different order']);
   // A key listed twice is named, never folded into one.
   const twice = JSON.parse(JSON.stringify(before)); twice.teams.push(T('a', 't1', ['lead:r1'])); twice.roles.push('r1 m1');
   const dd = ob.differences(before, twice);
@@ -126,23 +176,73 @@ test('bytes that are not the pinned release are refused', () => {
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('a host that serves other bytes for a pin: nothing is extracted, nothing is cached, the check throws', async () => {
+/** A local host: handler(req, res, n) with n the request's number, from 1. Returns { base, close, count }. */
+async function host(handler) {
   const http = require('node:http');
-  const server = http.createServer((req, res) => { res.writeHead(200, { 'content-type': 'application/gzip' }); res.end('these are not the release'); });
+  let n = 0;
+  const server = http.createServer((req, res) => handler(req, res, ++n));
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  return { base: `http://127.0.0.1:${server.address().port}`, close: () => server.close(), count: () => n };
+}
+const sha = (buf) => require('node:crypto').createHash('sha256').update(buf).digest('hex');
+
+test('a host that serves other bytes for a pin: nothing is extracted, nothing is cached, the check throws', async () => {
+  const h = await host((req, res, n) => { if (n === 1) { res.writeHead(200); res.end('these are not the release'); } else { res.writeHead(404); res.end(); } });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'old-board-host-'));
   try {
     const pin = PINS.engines[0];
-    await assert.rejects(ob.ensureEngine(pin, `http://127.0.0.1:${server.address().port}`, dir), /the download's sha256 is .* the pin says/);
+    await assert.rejects(ob.ensureEngine(pin, h.base, dir), /the download's sha256 is .* the pin says/);
     assert.deepEqual(fs.readdirSync(dir), []);
-    // And a host that answers 404 is a failure too, with the address in it.
-    server.removeAllListeners('request');
-    server.on('request', (req, res) => { res.writeHead(404); res.end(); });
-    await assert.rejects(ob.ensureEngine(pin, `http://127.0.0.1:${server.address().port}`, dir), /answered 404/);
-  } finally { server.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+    // A host that says the archive is not there is a failure with the address in it, asked once.
+    await assert.rejects(ob.ensureEngine(pin, h.base, dir), /answered 404/);
+    assert.equal(h.count(), 2);
+    // And the whole check stops on it: an engine that cannot be fetched is never passed over.
+    await assert.rejects(ob.check({ text: TEXT, cache: dir, from: { base: h.base, engines: PINS.engines } }), /answered 404/);
+  } finally { h.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('a cached engine changed after it was verified is not trusted', async () => {
+test('a host that fails twice and then answers is asked a third time; one that keeps failing is given up on', async () => {
+  const h = await host((req, res, n) => { if (n < 3) { res.writeHead(503); res.end(); } else { res.writeHead(200); res.end('third'); } });
+  try {
+    assert.equal(String(await ob.download(h.base + '/x')), 'third');
+    assert.equal(h.count(), 3);
+  } finally { h.close(); }
+  const down = await host((req, res) => { res.writeHead(503); res.end(); });
+  try {
+    await assert.rejects(ob.download(down.base + '/x'), /answered 503/);
+    assert.equal(down.count(), 3);
+  } finally { down.close(); }
+});
+
+test('an archive with the right hash but another version inside, or other files than the pinned tree, is refused', async () => {
+  const { spawnSync } = require('node:child_process');
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'old-board-arc-'));
+  try {
+    fs.mkdirSync(path.join(work, 'src', 'app', 'engine'), { recursive: true });
+    fs.writeFileSync(path.join(work, 'src', 'app', 'engine', 'catalogue.js'), 'module.exports = {};\n');
+    fs.writeFileSync(path.join(work, 'src', 'app', 'package.json'), '{"version":"9.9.9"}');
+    const tgz = path.join(work, 'k.tar.gz');
+    const t = spawnSync('tar', ['-czf', tgz, '-C', path.join(work, 'src'), 'app'], { encoding: 'utf8' });
+    assert.equal(t.status, 0, t.stderr);
+    const bytes = fs.readFileSync(tgz);
+    const h = await host((req, res) => { res.writeHead(200); res.end(bytes); });
+    try {
+      const cache = path.join(work, 'cache');
+      const tree = ob.treeHash(path.join(work, 'src', 'app'));
+      await assert.rejects(ob.ensureEngine({ version: '1.2.3', artifact: 'k.tar.gz', sha256: sha(bytes), tree }, h.base, cache), /the archive holds version 9\.9\.9/);
+      await assert.rejects(ob.ensureEngine({ version: '9.9.9', artifact: 'k.tar.gz', sha256: sha(bytes), tree: 'f'.repeat(64) }, h.base, cache), /its extracted files hash to .* the pin's tree says f{64}/);
+      assert.deepEqual(fs.readdirSync(cache), []);
+      // The control: the same archive with its true version and tree is accepted and cached.
+      const app = await ob.ensureEngine({ version: '9.9.9', artifact: 'k.tar.gz', sha256: sha(bytes), tree }, h.base, cache);
+      assert.ok(fs.existsSync(path.join(app, 'engine', 'catalogue.js')));
+      const before = h.count();
+      await ob.ensureEngine({ version: '9.9.9', artifact: 'k.tar.gz', sha256: sha(bytes), tree }, h.base, cache);
+      assert.equal(h.count(), before, 'a good cached engine was downloaded again');
+    } finally { h.close(); }
+  } finally { fs.rmSync(work, { recursive: true, force: true }); }
+});
+
+test('a cached engine changed after it was verified is not trusted, whatever the cache says about itself', async () => {
   const pin = PINS.engines[0];
   const good = path.dirname(await ob.ensureEngine(pin, PINS.base));
   assert.equal(ob.cachedIsGood(good, pin), true);
@@ -153,15 +253,30 @@ test('a cached engine changed after it was verified is not trusted', async () =>
     assert.equal(ob.cachedIsGood(copy, pin), true);
     fs.appendFileSync(path.join(copy, 'app', 'engine', 'teamseed.js'), '\n// changed\n');
     assert.equal(ob.cachedIsGood(copy, pin), false);
-    // An added file is seen too, and so is a mark that names only the archive.
+    // Nothing written inside the cache can vouch for it: the hash it must have comes from old-boards.json.
+    fs.writeFileSync(path.join(copy, 'verified'), pin.sha256 + ' ' + ob.treeHash(path.join(copy, 'app')) + '\n');
+    assert.equal(ob.cachedIsGood(copy, pin), false);
+    // An added file is seen too.
     fs.cpSync(good, copy, { recursive: true, force: true });
     fs.writeFileSync(path.join(copy, 'app', 'engine', 'zz-added.js'), '');
     assert.equal(ob.cachedIsGood(copy, pin), false);
     fs.rmSync(path.join(copy, 'app', 'engine', 'zz-added.js'));
     assert.equal(ob.cachedIsGood(copy, pin), true);
-    fs.writeFileSync(path.join(copy, 'verified'), pin.sha256 + '\n');
-    assert.equal(ob.cachedIsGood(copy, pin), false);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the pins file is refused when an engine is dropped, repeated, or loses a hash', () => {
+  const good = () => JSON.parse(JSON.stringify(PINS));
+  assert.doesNotThrow(() => ob.pins(good()));
+  const bad = [
+    [(p) => { p.engines.pop(); }, /at least two engines/],
+    [(p) => { p.engines[1].version = p.engines[0].version; }, /one version twice/],
+    [(p) => { p.base = p.base.replace('https:', 'http:'); }, /https address/],
+    [(p) => { p.engines[0].sha256 = p.engines[0].sha256.slice(1); }, /a pin needs/],
+    [(p) => { delete p.engines[1].tree; }, /a pin needs/],
+    [(p) => { p.engines[0].artifact = '../x.tar.gz'; }, /a pin needs/],
+  ];
+  for (const [change, want] of bad) { const p = good(); change(p); assert.throws(() => ob.pins(p), want); }
 });
 
 test('the released engine is run with none of this process\'s environment, and its home is the run folder', () => {
@@ -172,7 +287,7 @@ test('the released engine is run with none of this process\'s environment, and i
     fs.mkdirSync(path.join(app, 'engine'));
     fs.writeFileSync(path.join(app, 'package.json'), '{"version":"0.0.1"}');
     fs.writeFileSync(path.join(app, 'engine', 'catalogue.js'), "const path = require('node:path');\n"
-      + "module.exports = { useKeyForTest() {}, cacheFile: () => path.join(process.env.AGENT_WORKFORCE_DATA, 'catalogue', 'c.json'), rawRoles: () => ({}), groupOrder: () => [] };\n");
+      + "module.exports = { useKeyForTest() {}, cacheFile: () => path.join(process.env.AGENT_WORKFORCE_DATA, 'catalogue', 'c.json'), team: () => ({}), rawRoles: () => [], groupOrder: () => [] };\n");
     fs.writeFileSync(path.join(app, 'engine', 'teamseed.js'), "const os = require('node:os');\n"
       + "module.exports = { list: () => ({ ok: true, teams: [{ key: String(process.env.ZZ_OLD_BOARD_SECRET) + '|' + (os.homedir() === process.env.AGENT_WORKFORCE_DATA) + '|' + Object.keys(process.env).filter((k) => !k.startsWith('__')).sort().join(','), kind: 'business', count: 0 }] }), detail: () => ({ ok: true, members: [] }) };\n");
     const shown = ob.shownBy(app, TEXT);

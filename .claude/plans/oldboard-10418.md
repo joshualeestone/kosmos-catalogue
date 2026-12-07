@@ -23,10 +23,23 @@ Each listed team and role carries a 12-hex mark of everything the engine returns
   it cannot express a changed member list or a removed role. The shown file is the declaration.
 - Comparing with the catalogue served at the moment of the check. The check would then change its answer with no change
   to the branch, and fail when the host is slow. The shown files are main's, and main is what is published.
-- A cache step in publish.yml. A cached engine is re-hashed on every use (archive hash and the hash of the extracted
-  files, since round 1), but the publish job still downloads fresh: it is the one place a wrong engine would cost most.
+- Trusting anything the cache says about itself. The hash a cached engine must have (its file tree's) is pinned in
+  old-boards.json and taken again on every use (round 2 measured that a marker inside the cache could be rewritten).
+  With that, publish.yml gets the cache step too, so a slow release host does not block an urgent publish.
+- A check that goes red when a newer release than the last pin exists. It would turn every pull request red at each
+  promote until someone moves the pin. Adding the pin is written down as a promote step instead (see below).
 - Recording "the engine refuses this catalogue" as a declarable state. A refusal is always red.
 - An engine from an installed copy: the card forbids it.
+
+Round 2 also measured three things the mark missed (a member's focus, a portrait's hash, the order of roles): the
+mark is now over the team as the engine holds it, and roles keep the engine's order.
+
+## Known gap, on purpose
+
+Nothing detects a stale newest pin, and a part of the catalogue that no pinned engine reads is not asked. Both are
+named in the README. The burden is real too: most content changes need `--write`. That is the card's ask ("changes
+for a released board ... unless the pull request says so"), and the review note in the README says which lines of
+the diff deserve a question.
 
 ## Weakest premise
 

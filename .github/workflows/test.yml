@@ -19,7 +19,9 @@ jobs:
         with:
           node-version: 26
       - run: node build.js --check
-      # kosmos#10418: the released engines test/old-board.test.js asks. Keyed on the pins, so a new pin downloads once.
+      # kosmos#10418: the released engines test/old-board.test.js asks. A cached copy is used only when its files hash
+      # to the tree pinned in old-boards.json, so a cache cannot supply other code; without it a publish needs the
+      # release host to serve two 60 MB archives.
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: ~/.cache/kosmos-catalogue-old-boards
