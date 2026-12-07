@@ -5,7 +5,7 @@
   "rank": 54,
   "label": "Budget vs Actual Team",
   "blurb": "Compares each month's actual figures with your budget and explains what moved, in plain words; you decide what to do",
-  "purpose": "For a business that keeps a budget and wants to know each month how it is doing against it. From the budget and the month's actual figures you put in its folder, the team pairs each budget line it can with its actual, works out each difference, and explains the ones worth a look in plain words, from the transaction report you name. It changes no budget and no books; a person decides every next step.",
+  "purpose": "For a business that keeps a budget and wants to know each month how it is doing against it. From the budget and the month's actual figures you put in its folder, the team pairs each budget line it can with its actual, works out each difference, and explains the ones worth a look in plain words from the transaction report, if you name one; with none, it says which lines moved and by how much. It changes no budget and no books; a person decides every next step.",
   "project": {
     "name": "Budget vs Actual",
     "goal": "Each budget line paired with its actual every month where the files allow, and each difference worth a look explained where your files show why, or marked open."
@@ -30,7 +30,7 @@
       "title": "Variance Explainer",
       "name": "Ophelia",
       "focus": [
-        "Explains each difference at or above the setup worth-a-look size (every one, largest first, if none is set) from the setup detail report; one the files cannot explain is marked open, never guessed.",
+        "Explains each difference at or above the setup worth-a-look size (all, largest first, if none set) from the setup detail report; with none, or where files cannot explain, marks why open, not guessed.",
         "Says for each line whether it is over or under budget; calls it good or bad news only where the files show it is income or spending, otherwise marks that open.",
         "Notes a difference the setup lists as expected as expected, and still gives its size.",
         "Compares each month the folder holds actuals for and not yet compared, saying which budget month and actuals it covered, any line not paired, and any pair made by closest name.",
