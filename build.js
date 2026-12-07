@@ -449,8 +449,8 @@ const SEP = '[ _-]?';
 const SECRET_ASK_RE = new RegExp('(?<![a-z0-9])(?:' + [
   'pass' + SEP + '(?:word|code|phrase)s?', '(?<!trade )secrets?(?!-handling)', 'tokens?', 'credentials?', 'SSNs?',
   '(?:api|access|license|licence|product|private|secret|ssh|encryption|recovery|signing)' + SEP + 'keys?',
-  '(?:bank|email|admin|portal|account|website)' + SEP + 'logins?', 'login' + SEP + '(?:details|info|information)',
-  '(?:security|verification|one-time|2fa|mfa|sort)' + SEP + 'codes?', '(?:seed|recovery)' + SEP + 'phrases?', 'CVVs?', 'CVCs?', 'IBANs?',
+  '(?:bank|email|admin|portal|account|website|web)' + SEP + 'logins?', 'passkeys?', 'OTPs?', 'login' + SEP + '(?:details|info|information)',
+  '(?:security|verification|one-time|2fa|mfa|sort|access|auth)' + SEP + 'codes?', '(?:seed|recovery)' + SEP + 'phrases?', 'CVVs?', 'CVCs?', 'IBANs?',
   '(?:account|routing|social security|card|credit card|debit card)' + SEP + 'numbers?', 'pin' + SEP + '(?:numbers?|codes?)', 'card' + SEP + 'pins?',
 ].join('|') + ')(?![a-z0-9])', 'i');
 /** A PIN on its own is the capital word only: "pin" is also an ordinary verb. */
@@ -471,7 +471,7 @@ const MAX_LINE = 200;
  *  A key is lowercase words and hyphens, once per team; ask and help are one line each; choices are 2 to 12 distinct
  *  lines. asked is "now" (asked before Add, the default) or "later" (the team's lead asks it in conversation), and at
  *  most 8 per team are "now"; optional is true or false (false when left out); default is one line and, when the
- *  question has choices, one of them (kosmos#10405). No ask, help, default or choice may ask for a secret (asksSecret).
+ *  question has choices, one of them (kosmos#10405). No promise, ask, help, default or choice may ask for a secret (asksSecret).
  *  No other field anywhere. The em dash, marker, hidden-character and outward guards run on the whole entry. */
 function workflowProblems(w) {
   const out = [];
@@ -480,6 +480,7 @@ function workflowProblems(w) {
   const extra = Object.keys(w).filter((f) => !['promise', 'setup', 'featured'].includes(f));
   if (extra.length) out.push(`has unknown fields ${extra.join(', ')}`);
   if (!line(w.promise)) out.push(`promise must be one line of 1 to ${MAX_LINE} characters, with no space before or after and never two in a row`);
+  else if (asksSecret(w.promise)) out.push('promise asks for a secret (a password, PIN, API key, token, login or account number); those go through Connections');
   if (w.featured !== undefined && w.featured !== true) out.push('featured must be true, or left out');
   if (!Array.isArray(w.setup) || w.setup.length < 1 || w.setup.length > MAX_SETUP) out.push(`setup must be a list of 1 to ${MAX_SETUP} questions`);
   else {
