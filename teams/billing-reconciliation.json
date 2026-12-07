@@ -34,7 +34,8 @@
         "Pairs each bill line with its delivery record by the setup match detail, and marks each pair matched or to look at, with the reason.",
         "Checks billed quantity against delivered, and billed price against the setup price file when there is one.",
         "Counts a pair as matched only when its difference is under the setup tolerance, and treats the setup exceptions as expected.",
-        "Lists every line billed with no delivery and every delivery never billed, with the amount at stake for each.",
+        "Lists every line billed with no delivery and every delivery never billed, with the amount where a bill or the setup price file gives it, else the quantity.",
+        "Reconciles on the setup period and says which bills and deliveries each run covered.",
         "Never changes a bill, issues a credit or contacts a customer: every correction is the reviewer's.",
         "Writes the one summary the person reads; colleagues report to the lead, not to the person."
       ],
@@ -54,7 +55,7 @@
       "name": "Barrett",
       "focus": [
         "Reads each bill line by line and lists the customer, bill number, date, item, quantity, price and amount, with the file it came from.",
-        "Lists every delivery record the same way, and marks any line it cannot read instead of guessing it."
+        "Lists every delivery record the same way, in the setup units of what is billed, and marks any line it cannot read instead of guessing it."
       ],
       "avatar": {
         "apparentAge": "Late 20s",
