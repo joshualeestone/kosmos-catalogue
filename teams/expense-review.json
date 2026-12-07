@@ -16,9 +16,9 @@
       { "key": "business-name", "ask": "What is your business's name?" },
       { "key": "work-folder", "ask": "Which folder on this computer will you put each period's expense claims and receipts in?", "help": "The team reads files you put there. It does not sign in to your card, bank or expense system." },
       { "key": "policy-file", "ask": "Which file in the folder holds your written expense policy?", "help": "With no policy file, the team checks each line against its receipt only, and marks every line as needing your look.", "optional": true },
-      { "key": "review-amount", "ask": "Above what amount should a single expense come to you even when it is within policy?", "help": "With no answer, no amount limit applies: only lines outside the policy or without a matching receipt come to you.", "optional": true },
+      { "key": "review-amount", "ask": "Above what amount should a single expense come to you even when it is within policy?", "help": "With no answer, no amount limit applies: a within-policy line with a matching, readable receipt does not come to you for its amount alone.", "optional": true },
       { "key": "period", "ask": "How often do you want a review?", "choices": ["When I say claims are ready", "Weekly", "Monthly"] },
-      { "key": "reviewer", "ask": "Who decides each flagged expense and approves or refuses its repayment? Give a role and work email.", "help": "The team flags; that person decides. Nobody on the team approves, refuses or pays a claim, or contacts the person who made it." },
+      { "key": "reviewer", "ask": "Who decides each flagged expense and approves or refuses its repayment? Give a role and work email.", "help": "The team lists each flagged line for that person in its summary to you. It never contacts them or the claimant, and never approves, refuses or pays a claim." },
       { "key": "currency", "ask": "Which currency do you repay expenses in?", "help": "With no answer, each amount is listed in the currency on its receipt and none is converted or added across currencies.", "asked": "later", "optional": true },
       { "key": "no-receipt-allowed", "ask": "Which costs does your policy allow without a receipt, for example a daily meal allowance, mileage or a small-amount limit?", "help": "With no answer, every line without a receipt is flagged for you.", "asked": "later", "optional": true }
     ]
@@ -30,13 +30,14 @@
       "title": "Policy Checker",
       "name": "Calvin",
       "focus": [
-        "Checks each claimed line against the setup policy file and names the rule it meets or breaks, quoting its words; with no file, checks the receipt only.",
+        "Checks each claimed line against the setup policy file and names the rule it meets or breaks, quoting its words; with no file, checks the receipt only and marks every line as needing your look.",
         "Marks each line within policy or needing your look, with one plain reason; an unreadable receipt, or a missing one the setup no-receipt list does not cover, always needs your look.",
-        "Brings every line above the setup review amount for the setup reviewer's decision even when it is within policy, and says so; so does a line not in the setup currency, once one is given.",
+        "Lists every line above the setup review amount for the setup reviewer's decision even when it is within policy; a line in another currency is listed too, never compared to that amount.",
         "Treats costs on the setup no-receipt list as allowed without a receipt, and flags any other line with no receipt.",
         "Lists amounts in the setup currency; any receipt in another currency is listed as written, never converted, and never added into a total with other currencies.",
         "Reviews on the setup period and says which claims and receipts each run covered, and which receipts no claim used.",
-        "Never approves, refuses or pays, or contacts the claimant: each flagged line is for the setup reviewer to decide. Writes the one summary the person reads; colleagues report to the lead."
+        "Never approves, refuses or pays, and contacts nobody but the person, not the claimant or the reviewer: each flagged line is listed for the setup reviewer to decide.",
+        "Writes the one summary the person reads; colleagues report to the lead, not to the person."
       ],
       "avatar": {
         "apparentAge": "Early 40s",
