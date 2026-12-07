@@ -138,7 +138,7 @@ function shapeProblems(packet) {
 function copyRepo(root) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'catalogue-import-'));
   try {
-    for (const f of ['groups.json', 'team-groups.json', 'settings.json', 'kosmos-builtin-roles.json', 'roles', 'teams', 'avatars']) {
+    for (const f of ['groups.json', 'team-groups.json', 'group-looks.json', 'settings.json', 'kosmos-builtin-roles.json', 'roles', 'teams', 'avatars']) {
       if (!fs.existsSync(path.join(root, f))) continue;
       /* A link would be copied as a link, and writing the candidate into the copy would then write
          through it, outside the copy. The builder refuses links anyway; refuse them here first. */
@@ -250,7 +250,7 @@ function summarise(problems) {
  *  checkout at all (a copy made by a test: nothing to undo with). Any other failure (git missing,
  *  a repo git refuses) throws: the guard must not pass because it could not look. */
 function uncommitted(root) {
-  const r = require('node:child_process').spawnSync('git', ['-C', root, 'status', '--porcelain', '--', 'groups.json', 'team-groups.json', 'settings.json', 'roles', 'teams'], { encoding: 'utf8' });
+  const r = require('node:child_process').spawnSync('git', ['-C', root, 'status', '--porcelain', '--', 'groups.json', 'team-groups.json', 'group-looks.json', 'settings.json', 'roles', 'teams'], { encoding: 'utf8' });
   if (r.status === 0) return r.stdout.split('\n').filter(Boolean).map((l) => l.slice(3));
   if (r.status === 128 && /not a git repository/i.test(r.stderr || '')) return [];
   throw new Error(`could not check the sources for uncommitted changes: ${(r.error && r.error.message) || (r.stderr || '').trim() || `git exited ${r.status}`}`);
@@ -291,7 +291,7 @@ function main(argv, root = source.ROOT, out = process.stdout) {
         ...r.teamsSource.teams.map((x) => path.join('teams', `${x.key}.json`)),
       ].filter((rel) => !fs.existsSync(path.join(root, rel)));
       try { source.write(r.rolesSource, r.teamsSource, root); } catch (err) {
-        const undo = [`git -C ${JSON.stringify(root)} checkout -- groups.json team-groups.json settings.json roles teams`];
+        const undo = [`git -C ${JSON.stringify(root)} checkout -- groups.json team-groups.json group-looks.json settings.json roles teams`];
         if (created.length) undo.push(`rm -r ${created.map((rel) => JSON.stringify(path.join(root, rel))).join(' ')}`);
         process.stderr.write(`import-packet: writing stopped partway (${err.message}); the sources may be half written. To undo:\n  ${undo.join('\n  ')}\n`);
         return 2;

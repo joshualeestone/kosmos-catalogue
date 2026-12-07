@@ -16,6 +16,7 @@ Team screen, so someone who only makes their own agents never downloads any of i
 | `teams/<key>.json` | One team: a lead and 1 to 5 people who report to the lead (2 to 6 people) |
 | `groups.json` | The groups the role picker shows, in order, and the roles in each |
 | `team-groups.json` | The headings the team picker shows, in order, for `business` and for `personal` (kosmos#5021) |
+| `group-looks.json` | Each team heading's icon and colour on the marketplace, each a name from the builder's fixed lists (kosmos#10403) |
 | `settings.json` | Text every team shares |
 | `kosmos-builtin-roles.json` | The roles and groups Kosmos has built in: a team member may use a menu role, a catalogue role may not reuse any key. Kept by hand; Kosmos's tests will compare it with its own roles through `kosmosRoles` |
 | `build.js`, `lib/` | The builder and its source reader |
@@ -68,6 +69,28 @@ description. `rank` orders teams within `business` or `personal`. `group` is the
 team picker, exactly one of its kind's names in `team-groups.json`; the build refuses any other value, and it is
 the only check (Kosmos heads a team with a bad group by its kind rather than refusing the catalogue). A new
 heading goes in `team-groups.json` first, and every heading there needs at least one team.
+
+A new heading also needs a line in `group-looks.json`: an `icon` and a `colour`, each one of the names
+`GROUP_ICONS` and `GROUP_COLOURS` in `build.js` list. The board draws its own art and colours for those names,
+so the catalogue never carries a picture, a colour value or an address.
+
+Every team is on the one marketplace, sorted by its group. A team may also carry a `workflow` block
+(kosmos#10403): its tile then shows "Workflow included", and `"featured": true` also puts it in the row at the
+top.
+
+```json
+"workflow": {
+  "promise": "One line: what the team gets done for you.",
+  "setup": [
+    { "key": "ledger", "ask": "Which accounting system do you use?", "help": "Optional line.", "choices": ["QuickBooks Online", "Xero", "Other"] }
+  ]
+}
+```
+
+A promise and 1 to 40 setup questions are required, each question with a key (lowercase words and hyphens,
+once per team), an ask, an optional help line and optional choices (2 to 12 different lines). Every line is at
+most 200 characters, and no other field is taken. The text gets every check the rest of the team gets, because
+the board refuses the whole catalogue over a marker or comment anywhere in a team.
 
 Suggested names come from the most popular U.S. first names (kosmos#9794): the top 500 female or
 male names by total births, 2015 to 2024, from the Social Security Administration's national data.

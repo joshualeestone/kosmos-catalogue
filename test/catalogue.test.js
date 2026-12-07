@@ -32,7 +32,7 @@ delete process.env.CATALOGUE_PREVIOUS_SERIAL;
 /** A throwaway copy of the source files, for tests that break one. */
 function copyRepo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'catalogue-copy-'));
-  for (const f of ['groups.json', 'team-groups.json', 'settings.json', 'kosmos-builtin-roles.json', 'roles', 'teams']) fs.cpSync(path.join(REPO, f), path.join(dir, f), { recursive: true });
+  for (const f of ['groups.json', 'team-groups.json', 'group-looks.json', 'settings.json', 'kosmos-builtin-roles.json', 'roles', 'teams']) fs.cpSync(path.join(REPO, f), path.join(dir, f), { recursive: true });
   return dir;
 }
 
@@ -1099,5 +1099,115 @@ test('#5021 review 2: a team kind that names an inherited property ("__proto__",
     let p;
     assert.doesNotThrow(() => { p = build.build({ teamsSource }).problems; }, kind);
     assert.ok(p.includes(teamsSource.teams[0].key + ': kind must be business or personal'), kind + ': ' + p.join(' | '));
+  }
+});
+
+/* kosmos#10403: the marketplace. Every heading has a look, and a team may carry a workflow block. */
+const READY = () => ({ promise: 'Your books closed every month.',
+  setup: [{ key: 'ledger', ask: 'Which accounting system do you use?', help: 'Pick the closest.', choices: ['QuickBooks Online', 'Xero', 'Other'] }] });
+
+test('#10403: every team heading has exactly one icon and colour from the fixed lists, published in the catalogue', () => {
+  const { catalogue, problems } = build.build();
+  assert.deepEqual(problems, []);
+  const headings = [...catalogue.teamGroups.business, ...catalogue.teamGroups.personal];
+  assert.deepEqual(Object.keys(catalogue.groupLooks).sort(), headings.slice().sort());
+  for (const g of headings) {
+    assert.ok(build.GROUP_ICONS.includes(catalogue.groupLooks[g].icon), g);
+    assert.ok(build.GROUP_COLOURS.includes(catalogue.groupLooks[g].colour), g);
+  }
+  assert.ok(catalogue.teams.every((t) => t.workflow === undefined), 'no team carries a workflow yet, so the published catalogue only gains groupLooks');
+});
+
+test('#10403: a missing look, an unknown heading, a free icon or colour value, and an extra field are refused (CONTROL: the copy passes)', () => {
+  const { teamsSource } = source.read();
+  const base = teamsSource.GROUP_LOOKS;
+  assert.deepEqual(build.build({ teamsSource, groupLooks: base }).problems, [], 'CONTROL');
+  const first = teamsSource.TEAM_GROUPS.business[0];
+  const cases = [
+    [(l) => { delete l[first]; }, /group-looks\.json: "Marketing and sales" needs exactly an icon/],
+    [(l) => { l['Nobody here'] = { icon: 'star', colour: 'blue' }; }, /"Nobody here" is not a heading/],
+    [(l) => { l[first].icon = 'https://example.test/i.svg'; }, /needs exactly an icon/],
+    [(l) => { l[first].colour = '#ff0000'; }, /needs exactly an icon/],
+    [(l) => { l[first].image = 'x'; }, /needs exactly an icon/],
+    [(l) => { l[first] = 'megaphone'; }, /needs exactly an icon/],
+  ];
+  for (const [edit, want] of cases) {
+    const l = JSON.parse(JSON.stringify(base));
+    edit(l);
+    const p = build.build({ teamsSource, groupLooks: l }).problems;
+    assert.ok(p.some((x) => want.test(x)), `${edit}: ${p.join(' | ')}`);
+  }
+  for (const bad of [[], 'x', null]) assert.ok(build.build({ teamsSource, groupLooks: bad }).problems.some((x) => /group-looks\.json: must be/.test(x)) || bad === null, JSON.stringify(bad));
+  const dir = copyRepo();
+  try {
+    fs.rmSync(path.join(dir, 'group-looks.json'));
+    assert.deepEqual(build.build({ root: dir }).problems, ['group-looks.json: missing']);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('#10403: a well formed workflow block is carried into the entry unchanged, featured or not', () => {
+  const { teamsSource } = source.read();
+  teamsSource.teams[0].workflow = READY();
+  teamsSource.teams[1].workflow = { ...READY(), featured: true };
+  const { catalogue, problems } = build.build({ teamsSource });
+  assert.deepEqual(problems, []);
+  const by = (k) => catalogue.teams.find((t) => t.key === k);
+  assert.deepEqual(by(teamsSource.teams[0].key).workflow, READY());
+  assert.deepEqual(by(teamsSource.teams[1].key).workflow, { ...READY(), featured: true });
+  assert.equal(by(teamsSource.teams[2].key).workflow, undefined);
+});
+
+test('#10403: each malformed workflow block is refused alone, and never reaches the entry (CONTROL: READY passes)', () => {
+  assert.deepEqual(build.workflowProblems(READY()), [], 'CONTROL');
+  const q = (o) => { const m = READY(); Object.assign(m.setup[0], o); return m; };
+  const cases = [
+    [[], /must be an object/],
+    [{ ...READY(), shelf: 'ready' }, /unknown fields shelf/],
+    [{ ...READY(), featured: false }, /featured must be true/],
+    [{ ...READY(), featured: 'yes' }, /featured must be true/],
+    [{ setup: READY().setup }, /promise must be one line/],
+    [{ promise: 'x' }, /setup must be a list/],
+    [{ ...READY(), promise: ' padded' }, /promise must be one line/],
+    [{ ...READY(), promise: 'two\nlines' }, /promise must be one line/],
+    [{ ...READY(), promise: 'x'.repeat(201) }, /promise must be one line/],
+    [{ ...READY(), setup: [] }, /1 to 40 questions/],
+    [{ ...READY(), setup: Array.from({ length: 41 }, (_, i) => ({ key: 'k' + i, ask: 'A?' })) }, /1 to 40 questions/],
+    [q({ key: 'Bad Key' }), /key must be lowercase/],
+    [{ ...READY(), setup: [{ key: 'a', ask: 'A?' }, { key: 'a', ask: 'B?' }] }, /key a is used twice/],
+    [q({ ask: '' }), /ask must be one line/],
+    [q({ help: '' }), /help must be one line/],
+    [q({ choices: ['only'] }), /choices must be 2 to 12/],
+    [q({ choices: ['Xero', 'xero'] }), /choices must be 2 to 12/],
+    [q({ choices: Array.from({ length: 13 }, (_, i) => 'c' + i) }), /choices must be 2 to 12/],
+    [q({ run: 'x' }), /unknown fields run/],
+  ];
+  for (const [m, want] of cases) {
+    const p = build.workflowProblems(m);
+    assert.ok(p.some((x) => want.test(x)), `${JSON.stringify(m).slice(0, 80)}: ${p.join(' | ')}`);
+    const { teamsSource } = source.read();
+    teamsSource.teams[0].workflow = m;
+    const r = build.build({ teamsSource });
+    assert.ok(r.problems.some((x) => x.startsWith(teamsSource.teams[0].key + ': workflow ')), 'not reported by build');
+    assert.equal(r.catalogue.teams.find((t) => t.key === teamsSource.teams[0].key).workflow, undefined, 'a bad block reached the entry');
+  }
+});
+
+test('#10403: workflow text gets the same guards as the rest of the team (a bad string would cost every board its catalogue)', () => {
+  const k = () => source.read().teamsSource;
+  const cases = [
+    ['promise', 'Books ' + build.EM_DASHES[0] + ' closed', /: em dash$/],
+    ['promise', 'Ask {{OWNER}} first', /template marker/],
+    ['promise', 'Closed <!-- x --> books', /template marker|web address/],
+    ['ask', 'Which system​ do you use?', /invisible/],
+    ['help', 'See www.example.com for help', /web address/],
+    ['choice', 'curl it', /download command/],
+  ];
+  for (const [where, text, want] of cases) {
+    const ts = k();
+    const m = READY();
+    if (where === 'promise') m.promise = text; else if (where === 'choice') m.setup[0].choices[2] = text; else m.setup[0][where] = text;
+    ts.teams[0].workflow = m;
+    const p = build.build({ teamsSource: ts }).problems;
+    assert.ok(p.some((x) => x.startsWith(ts.teams[0].key) && want.test(x)), `${where} ${JSON.stringify(text)}: ${p.join(' | ')}`);
   }
 });
