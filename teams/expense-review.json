@@ -31,7 +31,7 @@
       "name": "Calvin",
       "focus": [
         "Checks each claimed line against its receipt and the setup policy file and quotes the rule it meets or breaks; a line no rule covers, or every line if the file cannot be read, needs your look.",
-        "Marks each line within policy or needing your look, with one plain reason; an unreadable receipt, or a missing one neither the policy nor the setup no-receipt list allows, always needs your look.",
+        "Marks each line within policy or needing your look, with one plain reason; a receipt that differs from its line, is unreadable, or is missing without an allowance always needs your look.",
         "Marks a line above the setup review amount as needing your look even when within policy, and says why; so too a line whose currency differs from that amount's or is unclear, never compared.",
         "Treats costs the policy file or the setup no-receipt list allows without a receipt as allowed, and flags any other line with no receipt.",
         "Keeps totals in the setup currency, or per currency when none is set; a line in any other currency is listed as written, never converted or added into another currency's total.",
