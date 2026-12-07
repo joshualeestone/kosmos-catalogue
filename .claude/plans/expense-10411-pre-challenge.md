@@ -2,10 +2,10 @@
 pre_challenge: true
 method: challenge-loop
 branch: expense-10411
-diff_hash: 59b20b861dc7172239c52dadeb0d1ca87db017beb50fd9bb69361c5de109fff8
+diff_hash: cd1cf651547709c7b24422b375eaba07ce50ff2a4b569d3a36e0f7500704cdc6
 validation: passed
 subdir_audit: passed
-timestamp: 2026-12-07T22:30:51Z
+timestamp: 2026-12-07T22:33:50Z
 iterations: 8
 converged: true
 ---
@@ -65,6 +65,8 @@ Every round was a fresh blind reviewer on the whole branch, nothing pre-cleared.
 #### Iteration 8
 **Reviewer model:** sonnet
 - [WARNING] a receipt that differs from its claimed line was never routed to the person --> FIXED (826f34f979)
+
+**After review:** two portraits added (avatars/expense-review-lead.webp and -reader.webp, 512 by 512, made by PigeonPete from the avatar blocks, checked by eye by both of us), and their ids taken off AWAITING_PORTRAITS. No team text changed.
 
 **Tests:** catalogue 132/132, build --check ok (154 roles, 81 teams, 4 of them with a workflow). Old board (0.8.51) lists 77, workflowTeams [].
 **Trials:** three, #9768's method, same inputs and answer key: on the first text (kosmos#10411 comment 7497791463), after round 4, and on the final text after round 8. Every trap caught in all three; sources unchanged each time.
