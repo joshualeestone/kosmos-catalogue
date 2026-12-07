@@ -1,0 +1,18 @@
+{
+  "about": "kosmos#10418: the released board engines that tools/old-board.js asks what they show. Each is the published Mac archive of that release, fetched from base and refused unless its sha256 is the one here (the release's own manifest names the same hash).",
+  "base": "https://installkosmos.com/dist",
+  "engines": [
+    {
+      "version": "0.7.16",
+      "artifact": "kosmos-0.7.16-arm64.tar.gz",
+      "sha256": "7896546218c71d9827f7ed376997960235aa82f833318e265cfe73172e80556a",
+      "why": "the oldest published release whose engine lists teams from the catalogue (0.7.15 and older have no team listing to ask)"
+    },
+    {
+      "version": "0.8.51",
+      "artifact": "kosmos-0.8.51-arm64.tar.gz",
+      "sha256": "1dca111c08f7cd720a9a94370d59daa45fd26b433b645c2a139577d8839ee4e1",
+      "why": "the newest production release when this check was written; move it forward when a newer one is promoted"
+    }
+  ]
+}
