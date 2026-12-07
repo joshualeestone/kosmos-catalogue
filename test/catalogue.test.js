@@ -870,8 +870,8 @@ test('the Pages artifact is uploaded in one job and deployed in a later one', ()
   assert.deepEqual(holding(/pages: write|id-token: write/), ['deploy']);
   const wait = jobs.deploy.indexOf('- name: Wait until the run lists its github-pages artifact');
   assert.ok(wait > 0 && wait < jobs.deploy.indexOf('uses: actions/deploy-pages@'), 'deploy waits for the listing before deploy-pages');
-  assert.match(jobs.deploy, /artifacts\?name=github-pages" --jq \.total_count/);
-  assert.match(jobs.deploy, /\n +1\) echo "listed"; exit 0 ;;\n/, 'only exactly one listing passes');
+  assert.match(jobs.deploy, /artifacts\?name=github-pages" --jq '\[\.artifacts\[\] \| select\(\.expired \| not\)\] \| length'/);
+  assert.match(jobs.deploy, /\n +1\) [^\n]*exit 0 ;;\n/, 'only exactly one listing passes');
   assert.match(jobs.deploy, /\n {6}actions: read\n/, 'the wait needs actions: read');
   assert.match(jobs.stage, /\n {4}permissions:\n {6}contents: read\n {4}steps:/);
 });
