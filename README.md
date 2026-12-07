@@ -98,34 +98,32 @@ marketplace switch (`kosmos marketplace on`) is on. `test/catalogue.test.js` hol
 
 The checks above read the catalogue themselves. `test/old-board.test.js` asks released copies of Kosmos instead:
 each engine pinned in `old-boards.json` is downloaded from the published release, refused unless its sha256 is the
-pinned one, and given this build. What it then holds must equal `old-board/shown-<version>.json`:
+pinned one, and given this build. It is red only on what a released board would show differently in kind:
 
-- the teams of "Create a Team", in order, each with its kind, heading and members (slot and role);
-- the roles, in order, and the headings;
-- for each team and role, a 12-character mark of everything the engine holds for it after its own parsing: the
-  wording, a member's title, name and focus, a portrait's hash, a role's instructions. The file holds the mark and
-  not the words, so a change of content shows as "holds different content" for that team or role.
+1. the engine refuses the built file at all (the message carries the engine's own reason);
+2. a key appears in, or disappears from, what it lists (the teams of "Create a Team", the roles, the headings), or
+   moves to another heading.
 
-A catalogue a released board refuses outright always fails, with the engine's own reason.
+Rewording a role, adding a portrait, changing a team's members, reordering: green, and there is nothing to run.
 
-So a change that reaches released boards is red until it is declared:
+`old-board/shown-<version>.json` is what each engine lists for main: keys and their headings, sorted. A pull request
+that MEANS to change what released boards list declares it by changing those files:
 
 ```
 node tools/old-board.js            # what differs, in words
-node tools/old-board.js --write    # declare it: rewrites old-board/, then commit and let a reviewer read the diff
+node tools/old-board.js --write    # declare it: rewrites old-board/, then commit it with the change
 ```
 
-In review, read the diff of `old-board/`: an ADDED or REMOVED line is a team or role released boards gain or
-lose, and deserves a question; a line whose mark alone changed is a reworded team or role. Adding an ordinary team
-is one added line in each file. A workflow team is in neither file, unless it brings a new role: roles are one
-list that released boards do read, so a new role is an added line there and is declared like any other.
+A change to `old-board/` is rare, so read it in review: each added line is something every released board gains,
+each removed line something it loses. Adding an ordinary team or role is one added line in each file. A workflow
+team is in neither, unless it brings a new role: roles are one list that released boards do read.
 
 What this check cannot see: a part of the catalogue that no pinned engine reads (today `workflowTeams`,
-`groupLooks`, `teamGroups` and `avatarStyle`). When a release that reads one of them is promoted, ADD a pin for
-it; never replace 0.8.51, the last release from before the marketplace. A new pin is a version, the archive's name,
-the sha256 the release's pointer names, and the tree hash printed by
-`node tools/old-board.js --tree <version> <artifact> <sha256>`; then run `--write`. Nothing tells this
-repository that a newer release exists: adding the pin is a step of promoting one (kosmos#10418 says who owns it).
+`groupLooks`, `teamGroups` and `avatarStyle`), and content (it is not looked at, on purpose). When a release that
+lists more is promoted, ADD a pin for it; never replace 0.8.51, the last release from before the marketplace. A new
+pin is a version, the archive's name, the sha256 the release's pointer names, and the tree hash printed by
+`node tools/old-board.js --tree <version> <artifact> <sha256>`; then run `--write`. Nothing tells this repository
+that a newer release exists: adding the pin is a step of promoting one.
 
 The engines are kept under `~/.cache/kosmos-catalogue-old-boards` and re-hashed against the pinned tree hash on
 every use, so nothing in that folder can pass as an engine. The first run needs the network (two downloads of

@@ -3,9 +3,16 @@
 ## The call
 
 `tools/old-board.js` downloads each engine pinned in `old-boards.json` from the published release, refuses bytes whose
-sha256 is not the pin, and runs that engine's own code (in a child process, on a throwaway data folder) on the built
-catalogue. What it lists is compared with `old-board/shown-<version>.json`. A difference is red; the declaration is
-the pull request's own edit of that file (`--write`), which a reviewer reads as a list of what released boards newly show.
+sha256 is not the pin (and a cached copy whose files do not hash to the pinned tree), and runs that engine's own code
+(in a child process, on a throwaway data folder, with none of the caller's environment) on the built catalogue.
+
+Red only on a difference IN KIND (the PM's narrowing, 2026-12-07 17:31, after I flagged the burden of the wide
+version): the engine refuses the file, or a key appears in or leaves what it lists (teams, roles, headings) or moves
+heading. Wording, portraits, members and order are not looked at. `old-board/shown-<version>.json` holds keys and
+headings only, sorted; a pull request that means to change them runs `--write`, and that rare edit is the declaration.
+
+Rounds 1 and 2 reviewed a wider version (a content mark per team and role). The mark is gone; what those rounds found
+about the cache, the download, refusals and the tests stays fixed.
 
 Pins: 0.7.16 and 0.8.51. Measured on every published archive I tried: 0.7.16, 0.7.18, 0.7.19, 0.7.20, 0.7.32, 0.7.36,
 0.7.40, 0.7.60, 0.8.30 and 0.8.51 list the catalogue; 0.7.15 has no engine/teamseed and 0.7.14 and older no
@@ -14,13 +21,12 @@ engine/catalogue, so there is nothing older to ask. Only app/engine and app/pack
 Built on the hand script of the builder of kosmos#10411 (signing the exact bytes with a throwaway key through the
 engine's own useKeyForTest seam).
 
-Each listed team and role carries a 12-hex mark of everything the engine returns for it, so wording is compared too
-(review round 1 measured that a changed label, blurb, member title or role label was green without it).
-
 ## Rejected
 
 - A separate "declared additions" file naming keys. It would be a second copy of what the shown file already says, and
-  it cannot express a changed member list or a removed role. The shown file is the declaration.
+  it cannot express a removed role or a moved one. The shown file is the declaration.
+- Comparing content (built in rounds 1 and 2, then removed): every author would clear it with one rote command, and a
+  check cleared by rote stops being read.
 - Comparing with the catalogue served at the moment of the check. The check would then change its answer with no change
   to the branch, and fail when the host is slow. The shown files are main's, and main is what is published.
 - Trusting anything the cache says about itself. The hash a cached engine must have (its file tree's) is pinned in
@@ -31,15 +37,10 @@ Each listed team and role carries a 12-hex mark of everything the engine returns
 - Recording "the engine refuses this catalogue" as a declarable state. A refusal is always red.
 - An engine from an installed copy: the card forbids it.
 
-Round 2 also measured three things the mark missed (a member's focus, a portrait's hash, the order of roles): the
-mark is now over the team as the engine holds it, and roles keep the engine's order.
-
 ## Known gap, on purpose
 
-Nothing detects a stale newest pin, and a part of the catalogue that no pinned engine reads is not asked. Both are
-named in the README. The burden is real too: most content changes need `--write`. That is the card's ask ("changes
-for a released board ... unless the pull request says so"), and the review note in the README says which lines of
-the diff deserve a question.
+Nothing detects a stale newest pin, and a part of the catalogue that no pinned engine reads is not asked. Content is
+not compared at all: a reworded role reaches released boards with green checks, which is the narrowing's intent.
 
 ## Weakest premise
 
