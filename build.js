@@ -273,6 +273,24 @@ function build(src = {}) {
     if (new Set(all).size !== all.length) problems.push('team-groups.json: every group name once, across both kinds');
     if (!all.every((g) => typeof g === 'string' && g === g.trim() && !/\s{2}/.test(g))) problems.push('team-groups.json: a group name must have no space before or after it, and never two in a row');
     if (emDashIn(all) || hiddenIn(all) || outwardIn(all) || markerIn(all, false)) problems.push('team-groups.json: plain text only (no em dash, hidden character, link or marker)'); }
+  /* kosmos#10403: each team heading's look on the marketplace, an icon and a colour, each a NAME from a fixed list. The
+     board maps a name to its own art and its own light and dark colours, so the catalogue never carries a picture,
+     a colour value or an address. Every heading has exactly one look, and nothing else does. */
+  let groupLooks = src.groupLooks || ts.GROUP_LOOKS;
+  const looks = {};
+  if (groupLooks === undefined) problems.push('group-looks.json: missing');
+  else if (!groupLooks || typeof groupLooks !== 'object' || Array.isArray(groupLooks)) problems.push('group-looks.json: must be { "<team heading>": { "icon": name, "colour": name } }');
+  else if (teamGroupsOk) {
+    const headings = KINDS.flatMap((k) => teamGroups[k]);
+    for (const g of Object.keys(groupLooks)) if (!headings.includes(g)) problems.push(`group-looks.json: ${JSON.stringify(g)} is not a heading in team-groups.json`);
+    for (const g of headings) {
+      const l = Object.prototype.hasOwnProperty.call(groupLooks, g) ? groupLooks[g] : undefined;
+      if (!l || typeof l !== 'object' || Array.isArray(l) || Object.keys(l).sort().join() !== 'colour,icon'
+        || !GROUP_ICONS.includes(l.icon) || !GROUP_COLOURS.includes(l.colour)) {
+        problems.push(`group-looks.json: ${JSON.stringify(g)} needs exactly an icon (one of ${GROUP_ICONS.join(', ')}) and a colour (one of ${GROUP_COLOURS.join(', ')})`);
+      } else looks[g] = { icon: l.icon, colour: l.colour };
+    }
+  }
   const teamGroupUsed = new Set();
   const teams = [];
   // Joined, because the instructions are wrapped and the sentence can fall across two lines.
@@ -358,6 +376,12 @@ function build(src = {}) {
     }
     const entry = { key: t.key, kind: t.kind, group: t.group, rank: t.rank, label: t.label, blurb: t.blurb,
       purpose: t.purpose, caution: ts.TEAM_CAUTION, project: t.project, members };
+    // kosmos#10403: carried as written once it passes, so the text guards below read it as part of the entry.
+    if (t.workflow !== undefined) {
+      const wp = workflowProblems(t.workflow);
+      for (const x of wp) problems.push(`${t.key}: workflow ${x}`);
+      if (!wp.length) entry.workflow = t.workflow;
+    }
     // Team text is what the Team screen shows (#4556, #4557), so it gets the same guard.
     if (emDashIn(entry)) problems.push(`${t.key}: em dash`);
     if (markerIn(entry, false)) problems.push(`${t.key}: a template marker (even {{NAME}}, which only role instructions fill in), or an HTML comment`);
@@ -383,7 +407,7 @@ function build(src = {}) {
   // serial: which build this is, inside the signed bytes, so Kosmos can refuse an older catalogue
   // than the one it already holds (a replayed old file carries a valid signature too).
   const catalogue = { generated: NOTE, version: 2, serial: src.serial || 0, kosmosRoles: kosmos.all.slice().sort(),
-    groups, teamGroups, roles, avatarStyle: ts.AVATAR_STYLE, teams };
+    groups, teamGroups, groupLooks: looks, roles, avatarStyle: ts.AVATAR_STYLE, teams };
   return { catalogue, text: JSON.stringify(catalogue, null, 2) + '\n', problems };
 }
 
@@ -395,6 +419,55 @@ const FUTURE_SKEW_S = 3600;
 /** The sentence that marks a role written for a team's lead (#4555). */
 const LEAD_LINE = 'Your team is the agents';
 const MAX_PORTRAIT_BYTES = 512 * 1024;
+
+/* kosmos#10403: the marketplace. Adding a name to either list is a board change first: the board must have art or
+   a colour for it, or it shows its plain default. */
+const GROUP_ICONS = ['megaphone', 'people', 'coins', 'compass', 'gear', 'chip', 'house', 'folder', 'heart', 'star',
+  'chart', 'shield', 'book', 'calendar', 'briefcase', 'pen'];
+const GROUP_COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'red', 'gold', 'pink', 'slate', 'indigo'];
+const MAX_SETUP = 40;
+const MAX_CHOICES = 12;
+const MAX_LINE = 200;
+
+/** Why a team's optional `workflow` block is not well formed, as a list (empty when it is). Every team is on the
+ *  one marketplace, sorted by its group; a team with this block shows "Workflow included" on its tile, and one
+ *  marked featured is also in the row at the top (Josh, 12-07 14:28, kosmos#10403 comment 7495195639):
+ *
+ *    { "promise": "one line",
+ *      "setup": [ { "key", "ask", "help"?, "choices"? } ],       (1 to 40)
+ *      "featured": true }                                        (optional; leave it out otherwise)
+ *
+ *  A key is lowercase words and hyphens, once per team; ask and help are one line each; choices are 2 to 12 distinct
+ *  lines. No other field anywhere. The em dash, marker, hidden-character and outward guards run on the whole entry. */
+function workflowProblems(w) {
+  const out = [];
+  const line = (v) => typeof v === 'string' && v.trim() === v && v.length > 0 && v.length <= MAX_LINE && !/\s{2}|\n/.test(v);
+  if (!w || typeof w !== 'object' || Array.isArray(w)) return ['must be an object'];
+  const extra = Object.keys(w).filter((f) => !['promise', 'setup', 'featured'].includes(f));
+  if (extra.length) out.push(`has unknown fields ${extra.join(', ')}`);
+  if (!line(w.promise)) out.push(`promise must be one line of 1 to ${MAX_LINE} characters, with no space before or after and never two in a row`);
+  if (w.featured !== undefined && w.featured !== true) out.push('featured must be true, or left out');
+  if (!Array.isArray(w.setup) || w.setup.length < 1 || w.setup.length > MAX_SETUP) out.push(`setup must be a list of 1 to ${MAX_SETUP} questions`);
+  else {
+    const keys = new Set();
+    w.setup.forEach((q, i) => {
+      const at = `setup ${i + 1}`;
+      if (!q || typeof q !== 'object' || Array.isArray(q)) { out.push(`${at} must be an object`); return; }
+      const qx = Object.keys(q).filter((f) => !['key', 'ask', 'help', 'choices'].includes(f));
+      if (qx.length) out.push(`${at} has unknown fields ${qx.join(', ')}`);
+      if (typeof q.key !== 'string' || !KEY_RE.test(q.key)) out.push(`${at}: key must be lowercase words joined by hyphens`);
+      else if (keys.has(q.key)) out.push(`${at}: key ${q.key} is used twice`);
+      else keys.add(q.key);
+      if (!line(q.ask)) out.push(`${at}: ask must be one line of 1 to ${MAX_LINE} characters`);
+      if (q.help !== undefined && !line(q.help)) out.push(`${at}: help must be one line of 1 to ${MAX_LINE} characters`);
+      if (q.choices !== undefined && (!Array.isArray(q.choices) || q.choices.length < 2 || q.choices.length > MAX_CHOICES
+        || !q.choices.every(line) || new Set(q.choices.map((c) => c.toLowerCase())).size !== q.choices.length)) {
+        out.push(`${at}: choices must be 2 to ${MAX_CHOICES} different lines`);
+      }
+    });
+  }
+  return out;
+}
 
 function sha256(bytes) { return crypto.createHash('sha256').update(bytes).digest('hex'); }
 
@@ -510,5 +583,5 @@ function main(argv, opts = {}) {
   return 0;
 }
 
-module.exports = { PUBLISH_PORTRAITS, build, main, withoutGitDir, sha256, serialProblem, nameProblem, slugFor, EM_DASHES };
+module.exports = { PUBLISH_PORTRAITS, GROUP_ICONS, GROUP_COLOURS, workflowProblems, build, main, withoutGitDir, sha256, serialProblem, nameProblem, slugFor, EM_DASHES };
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

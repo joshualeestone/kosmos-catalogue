@@ -1,0 +1,12 @@
+{
+  "Marketing and sales": { "icon": "megaphone", "colour": "orange" },
+  "Customers": { "icon": "people", "colour": "pink" },
+  "Money": { "icon": "coins", "colour": "green" },
+  "Strategy and research": { "icon": "compass", "colour": "indigo" },
+  "Operations and people": { "icon": "gear", "colour": "slate" },
+  "Technology": { "icon": "chip", "colour": "blue" },
+  "Home and family": { "icon": "house", "colour": "gold" },
+  "Money and paperwork": { "icon": "folder", "colour": "teal" },
+  "Health, learning and work": { "icon": "heart", "colour": "red" },
+  "Plans and projects": { "icon": "calendar", "colour": "purple" }
+}
