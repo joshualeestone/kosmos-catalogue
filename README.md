@@ -94,10 +94,12 @@ once per team), an ask, an optional help line and optional choices (2 to 12 diff
 optional (kosmos#10405): `asked` is "now" (asked on a step before Add, the default) or "later" (the team's lead
 asks it in conversation), and at most 8 per team are asked now; `optional` is true or false (false when left
 out); `default` is one line, and one of the choices when there are choices. No ask, help, default or choice may
-ask for a secret (a password, PIN, API key, token, login or account number): those go through Connections in
-Kosmos. Every line is at most 200 characters, and no other field is taken. A team file may hold only the fields `TEAM_FIELDS` in
-`build.js` lists, so a new team field is added there first; a misspelt one is refused rather than dropped. The text gets every check the rest of the team gets, because
-the board refuses the whole catalogue over a marker or comment anywhere in a team.
+ask for a secret (a password, PIN, API key, token, bank or portal login, or account number): those go through
+Connections in Kosmos. The check is a list of words, not of meanings (`asksSecret` in `build.js`). Every line is
+at most 200 characters, and no other field is taken. A team file may hold only the fields `TEAM_FIELDS` in
+`build.js` lists, so a new team field is added there first; a misspelt one is refused rather than dropped. The
+text gets every check the rest of the team gets, because the board refuses the whole catalogue over a marker or
+comment anywhere in a team.
 
 Suggested names come from the most popular U.S. first names (kosmos#9794): the top 500 female or
 male names by total births, 2015 to 2024, from the Social Security Administration's national data.
