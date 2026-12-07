@@ -177,13 +177,12 @@ jobs:
     needs: stage
     runs-on: ubuntu-latest
     permissions:
-      actions: read
       contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy-again.outputs.page_url }}
     steps:
       # Every job that can publish re-checks the tip: a re-run of this job alone (GitHub allows it for
       # 30 days) would otherwise deploy an old run's catalogue.
@@ -191,24 +190,16 @@ jobs:
         run: |
           tip=$(git ls-remote https://github.com/${{ github.repository }} refs/heads/main | cut -f1)
           if [ "$tip" != "$GITHUB_SHA" ]; then echo "refused: $GITHUB_SHA is not the tip of main ($tip)"; exit 1; fi
-      # Waits, up to a minute, until the run's artifact list (the REST one) shows exactly one
-      # unexpired github-pages artifact (kosmos#10417).
-      - name: Wait until the run lists its github-pages artifact
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for try in $(seq 1 10); do
-            n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" --jq '[.artifacts[] | select(.expired | not)] | length' 2> "$RUNNER_TEMP/list.err") || n=unknown
-            case "$n" in
-              1) echo "listed"; exit 0 ;;
-              [2-9]|[1-9][0-9]*) echo "the run holds $n github-pages artifacts; start a new run instead"; exit 1 ;;
-              *) echo "try $try: github-pages is not listed yet ($n)"; cat "$RUNNER_TEMP/list.err" ;;
-            esac
-            if [ "$try" -lt 10 ]; then sleep 6; fi
-          done
-          echo "the run never listed its github-pages artifact"; exit 1
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+      # One more try if the first fails, 20 s later: deploy-pages's own artifact lookup is what
+      # missed on 2026-12-07 (kosmos#10417). A miss there fails before any deployment is made.
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 20
+      - id: deploy-again
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
 
   # A job of its own, after deploy: the github-pages deployment's status is the deploy job's result,
