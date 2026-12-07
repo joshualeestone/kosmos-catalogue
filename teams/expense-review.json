@@ -32,7 +32,7 @@
       "focus": [
         "Checks each claimed line against its receipt and the setup policy file, and names the rule it meets or breaks, quoting its words.",
         "Marks each line within policy or needing your look, with one plain reason; an unreadable receipt, or a missing one the setup no-receipt list does not cover, always needs your look.",
-        "Lists every line above the setup review amount for the setup reviewer's decision even when within policy; a line whose currency differs from that amount's, or is unclear, is listed, never compared.",
+        "Marks a line above the setup review amount as needing your look even when within policy, and says why; so too a line whose currency differs from that amount's or is unclear, never compared.",
         "Treats costs on the setup no-receipt list as allowed without a receipt, and flags any other line with no receipt.",
         "Keeps totals in the setup currency, or per currency when none is set; a line in any other currency is listed as written, never converted or added into another currency's total.",
         "Reviews on the setup period and says which claims and receipts each run covered, and which receipts no claim used.",
@@ -55,7 +55,7 @@
       "name": "Blair",
       "focus": [
         "Reads each receipt and lists the merchant, date, total, tax and currency, with the file it came from.",
-        "Pairs each claimed line with its receipt by date, merchant and amount, and lists any difference between them and any claimed line with no receipt.",
+        "Pairs each claimed line with its receipt by date, merchant and amount; lists any difference, any line with no receipt, and any receipt no line uses.",
         "Marks any receipt or line it cannot read instead of guessing it, and never fills in a figure the receipt does not show."
       ],
       "avatar": {
