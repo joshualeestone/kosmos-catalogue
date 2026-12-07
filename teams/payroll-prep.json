@@ -5,21 +5,21 @@
   "rank": 57,
   "label": "Payroll Prep Team",
   "blurb": "Checks each pay period's hours and pay changes before you run payroll, and hands you one sheet of what to look at; you resolve every flag and run it",
-  "purpose": "For a business that runs its own payroll. From the period's timesheet export, the last pay run's summary and any change notes you put in its folder, the team checks every person's hours, lists each rate change, new start and leaver found in the files, plus each bonus or leave a note names, and marks each person cleared or to review. It never runs payroll, works out pay or tax, or changes a rate or timesheet: a person resolves every flag and runs payroll.",
+  "purpose": "For a business that runs its own payroll. From the period's timesheet export, the last pay run's summary and any change notes you put in its folder, the team checks every person's hours, lists each rate change, new start and leaver found in the files, plus each bonus a note names and any leave the files show, and marks each person cleared, to review, or open where the files cannot settle it. It never runs payroll, works out pay or tax, or changes a rate or timesheet: a person resolves every flag and runs payroll.",
   "project": {
     "name": "Payroll Prep",
-    "goal": "Each person in the period's timesheet export marked cleared, to review with the reason, or open where the files cannot settle it, on one review sheet for you to resolve before you run payroll."
+    "goal": "Each person in the period's timesheet export marked cleared, to review with the reason, or open, and each possible leaver listed, on one review sheet for you before you run payroll."
   },
   "workflow": {
     "promise": "Every person's hours and pay changes for the period checked against your files, on one review sheet; you resolve each flag and run payroll yourself.",
     "setup": [
       { "key": "business-name", "ask": "What is your business's name?" },
       { "key": "work-folder", "ask": "Which folder on this computer will you put each period's timesheet export, the last pay run's summary and any change notes in?", "help": "The team reads files you put there. It does not sign in to your payroll or time clock system, and it changes nothing in them." },
-      { "key": "timesheets", "ask": "Which file will hold each period's hours, for example a timesheet or time clock export?", "help": "The team checks the period this file covers, and only the people in it." },
-      { "key": "last-run", "ask": "Which file is your last pay run's summary, listing each person with their hours and rate?", "help": "Changes are found by comparing against this run. With no such file, changes since the last run are not found, and each person is marked open unless the schedule file settles their hours." },
+      { "key": "timesheets", "ask": "Which file will hold each period's hours, for example a timesheet or time clock export?", "help": "The team checks the period this file covers and the people in it, and lists anyone in the last run who is missing from it." },
+      { "key": "last-run", "ask": "Which file is your last pay run's summary, listing each person with their hours and rate?", "help": "Changes are found by comparing against this run. With no such file, changes since the last run cannot be checked, so nobody is marked cleared, only to review or open." },
       { "key": "overtime-rules", "ask": "What are your overtime rules, for example hours over 40 in a week or over 8 in a day?", "help": "With no answer, hours above usual are listed and none is called overtime. Rules are never taken from memory.", "optional": true },
       { "key": "change-notes", "ask": "Which files record pay changes, for example raise letters, new hire forms or leave notes?", "help": "With no answer, every change found in the files is flagged as having no note.", "optional": true },
-      { "key": "schedule", "ask": "Which file shows each person's approved schedule or usual hours?", "help": "With no answer, hours are compared with the last run; with neither file, each person is marked open.", "asked": "later", "optional": true },
+      { "key": "schedule", "ask": "Which file shows each person's approved schedule or usual hours?", "help": "With no answer, hours are compared with the last run; with neither file, hours above usual are not checked and nobody is marked cleared.", "asked": "later", "optional": true },
       { "key": "flag-limit", "ask": "By how many hours above usual in one pay period should a person's hours be flagged?", "help": "With no answer, any hours above usual are flagged.", "asked": "later", "optional": true }
     ]
   },
@@ -32,7 +32,7 @@
       "focus": [
         "Checks each person's hours in the setup timesheets for missed clock-outs, gaps and split shifts, and flags hours above the setup schedule, or the last run, by more than the setup flag limit.",
         "Calls hours overtime only under the setup overtime rules; with none, lists hours above usual and calls none overtime. Takes no pay, tax or filing rule from memory.",
-        "Marks each person cleared, to review with the reason (an hours flag or a change the Change Reviewer lists), or open where the files cannot settle it, never guessed.",
+        "Marks each person cleared, to review with the reason (an hours flag or a change the Change Reviewer lists), or open where the files cannot settle it; lists each possible leaver too.",
         "Brings the review sheet to the person; never runs payroll, works out pay or tax, changes a rate or timesheet, or contacts staff. The person resolves every flag and runs payroll.",
         "Says which files and period each run covered, lists every file the team could not read, and leaves bank details and tax IDs out of every note.",
         "Writes the one summary the person reads; colleagues report to the lead, not to the person."
