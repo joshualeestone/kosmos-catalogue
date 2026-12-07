@@ -1247,7 +1247,7 @@ test('#10405: a malformed asked, optional or default is refused alone and never 
   }
 });
 
-test('#10405: no question asks for a secret, in its ask or its help (CONTROL: ordinary words that contain one pass)', () => {
+test('#10405: no question asks for a secret, in its ask, help, default or a choice (CONTROL: ordinary words that contain one pass)', () => {
   const ok = ['Which keyboard layout do your clerks use?', 'Who keeps the passbook?', 'Which tokenised feed?', 'Monkeys or donkeys?',
     'How many accounts do you pay from?', 'Which bank do you route payments through?', 'What is your secretary called?', 'Keystone or other?',
     'Who are your key suppliers?', 'What are the key dates in your close?', 'Do you keep trade secrets?', 'Press the Enter key to go on',
@@ -1265,7 +1265,9 @@ test('#10405: no question asks for a secret, in its ask or its help (CONTROL: or
     'Your social security number', 'Which passwords are shared?', 'Which PIN does the card use?', 'Your credit card number',
     'Your SSN', 'Your API credentials', 'Your bank login', 'Pass phrase please', 'The private key file', 'Your license key',
     'Your login details', 'The security code on the card', 'Your one-time code', 'Your seed phrase', 'Your recovery phrase',
-    'Your CVV', 'The CVC please', 'Your IBAN', 'Your sort code'];
+    'Your CVV', 'The CVC please', 'Your IBAN', 'Your sort code',
+    'Paste your API-key', 'Your private-key', 'Your secret-key', 'Your apikey', 'Your bank-login', 'The client_secret',
+    'Your pin number', 'Your card pin', 'Your password_hash', 'Your passcode-1'];
   for (const text of bad) {
     for (const f of ['ask', 'help']) {
       const m = READY(); m.setup[0][f] = text;

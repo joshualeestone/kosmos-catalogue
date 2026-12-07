@@ -442,15 +442,18 @@ const MAX_SETUP = 60;
 const MAX_ASKED_NOW = 8;
 /** A setup question never asks for a secret: those go through Connections, never into an answer (kosmos#10405, April's
  *  list). Words ordinary questions also use are matched only as a secret's name: "API key" not "key suppliers", "bank
- *  login" not "login method", "PIN" in capitals not "pin invoices", "secret" not "trade secrets" or "secret-handling". */
-const SECRET_ASK_RE = new RegExp('\\b(?:' + [
-  'pass(?:word|code|phrase)s?', 'pass phrases?', '(?<!trade )secrets?(?!-)', 'tokens?', 'credentials?', 'SSNs?',
-  '(?:api|access|license|licence|product|private|secret|ssh|encryption|recovery|signing) keys?',
-  '(?:bank|email|admin|portal|account|website) logins?', 'login (?:details|info|information)',
-  '(?:security|verification|one-time|2fa|mfa|sort) codes?', '(?:seed|recovery) phrases?', 'CVVs?', 'CVCs?', 'IBANs?',
-  '(?:account|routing|social security|card|credit card|debit card) numbers?',
-].join('|') + ')\\b', 'i');
-/** A PIN is the capital word only: "pin" is also an ordinary verb. */
+ *  login" not "login method", "PIN" in capitals or "pin number" not "pin invoices", "secret" not "trade secrets" or
+ *  "secret-handling". Two words may be joined by a space, a hyphen, an underscore or nothing ("API-key", "apikey",
+ *  "client_secret"), so a word boundary here is any letter or digit, not \b (which treats _ as part of a word). */
+const SEP = '[ _-]?';
+const SECRET_ASK_RE = new RegExp('(?<![a-z0-9])(?:' + [
+  'pass' + SEP + '(?:word|code|phrase)s?', '(?<!trade )secrets?(?!-handling)', 'tokens?', 'credentials?', 'SSNs?',
+  '(?:api|access|license|licence|product|private|secret|ssh|encryption|recovery|signing)' + SEP + 'keys?',
+  '(?:bank|email|admin|portal|account|website)' + SEP + 'logins?', 'login' + SEP + '(?:details|info|information)',
+  '(?:security|verification|one-time|2fa|mfa|sort)' + SEP + 'codes?', '(?:seed|recovery)' + SEP + 'phrases?', 'CVVs?', 'CVCs?', 'IBANs?',
+  '(?:account|routing|social security|card|credit card|debit card)' + SEP + 'numbers?', 'pin' + SEP + '(?:numbers?|codes?)', 'card' + SEP + 'pins?',
+].join('|') + ')(?![a-z0-9])', 'i');
+/** A PIN on its own is the capital word only: "pin" is also an ordinary verb. */
 const SECRET_PIN_RE = /\bPINs?\b/;
 const asksSecret = (text) => SECRET_ASK_RE.test(text) || SECRET_PIN_RE.test(text);
 const MAX_CHOICES = 12;
