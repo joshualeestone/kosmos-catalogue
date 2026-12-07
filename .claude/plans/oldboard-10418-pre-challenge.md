@@ -3,9 +3,9 @@ pre_challenge: true
 method: challenge-loop
 branch: oldboard-10418
 diff_hash: 4dff9fbe62631fc55b63e8fb304a8046941c77bb06ed018e817a3e6145e3fe68
-validation: focused (node --test test/: 154 pass 0 fail at d7d9358c17; node build.js --check passes; node tools/old-board.js exits 0 on both engines; the commit before kosmos-catalogue#19, built by its own build.js, is red on both engines naming the three teams)
+validation: focused (node --test test/: 154 pass 0 fail at 426235c7c6 after a clean rebase onto main; node build.js --check passes; node tools/old-board.js exits 0 on both engines; the commit before kosmos-catalogue#19, built by its own build.js, is red on both engines naming the three teams)
 subdir_audit: n/a
-timestamp: 2026-12-07T23:57:36Z
+timestamp: 2026-12-07T23:58:31Z
 iterations: 7
 converged: true
 ---
@@ -74,3 +74,4 @@ wide version after round 2 was stopped unread when the narrowing arrived. Round 
 - [NIT] tools/old-board-run.js - a write error other than EAGAIN reaches the catch, which writes again --> ACCEPTED: only when the parent has gone; loud either way.
 - [NIT] tools/old-board.js - an engine printing a partial line to stdout would glue it to the answer --> ACCEPTED: fails red, never passes; neither pinned engine prints to stdout.
 - No code changed after this round.
+- Rebased onto main after this round (main gained five workflow teams): range-diff shows every commit equal, no line changed; the check is green on both engines against that main.
