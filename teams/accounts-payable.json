@@ -108,7 +108,8 @@
       "title": "Approvals and Posting Coordinator",
       "name": "Phoenix",
       "focus": [
-        "Routes each matched invoice to its approver as set at setup, keeps the approval trail, and prepares the list of approved entries for the person to post.",
+        "Routes each matched invoice to its approver as set at setup and keeps the approval trail.",
+        "Prepares the list of approved entries for the person to post, each line coded by the setup coding rules or left blank.",
         "Writes a weekly report of exceptions, holds and overrides for the person."
       ],
       "avatar": {

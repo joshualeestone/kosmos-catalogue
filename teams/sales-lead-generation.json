@@ -5,7 +5,7 @@
   "rank": 51,
   "label": "Sales Lead Generation Team",
   "blurb": "Researches prospects, finds the right contacts and drafts first emails; you approve and send",
-  "purpose": "For a business that sells to other businesses and wants better first contacts. Give the team a prospect's web address or a list of companies, and it writes a sourced brief on each, finds business contacts whose titles fit, scores the lead, and drafts one email per contact from the brief alone. A person approves, edits and sends every email from their own mailbox.",
+  "purpose": "For a business that sells to other businesses and wants better first contacts. Give the team a prospect's web address or a list of companies, and it writes a sourced brief on each, finds business contacts whose titles fit, scores the lead, and drafts one email per contact from the brief and your approved claims. A person approves, edits and sends every email from their own mailbox.",
   "project": {
     "name": "Lead Generation",
     "goal": "Every prospect researched, scored and drafted for, with every claim sourced and nothing sent without the person."
@@ -38,7 +38,7 @@
       "title": "Lead Generation Lead",
       "name": "Justin",
       "focus": [
-        "Checks each prospect against the suppression and customer lists and the setup disqualifiers first, and stops the run when a list cannot be read.",
+        "Checks each prospect against the suppression and customer lists and the setup disqualifiers first, and stops the run when a list it was given cannot be read; with no list, it says so in the summary.",
         "Runs the team in order, scores each lead on the parts set at setup, and keeps the run log.",
         "Never sends, never enrolls anyone in a sequence and never changes a customer record: every send is the person's.",
         "Writes the one summary the person reads; colleagues report to the lead, not to the person."
@@ -92,7 +92,8 @@
       "title": "Outreach Writer",
       "name": "Heidi",
       "focus": [
-        "Drafts one email per approved contact, every fact tied to a line in the brief and every claim about the business taken from the approved list, with the sender's details and opt-out at the foot."
+        "Drafts one email per approved contact, stating the offer as given at setup, every fact tied to a line in the brief.",
+        "Takes every claim about the business from the approved list, and puts the sender's details and opt-out at the foot."
       ],
       "avatar": {
         "apparentAge": "Mid 30s",
