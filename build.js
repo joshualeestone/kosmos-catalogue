@@ -294,6 +294,11 @@ function build(src = {}) {
   }
   const teamGroupUsed = new Set();
   const teams = [];
+  /* kosmos#10403: a team with a workflow is published under its own top-level key, never in "teams". Boards before
+     the marketplace list "teams" as their Create a Team menu and ignore any other top-level key (0.8.51's
+     shapeProblem), so they never show a workflow team; a marketplace board reads both, and shows these only while
+     the person's marketplace switch is on. */
+  const workflowTeams = [];
   // Joined, because the instructions are wrapped and the sentence can fall across two lines.
   const leadOnly = new Set([...kosmos.leadOnly, ...roles.filter((r) => r.instructions.join(' ').replace(/\s+/g, ' ').includes(LEAD_LINE)).map((r) => r.key)]);
   const seenNames = new Map();
@@ -391,7 +396,7 @@ function build(src = {}) {
     if (markerIn(entry, false)) problems.push(`${t.key}: a template marker (even {{NAME}}, which only role instructions fill in), or an HTML comment`);
     if (hiddenIn([t, entry])) problems.push(`${t.key}: an invisible or direction-changing character`);
     { const hit = outwardIn([t, entry]); if (hit) problems.push(`${t.key}: a web address, link, HTML, angle bracket or download command (${JSON.stringify(hit)})`); }
-    teams.push(entry);
+    (entry.workflow ? workflowTeams : teams).push(entry);
   }
   if (teamGroupsOk) for (const k of KINDS) for (const g of teamGroups[k]) if (!teamGroupUsed.has(g)) problems.push(`team-groups.json: no team is in the ${k} group ${JSON.stringify(g)}, so the menu would show an empty heading`);
   // A portrait no member names is a misspelt file name (and on a case-insensitive disk it would
@@ -411,7 +416,7 @@ function build(src = {}) {
   // serial: which build this is, inside the signed bytes, so Kosmos can refuse an older catalogue
   // than the one it already holds (a replayed old file carries a valid signature too).
   const catalogue = { generated: NOTE, version: 2, serial: src.serial || 0, kosmosRoles: kosmos.all.slice().sort(),
-    groups, teamGroups, groupLooks: looks, roles, avatarStyle: ts.AVATAR_STYLE, teams };
+    groups, teamGroups, groupLooks: looks, roles, avatarStyle: ts.AVATAR_STYLE, teams, workflowTeams };
   const text = JSON.stringify(catalogue, null, 2) + '\n';
   // kosmos#10403: workflow blocks can grow the file a long way; the board refuses one over its MAX_BYTES (8 MiB).
   const bytes = Buffer.byteLength(text);
@@ -615,15 +620,16 @@ function main(argv, opts = {}) {
     process.stderr.write('refused:\n  ' + problems.join('\n  ') + '\n');
     return 1;
   }
-  const members = catalogue.teams.reduce((s, t) => s + t.members.length, 0);
-  const summary = `${catalogue.roles.length} roles and ${catalogue.teams.length} teams (${members} members)`;
+  const allTeams = [...catalogue.teams, ...catalogue.workflowTeams];
+  const members = allTeams.reduce((s, t) => s + t.members.length, 0);
+  const summary = `${catalogue.roles.length} roles and ${allTeams.length} teams, ${catalogue.workflowTeams.length} of them with a workflow (${members} members)`;
   if (argv.includes('--check')) { process.stdout.write(`ok: ${summary}\n`); return 0; }
   // Start from an empty folder, so no signature or portrait from an earlier build rides along.
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'catalogue.json'), text);
   // The portraits the catalogue names, published beside it under the same relative paths.
-  const images = catalogue.teams.flatMap((t) => t.members.map((m) => m.avatar.image)).filter(Boolean);
+  const images = allTeams.flatMap((t) => t.members.map((m) => m.avatar.image)).filter(Boolean);
   for (const rel of images) {
     fs.mkdirSync(path.dirname(path.join(out, rel)), { recursive: true });
     fs.copyFileSync(path.join(root, rel), path.join(out, rel));
