@@ -24,7 +24,7 @@
       { "key": "sender", "ask": "Whose name, company and postal address go at the foot of each draft, and how does a recipient opt out?", "help": "Commercial email rules (for example US CAN-SPAM) need these. Your counsel confirms the rules for your countries." },
       { "key": "disqualifiers", "ask": "Which companies or domains must never be contacted, for example current customers, competitors or partners?" },
       { "key": "buying-signals", "ask": "Which signs show a prospect may be ready to buy, for example a new site, a funding round or hiring for a role?", "help": "Until answered, the team reports the signals it finds on the prospect's own pages and scores none.", "asked": "later" },
-      { "key": "signal-window", "ask": "How many months back may a buying signal be and still count?", "help": "With no answer, the team gives every signal's date and does not score its age.", "asked": "later", "optional": true },
+      { "key": "signal-window", "ask": "How many months back may a buying signal be and still count?", "help": "With no answer, the team gives every signal's date and no signal is marked out of date.", "asked": "later", "optional": true },
       { "key": "score-weights", "ask": "How much should each part of the lead score weigh: title match, company size, region, buying signal, competitor in use, contact confidence?", "help": "With no answer, the team shows each part's result and leaves the total to you.", "asked": "later", "optional": true },
       { "key": "do-not-say", "ask": "Any words, claims or topics a draft must never use?", "help": "With no answer, the reviewer checks only the approved claims.", "asked": "later", "optional": true },
       { "key": "email-length", "ask": "At most how many words should a first email be?", "help": "With no answer, the reviewer checks no length and leaves it to you.", "asked": "later", "optional": true },
@@ -39,7 +39,8 @@
       "name": "Justin",
       "focus": [
         "Checks each prospect against the suppression and customer lists and the setup disqualifiers first, and stops the run when a list it was given cannot be read; with no list, it says so in the summary.",
-        "Runs the team in order, scores each lead on the parts set at setup, and keeps the run log.",
+        "Runs the team in order and keeps the run log.",
+        "Scores each lead on the parts and weights set at setup, or shows each part's result when no weights were given.",
         "Never sends, never enrolls anyone in a sequence and never changes a customer record: every send is the person's.",
         "Writes the one summary the person reads; colleagues report to the lead, not to the person."
       ],
@@ -58,7 +59,8 @@
       "title": "Account Researcher",
       "name": "Paris",
       "focus": [
-        "Reads the prospect's own public site and news and writes a brief: what they sell, to whom, where, who leads them, buying signals, and the competitors it can source, each fact with its source and date."
+        "Reads the prospect's own public site and news and writes a brief: what they sell, to whom, where, who leads them, buying signals, and the competitors it can source, each fact with its source and date.",
+        "Marks any signal older than the setup window as out of date, and scores it as such."
       ],
       "avatar": {
         "apparentAge": "Early 30s",
