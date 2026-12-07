@@ -276,7 +276,7 @@ function build(src = {}) {
   /* kosmos#10403: each team heading's look on the marketplace, an icon and a colour, each a NAME from a fixed list. The
      board maps a name to its own art and its own light and dark colours, so the catalogue never carries a picture,
      a colour value or an address. Every heading has exactly one look, and nothing else does. */
-  let groupLooks = src.groupLooks || ts.GROUP_LOOKS;
+  const groupLooks = src.groupLooks !== undefined ? src.groupLooks : ts.GROUP_LOOKS;
   const looks = {};
   if (groupLooks === undefined) problems.push('group-looks.json: missing');
   else if (!groupLooks || typeof groupLooks !== 'object' || Array.isArray(groupLooks)) problems.push('group-looks.json: must be { "<team heading>": { "icon": name, "colour": name } }');
@@ -380,7 +380,7 @@ function build(src = {}) {
     if (t.workflow !== undefined) {
       const wp = workflowProblems(t.workflow);
       for (const x of wp) problems.push(`${t.key}: workflow ${x}`);
-      if (!wp.length) entry.workflow = t.workflow;
+      if (!wp.length) entry.workflow = structuredClone(t.workflow);
     }
     // Team text is what the Team screen shows (#4556, #4557), so it gets the same guard.
     if (emDashIn(entry)) problems.push(`${t.key}: em dash`);

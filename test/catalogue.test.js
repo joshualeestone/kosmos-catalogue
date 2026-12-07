@@ -1137,7 +1137,7 @@ test('#10403: a missing look, an unknown heading, a free icon or colour value, a
     const p = build.build({ teamsSource, groupLooks: l }).problems;
     assert.ok(p.some((x) => want.test(x)), `${edit}: ${p.join(' | ')}`);
   }
-  for (const bad of [[], 'x', null]) assert.ok(build.build({ teamsSource, groupLooks: bad }).problems.some((x) => /group-looks\.json: must be/.test(x)) || bad === null, JSON.stringify(bad));
+  for (const bad of [[], 'x', null, 0]) assert.ok(build.build({ teamsSource, groupLooks: bad }).problems.some((x) => /group-looks\.json: must be/.test(x)), JSON.stringify(bad));
   const dir = copyRepo();
   try {
     fs.rmSync(path.join(dir, 'group-looks.json'));
@@ -1210,4 +1210,14 @@ test('#10403: workflow text gets the same guards as the rest of the team (a bad 
     const p = build.build({ teamsSource: ts }).problems;
     assert.ok(p.some((x) => x.startsWith(ts.teams[0].key) && want.test(x)), `${where} ${JSON.stringify(text)}: ${p.join(' | ')}`);
   }
+});
+
+test('#10403: group-looks.json reads and writes back byte for byte, so an import leaves it untouched', () => {
+  const dir = copyRepo();
+  try {
+    const before = fs.readFileSync(path.join(dir, 'group-looks.json'), 'utf8');
+    const { rolesSource, teamsSource } = source.read(dir);
+    source.write(rolesSource, teamsSource, dir);
+    assert.equal(fs.readFileSync(path.join(dir, 'group-looks.json'), 'utf8'), before);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
