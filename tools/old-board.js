@@ -242,7 +242,7 @@ async function check({ text = builtText(), write = false, shownDir = SHOWN_DIR, 
       report.push(`A board on ${pin.version} lists a team it could not make:`);
       for (const d of now.unmakeable) report.push('  - ' + d);
     }
-    if (!fs.existsSync(file)) { ok = false; report.push(`${pin.version}: ${path.relative(REPO, file)} is missing; run node tools/old-board.js --write and review it`); continue; }
+    if (!fs.existsSync(file)) { ok = false; report.push(`${pin.version}: ${path.relative(REPO, file)} is missing${now.unmakeable.length ? '' : '; run node tools/old-board.js --write and review it'}`); continue; }
     const before = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (before.version !== pin.version) { ok = false; report.push(`${pin.version}: ${path.relative(REPO, file)} says it is what ${before.version} showed`); continue; }
     const diffs = differences(before, now);
@@ -278,7 +278,7 @@ if (require.main === module && process.argv[2] === '--tree') {
 } else if (require.main === module) {
   check({ write: process.argv.includes('--write') }).then(({ ok, report }) => {
     process.stdout.write(report.join('\n') + '\n');
-    process.exit(ok ? 0 : 1);
+    process.exitCode = ok ? 0 : 1; // not process.exit: a long report into a pipe must be written whole
   }, (e) => {
     process.stderr.write('old-board check could not run: ' + String(e && e.message || e) + '\n');
     process.exit(1);
