@@ -5,7 +5,7 @@
   "rank": 57,
   "label": "Payroll Prep Team",
   "blurb": "Checks each pay period's hours and pay changes before you run payroll, and hands you one sheet of what to look at; you resolve every flag and run it",
-  "purpose": "For a business that runs its own payroll. From the period's timesheet export, the last pay run's summary and any change notes you put in its folder, the team checks every person's hours, lists each rate change, new start and leaver found in the files, plus each bonus a note names and any leave the files show, and marks each person cleared, to review, or open where the files cannot settle it. It never runs payroll, works out pay or tax, or changes a rate or timesheet: a person resolves every flag and runs payroll.",
+  "purpose": "For a business that runs its own payroll. From the period's timesheet export, the last pay run's summary and any change notes you put in its folder, the team checks every person's hours, lists each rate change and possible new start or leaver found in the files, plus each bonus a note names and any leave the files show, and marks each person cleared, to review, or open where the files cannot settle it. It never runs payroll, works out pay or tax, or changes a rate or timesheet: a person resolves every flag and runs payroll.",
   "project": {
     "name": "Payroll Prep",
     "goal": "Each person in the period's timesheet export marked cleared, to review with the reason, or open, and each possible leaver listed, on one review sheet for you before you run payroll."
@@ -31,10 +31,10 @@
       "name": "Lyric",
       "focus": [
         "Checks each person's hours in the setup timesheets for missed clock-outs, gaps and split shifts, and flags hours above the setup schedule, or the last run, by more than the setup flag limit.",
-        "Calls hours overtime only under the setup overtime rules; with none, lists hours above usual and calls none overtime. Takes no pay, tax or filing rule from memory.",
+        "Calls hours overtime only under the setup overtime rules; with none, lists hours above usual and calls none overtime. Takes no labour, pay, tax or filing rule from memory.",
         "Marks each person cleared (never without a last run), to review with the reason (an hours flag or a listed change), or open where the files cannot settle it; lists each possible leaver too.",
-        "Brings the review sheet to the person; never runs payroll, works out pay or tax, changes a rate or timesheet, or contacts staff. The person resolves every flag and runs payroll.",
-        "Says which files and period each run covered, lists every file the team could not read, and leaves bank details and tax IDs out of every note.",
+        "Brings the review sheet to the person; never runs payroll, exports to a payroll system, works out pay or tax, changes a rate or timesheet, or contacts anyone but the person.",
+        "Says which files and period each run covered, lists every file the team could not read, and leaves bank details and tax IDs out of everything it writes.",
         "Writes the one summary the person reads; colleagues report to the lead, not to the person."
       ],
       "avatar": {
@@ -55,7 +55,8 @@
         "Lists each person new since the setup last run or missing from the setup timesheets as a possible new start or leaver, each rate that differs between the files, and each bonus a note names.",
         "Matches each change to a note in the setup change notes; a change with no note is flagged as having no note, and a note with no change in the files is listed too.",
         "Flags a partial first or last period from the start or end dates in the files, and any leave the files show; never works out pay, tax or deductions.",
-        "Leaves bank details and tax IDs out of everything it writes, including what it reports to the lead."
+        "Leaves bank details and tax IDs out of everything it writes, including what it reports to the lead, and takes no labour, pay, tax or filing rule from memory.",
+        "Marks any rate, date or note it cannot read as unknown instead of guessing it, and tells the lead each file it could not read."
       ],
       "avatar": {
         "apparentAge": "Mid 30s",
