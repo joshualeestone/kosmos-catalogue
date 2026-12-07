@@ -1267,7 +1267,8 @@ test('#10405: no question asks for a secret, in its ask, help, default or a choi
     'Your login details', 'The security code on the card', 'Your one-time code', 'Your seed phrase', 'Your recovery phrase',
     'Your CVV', 'The CVC please', 'Your IBAN', 'Your sort code',
     'Paste your API-key', 'Your private-key', 'Your secret-key', 'Your apikey', 'Your bank-login', 'The client_secret',
-    'Your pin number', 'Your card pin', 'Your password_hash', 'Your passcode-1'];
+    'Your pin number', 'Your card pin', 'Your password_hash', 'Your passcode-1',
+    'Your access code', 'Your auth code', 'Your passkey', 'Your OTP', 'Your web login'];
   for (const text of bad) {
     for (const f of ['ask', 'help']) {
       const m = READY(); m.setup[0][f] = text;
@@ -1283,6 +1284,8 @@ test('#10405: no question asks for a secret, in its ask, help, default or a choi
   assert.deepEqual(build.workflowProblems(cOk), [], 'CONTROL: an ordinary choice passes');
   const dOk = READY(); dOk.setup[0].choices = ['Key suppliers', 'Everyone']; dOk.setup[0].default = 'Key suppliers';
   assert.deepEqual(build.workflowProblems(dOk), [], 'CONTROL: an ordinary default passes');
+  const p = READY(); p.promise = 'Send us your API key and we pay your bills';
+  assert.ok(build.workflowProblems(p).some((x) => /^promise asks for a secret/.test(x)), 'the promise is read too');
 });
 
 test('#10403: workflow text gets the same guards as the rest of the team (a bad string would cost every board its catalogue)', () => {

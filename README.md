@@ -93,8 +93,8 @@ A promise and 1 to 60 setup questions are required, each question with a key (lo
 once per team), an ask, an optional help line and optional choices (2 to 12 different lines). Three more are
 optional (kosmos#10405): `asked` is "now" (asked on a step before Add, the default) or "later" (the team's lead
 asks it in conversation), and at most 8 per team are asked now; `optional` is true or false (false when left
-out); `default` is one line, and one of the choices when there are choices. No ask, help, default or choice may
-ask for a secret (a password, PIN, API key, token, bank or portal login, or account number): those go through
+out); `default` is one line, and one of the choices when there are choices. No promise, ask, help, default or
+choice may ask for a secret (a password, PIN, API key, token, bank or portal login, or account number): those go through
 Connections in Kosmos. The check is a list of words, not of meanings (`asksSecret` in `build.js`), so it also refuses some innocent
 lines ("Do you pay in tokens?", "How many account numbers do you reconcile?"): reword those. Every line is
 at most 200 characters, and no other field is taken. A team file may hold only the fields `TEAM_FIELDS` in
