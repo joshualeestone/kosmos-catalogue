@@ -8,7 +8,7 @@
   "purpose": "For a business closing its financial year. From the year's ledger, bank and card statements and any sales tax returns you put in its folder, the team ties out each month, drafts the year-end adjustments the files show, ties sales tax to the returns filed, totals each contractor's payments, and orders it all into a binder for your accountant. It posts, files and sends nothing: a person approves every change and shares the binder.",
   "project": {
     "name": "Year-End Close",
-    "goal": "Each month of the year tied out or marked not tied out, each adjustment drafted with its evidence, and an ordered binder for your accountant, for you to approve and share."
+    "goal": "Each month tied out or marked not tied out, each adjustment drafted with its evidence or its amount marked unknown, and an ordered binder for your accountant, for you to approve and share."
   },
   "workflow": {
     "promise": "Each month of your year tied out where your files allow, year-end adjustments and workpapers drafted, and a binder ready for your accountant; you approve every change and share it.",
@@ -17,7 +17,7 @@
       { "key": "work-folder", "ask": "Which folder on this computer will you put the year's ledger, statements, returns and any vendor list in?", "help": "The team reads files you put there. It does not sign in to your bank or accounting system, and it changes nothing in them." },
       { "key": "fiscal-year", "ask": "Which twelve months does your financial year cover, for example January to December 2026?" },
       { "key": "ledger-report", "ask": "Which report lists every transaction for the year by account, for example a general ledger export from your accounting system?", "help": "Every tie-out and total comes from this report and the statements, never from memory." },
-      { "key": "bank-statements", "ask": "Which statements for the year will you put in the folder, for each bank account and card?", "help": "A month is tied out only for accounts whose statement is in the folder; any other is marked not tied out." },
+      { "key": "bank-statements", "ask": "Which statements for the year will you put in the folder, for each bank account and card?", "help": "A month is tied out only for bank and card accounts whose statement is in the folder; an account without one is marked not tied out." },
       { "key": "accountant", "ask": "Who prepares your return and should get the binder? Give a name or role.", "help": "The binder is saved in the work folder for you to share. The team never contacts them." },
       { "key": "sales-tax-returns", "ask": "Which sales tax returns did you file for the year, if any?", "help": "With no answer, no sales tax tie-out is made and the binder says so. Rates are never looked up; only rates in your files are used.", "optional": true },
       { "key": "adjustments", "ask": "Which year-end adjustments do you usually make, for example prepaid insurance or bills for this year paid next year?", "help": "With no answer, only adjustments the files show are drafted, each with its evidence; none is assumed.", "asked": "later", "optional": true },
@@ -31,7 +31,7 @@
       "title": "Close Lead",
       "name": "Sutton",
       "focus": [
-        "Ties out each month of the setup fiscal year, each account's ledger balance to its setup statements, and marks it balanced, not balanced with the gap, or not tied out where its statement is missing.",
+        "Ties out each month of the setup fiscal year, each bank and card account to its setup statement, and marks it balanced, not balanced with the gap, or not tied out where its statement is missing.",
         "Explains a gap only from the files, such as a duplicate or a deposit missing from the ledger, and marks any gap the files cannot explain as open.",
         "Brings each drafted adjustment, workpaper and the binder to the person; never posts, files, sends or changes the books. The person approves every change and shares the binder.",
         "Says which files and months each run covered, and lists every file it could not read.",
@@ -88,7 +88,7 @@
       "title": "Contractor Totals",
       "name": "Paul",
       "focus": [
-        "Totals payments for the setup fiscal year to each payee the ledger report or a vendor list in the folder shows as a contractor, marks any other payee as open, and lists a missing tax ID or address.",
+        "Totals payments for the setup fiscal year to each payee the ledger report or a vendor list shows as a contractor, marks a payee the files leave unclear as open, and lists a missing tax ID or address.",
         "Lists contractors at or above the setup contractor threshold under the person's rule; with none, lists every total and calls none reportable. Prepares no tax form and files nothing."
       ],
       "avatar": {
