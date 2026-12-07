@@ -44,17 +44,17 @@ try {
     out({ version, ran: true, ok: false, because: (why || 'it gave no reason') + ' (what a user is told: ' + String(listed && listed.because) + ')' });
     process.exit(0);
   }
-  // A team's place is its kind (business or personal) and, on engines that read it, its heading.
   // Listed is not yet makeable: the engine checks each member only when the team is created (a role this release
   // does not have, for one). Asked here with the engine's own check, so a team a released board would list and then
   // fail to make is named.
+  if (typeof cat.memberProblem !== 'function') throw new Error('this engine has no memberProblem to ask whether a team can be made');
   const cannot = (key) => {
-    if (typeof cat.memberProblem !== 'function') return null;
     const d = seed.detail(key);
     if (!d || d.ok !== true) return String(d && d.because);
     for (const m of d.members) { const why = cat.memberProblem(key, m.slot, {}); if (why) return String(why); }
     return null;
   };
+  // A team's place is its kind (business or personal) and, on engines that read it, its heading.
   const teams = listed.teams.map((t) => {
     const why = cannot(t.key);
     return { key: String(t.key), kind: t.kind === undefined ? null : t.kind, group: t.group === undefined ? null : t.group, ...(why ? { cannot: why } : {}) };
