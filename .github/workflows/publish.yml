@@ -14,8 +14,8 @@
 #           why it lives here and not beside the key.
 #   deploy  hands that artifact to Pages. No key. It is a job of its own, after stage, because
 #           deploy-pages looks the artifact up in the run's artifact list, which can lag a fresh
-#           upload by a second: on 2026-12-07 a lookup half a second after the upload in the same
-#           job missed it twice (kosmos#10417). An artifact from an earlier job has always been listed.
+#           upload: on 2026-12-07 lookups 0.4 and 0.7 s after the upload in the same job missed it
+#           (kosmos#10417). If it fails anyway, deploy-pages is tried once more.
 #   confirm waits until Pages serves the new serial. No key, no permissions.
 name: publish
 on:
@@ -191,8 +191,7 @@ jobs:
           tip=$(git ls-remote https://github.com/${{ github.repository }} refs/heads/main | cut -f1)
           if [ "$tip" != "$GITHUB_SHA" ]; then echo "refused: $GITHUB_SHA is not the tip of main ($tip)"; exit 1; fi
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
-      # One more try if the first fails, 20 s later: deploy-pages's own artifact lookup is what
-      # missed on 2026-12-07 (kosmos#10417). A miss there fails before any deployment is made.
+      # Any failure of the first deploy-pages gets one more try, 20 s later (kosmos#10417).
       - id: deploy
         continue-on-error: true
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

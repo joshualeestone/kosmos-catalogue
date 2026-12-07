@@ -872,6 +872,7 @@ test('the Pages artifact is uploaded in one job and deployed in a later one', ()
   assert.equal((jobs.deploy.match(/uses: actions\/deploy-pages@/g) || []).length, 2);
   assert.match(jobs.deploy, /- id: deploy\n {8}continue-on-error: true\n {8}uses: actions\/deploy-pages@/);
   assert.match(jobs.deploy, /- id: deploy-again\n {8}if: steps\.deploy\.outcome == 'failure'\n {8}uses: actions\/deploy-pages@/);
+  assert.match(jobs.deploy, /url: \$\{\{ steps\.deploy\.outputs\.page_url \|\| steps\.deploy-again\.outputs\.page_url \}\}/);
   assert.match(jobs.stage, /\n {4}permissions:\n {6}contents: read\n {4}steps:/);
 });
 
