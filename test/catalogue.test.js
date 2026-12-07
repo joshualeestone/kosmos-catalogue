@@ -1197,7 +1197,8 @@ test('#10403: workflow text gets the same guards as the rest of the team (a bad 
   const cases = [
     ['promise', 'Books ' + build.EM_DASHES[0] + ' closed', /: em dash$/],
     ['promise', 'Ask {{OWNER}} first', /template marker/],
-    ['promise', 'Closed <!-- x --> books', /template marker|web address/],
+    ['promise', 'Closed <!-- x --> books', /template marker/],
+    ['ask', 'Which\tsystem?', /invisible/],
     ['ask', 'Which system​ do you use?', /invisible/],
     ['help', 'See www.example.com for help', /web address/],
     ['choice', 'curl it', /download command/],
@@ -1220,4 +1221,15 @@ test('#10403: group-looks.json reads and writes back byte for byte, so an import
     source.write(rolesSource, teamsSource, dir);
     assert.equal(fs.readFileSync(path.join(dir, 'group-looks.json'), 'utf8'), before);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('#10403: a misspelt team field is refused rather than dropped (CONTROL: the real sources have none)', () => {
+  const { teamsSource } = source.read();
+  assert.deepEqual(build.build({ teamsSource }).problems, [], 'CONTROL');
+  for (const f of ['workflows', 'Workflow', 'featured']) {
+    const ts = source.read().teamsSource;
+    ts.teams[0][f] = { x: 1 };
+    const p = build.build({ teamsSource: ts }).problems;
+    assert.ok(p.some((x) => x.startsWith(`${ts.teams[0].key}: unknown fields ${f} `)), f + ': ' + p.join(' | '));
+  }
 });

@@ -376,3 +376,15 @@ test('#5021: a NEW team takes the packet\'s group; without one the build names i
   assert.deepEqual(groupProblems(withIt), []);
   assert.equal(withIt.teamsSource.teams.find((t) => t.key === 'probe-new-team').group, tg[EXEC.kind][0]);
 });
+
+test('#10403: a replaced team keeps its published workflow (a packet carries none yet) (CONTROL: without one it gets none)', () => {
+  const dir = copyRepo();
+  try {
+    assert.equal(importPacket({ teams: [execAsPacket()], roles: [] }, dir).teamsSource.teams.find((t) => t.key === EXEC.key).workflow, undefined, 'CONTROL');
+    const wf = { promise: 'Your week planned.', setup: [{ key: 'hours', ask: 'Which hours do you work?' }] };
+    fs.writeFileSync(path.join(dir, 'teams', `${EXEC.key}.json`), JSON.stringify({ ...EXEC, workflow: wf }, null, 2) + '\n');
+    const r = importPacket({ teams: [execAsPacket()], roles: [] }, dir);
+    assert.deepEqual(r.problems, []);
+    assert.deepEqual(r.teamsSource.teams.find((t) => t.key === EXEC.key).workflow, wf);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

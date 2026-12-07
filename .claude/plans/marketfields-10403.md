@@ -36,5 +36,5 @@ one-line change). Second: that the board will have art for all 16 icon names; sl
 
 ## Tests
 
-121 pass (`node --test test/`), `node build.js --check` ok. Mutations: carrying a malformed block into the entry
+`node --test test/` and `node build.js --check`. Mutations: carrying a malformed block into the entry
 turns one test red; dropping the icon/colour list check turns one red.

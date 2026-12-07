@@ -327,6 +327,9 @@ function build(src = {}) {
       if (seenNames.has(slug)) problems.push(`suggested name ${m.name} is used by ${seenNames.get(slug)} and ${t.key}`);
       seenNames.set(slug, t.key);
     }
+    // kosmos#10403: a misspelt optional field (workflows, Workflow) would otherwise be dropped with nothing said.
+    { const unknown = Object.keys(t).filter((f) => !TEAM_FIELDS.includes(f));
+      if (unknown.length) problems.push(`${t.key}: unknown fields ${unknown.join(', ')} (a team takes ${TEAM_FIELDS.join(', ')})`); }
     if (!['business', 'personal'].includes(t.kind)) problems.push(`${t.key}: kind must be business or personal`);
     if (!Number.isInteger(t.rank) || t.rank < 1) problems.push(`${t.key}: rank must be a whole number from 1`);
     /* kosmos#5021 (Mona, 08:07): the board does NOT refuse a malformed group (refusing would drop the whole
@@ -425,6 +428,8 @@ const MAX_PORTRAIT_BYTES = 512 * 1024;
 const GROUP_ICONS = ['megaphone', 'people', 'coins', 'compass', 'gear', 'chip', 'house', 'folder', 'heart', 'star',
   'chart', 'shield', 'book', 'calendar', 'briefcase', 'pen'];
 const GROUP_COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'red', 'gold', 'pink', 'slate', 'indigo'];
+/** Every field a team source file may hold. */
+const TEAM_FIELDS = ['key', 'kind', 'group', 'rank', 'label', 'blurb', 'purpose', 'project', 'members', 'workflow'];
 const MAX_SETUP = 40;
 const MAX_CHOICES = 12;
 const MAX_LINE = 200;
