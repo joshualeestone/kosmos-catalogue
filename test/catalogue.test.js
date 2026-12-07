@@ -275,7 +275,7 @@ test('a portrait is published with its sha256 inside the signed catalogue, and a
    slice D workflow teams were made with an image tool to the published set's size and look). A team that
    arrives before its portraits lists its ids here, and the list may only shrink: a portrait arriving for a
    listed id turns the test below red until its id is taken off. */
-const AWAITING_PORTRAITS = [];
+const AWAITING_PORTRAITS = ['budget-vs-actual-lead', 'budget-vs-actual-matcher'];
 
 test('kosmos#6257: portraits are published, and every member of this catalogue names its own', () => {
   // Turning PUBLISH_PORTRAITS off again is a decision to change this test, not a silent flip.
@@ -1175,7 +1175,7 @@ test('#10403: every team heading has exactly one icon and colour from the fixed 
   }
   // kosmos#10406 and #10411: exactly the workflow teams written so far carry one; every other team is unchanged.
   assert.deepEqual(catalogue.workflowTeams.map((t) => t.key).sort(),
-    ['accounts-payable', 'billing-reconciliation', 'expense-review', 'month-end-close', 'sales-lead-generation'],
+    ['accounts-payable', 'billing-reconciliation', 'budget-vs-actual', 'expense-review', 'month-end-close', 'sales-lead-generation'],
     'only the workflow teams written so far carry a workflow');
 });
 
