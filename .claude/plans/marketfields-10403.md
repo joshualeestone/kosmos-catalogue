@@ -19,7 +19,6 @@ marketplace) and refined at 14:28 (comment 7495195639: NOT two shelves; one mark
 No team carries a workflow yet, so the published catalogue changes only by gaining `groupLooks`. Whether older
 boards accept the new keys (top-level `groupLooks`, and a per-team `workflow`) is tested on the board side, in the
 kosmos PR of this slice, against today's engine/catalogue.js check: a signed catalogue carrying both must load.
-No catalogue with a workflow block is published before that test is on main.
 
 ## Rejected
 
