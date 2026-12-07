@@ -19,6 +19,9 @@ process.env.HOME = data;
 process.env.USERPROFILE = data;
 
 const out = (o) => { process.stdout.write(JSON.stringify(o) + '\n'); };
+// Everything the engine hands the screens for one team or role, as 12 hex: a changed label, blurb, member title,
+// suggested name or role text changes it, without the shown file holding the text itself.
+const mark = (v) => crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 12);
 try {
   const version = JSON.parse(fs.readFileSync(path.join(app, 'package.json'), 'utf8')).version;
   const text = fs.readFileSync(file, 'utf8');
@@ -39,9 +42,13 @@ try {
     return {
       key: t.key, kind: t.kind, group: t.group === undefined ? null : t.group, count: t.count,
       members: d && d.ok === true ? d.members.map((m) => m.slot + ':' + m.role) : 'REFUSED: ' + String(d && d.because),
+      text: mark([t, d]),
     };
   });
-  const roles = typeof cat.rawRoles === 'function' ? Object.keys(cat.rawRoles() || {}).sort() : 'NO rawRoles';
+  const raw = typeof cat.rawRoles === 'function' ? cat.rawRoles() : null;
+  // rawRoles is a list of roles in newer engines and a map by key in older ones; both become "key text-mark".
+  const pairs = Array.isArray(raw) ? raw.map((r) => [r && r.key, r]) : raw && typeof raw === 'object' ? Object.entries(raw) : null;
+  const roles = pairs ? pairs.map(([k, r]) => String(k) + ' ' + mark(r)).sort() : 'NO rawRoles';
   const groups = typeof cat.groupOrder === 'function' ? cat.groupOrder() : 'NO groupOrder';
   out({ version, ran: true, ok: true, teams, roles, groups });
 } catch (e) {
