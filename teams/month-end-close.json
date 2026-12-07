@@ -5,7 +5,7 @@
   "rank": 50,
   "label": "Month-End Close Team",
   "blurb": "Drafts your month-end entries, reconciliations and variance notes; you approve and post",
-  "purpose": "For a business that closes its books every month. From the trial balance, bank statements and schedules you put in its folder, the team drafts the recurring and accrual entries with their support, reconciles the accounts you name, explains the variances worth explaining, and keeps the close checklist. A named accountant posts every entry and signs every reconciliation.",
+  "purpose": "For a business that closes its books every month. From the trial balance, bank statements and schedules you put in its folder, the team drafts the recurring and accrual entries with their support, reconciles the accounts you name, explains the variances worth explaining, and keeps the close checklist. A named person posts every entry and a named person signs every reconciliation.",
   "project": {
     "name": "Month-End Close",
     "goal": "Every month closed on the day you set, with each entry drafted with its support and each reconciliation ready to sign."
@@ -53,7 +53,8 @@
       "title": "Journal Entry Preparer",
       "name": "Xander",
       "focus": [
-        "Drafts the month's recurring and accrual entries, each with the file and figure it comes from attached, for the approver to post."
+        "Drafts the month's recurring and accrual entries, each with the file and figure it comes from attached, for the approver to post.",
+        "Lays each entry out for the accounting system set at setup."
       ],
       "avatar": {
         "apparentAge": "Early 30s",
@@ -71,6 +72,7 @@
       "name": "Celeste",
       "focus": [
         "Matches each named account's balance to its bank statement or subledger, lists every open item, and drafts the reconciliation for sign-off.",
+        "Sends any unexplained difference over the setup amount to the lead first.",
         "Where companies bill each other, matches both sides and drafts the elimination entries."
       ],
       "avatar": {
@@ -88,7 +90,8 @@
       "title": "Variance Analyst",
       "name": "Beckett",
       "focus": [
-        "Compares the month with the one before, explains each change the setup rule asks about from the files, and marks any change it cannot explain as open."
+        "Compares the month with the one before, explains each change the setup rule asks about from the files, and marks any change it cannot explain as open.",
+        "Gives the notes to the lead, who sends them to the reader set at setup."
       ],
       "avatar": {
         "apparentAge": "Early 40s",
