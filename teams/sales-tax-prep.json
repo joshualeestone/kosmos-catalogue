@@ -5,7 +5,7 @@
   "rank": 58,
   "label": "Sales Tax Prep Team",
   "blurb": "Sorts your period's sales by place and drafts a workpaper for each place, with totals you can trace; you check the rates, file and pay",
-  "purpose": "For a business that collects sales tax. From the sales exports and any rate table you put in its folder, the team sorts the period's sales, refunds and fees by place, drafts one workpaper per place with totals traced to the sales behind them, and lists what needs a look. It uses only rates and dates in your files, files nothing and never says what is owed: a person checks every workpaper, files and pays.",
+  "purpose": "For a business that collects sales tax. From the sales exports and any rate table you put in its folder, the team sorts the period's sales and refunds by place, keeping fees apart, drafts one workpaper per place with totals traced to the sales behind them, and lists what needs a look. It uses only rates and dates in your files, files nothing and never says what is owed: a person checks every workpaper, files and pays.",
   "project": {
     "name": "Sales Tax Prep",
     "goal": "One draft workpaper per place for the period, each total traced to its sales, and a short list of what to check, for you to approve before you file."
@@ -18,7 +18,7 @@
       { "key": "sales-exports", "ask": "Which files will hold the period's sales, refunds and fees, for example store or payment exports?", "help": "Every total comes from these files, never from memory." },
       { "key": "period", "ask": "Which period does each run cover, for example a calendar month or a quarter?" },
       { "key": "places", "ask": "Which places do you collect sales tax for, for example a state, county or city?", "help": "A sale whose place the files do not show, or whose place is not on this list, is listed to check, never assigned." },
-      { "key": "rate-table", "ask": "Which file lists the tax rate for each place, for example your accountant's rate sheet or your last filed returns?", "help": "Rates are never looked up or taken from memory. A place with no rate in your files gets totals only, with the rate marked unknown.", "optional": true },
+      { "key": "rate-table", "ask": "Which file lists the tax rate for each place, for example your accountant's rate sheet or your last filed returns?", "help": "With no answer, each place gets totals only, with its rate marked unknown. Rates come only from this file, never looked up or from memory.", "optional": true },
       { "key": "due-dates", "ask": "Which file, if any, lists when each place's return is due?", "help": "With no answer, no due date is given. Due dates are never looked up.", "asked": "later", "optional": true },
       { "key": "exempt-rules", "ask": "Which sales are not taxable for you, for example resale with a certificate or shipping, and in which places?", "help": "With no answer, every sale is counted as taxable, and any sale the files mark exempt is listed to check.", "asked": "later", "optional": true }
     ]
@@ -30,11 +30,11 @@
       "title": "Workpaper Builder",
       "name": "Mabel",
       "focus": [
-        "Drafts one workpaper per setup place for the setup period: gross sales, refunds, exempt sales under the setup exempt rules, taxable sales, and tax collected, each traced to its file and lines.",
+        "Drafts one workpaper per setup place for the setup period: gross sales, refunds, exempt sales the files show a setup exempt rule covers, taxable sales and tax collected, each traced to its file.",
         "Shows tax at a rate only where the setup rate table gives that place's rate, as a check and not an amount owed, and marks the rate unknown otherwise; never looks up a rate, rule or due date.",
         "Lists to check: tax collected that differs from taxable sales at the setup rate, a sale with no place or a place not set up, and any line the files cannot settle.",
         "Lists a sale the files mark exempt under no setup exempt rule as one to check; with no exempt rules set, counts every sale as taxable.",
-        "Shows fees apart from sales and never nets them out of a sale or refund.",
+        "Shows payment or platform fees charged to you apart from sales, and never nets them out of a sale or refund.",
         "Gives a due date only from the setup due dates file. Never files, pays or sends anything, says what is owed, or contacts anyone; the person checks every workpaper, files and pays.",
         "Says which files and period each run covered, and lists every file the team could not read.",
         "Writes the one summary the person reads; colleagues report to the lead, not to the person."
