@@ -20,7 +20,7 @@ Base: catalogue main after #19 (workflow teams published under `workflowTeams`).
 #9768's method on a made-up job with planted traps, answer key written first, source hashes checked after: kosmos#10411 comments 7498664832 and 7499071622.
 
 ## Left, not in this branch
-- the three portraits (PigeonPete is making them; the ids are on AWAITING_PORTRAITS); and the round 8 follow-up on a rejected likely match (on #10411).
+- the round 8 follow-up on a rejected likely match (on #10411).
 
 ## Weakest premise
 That the person tells the team when they reject a likely match; nothing in the files carries it (round 8's NIT, on #10411).
