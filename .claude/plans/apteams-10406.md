@@ -1,6 +1,6 @@
 # apteams-10406: marketplace slice D, the first three workflow teams (kosmos#10406)
 
-Base: marketfields-10403 (April's slice A: the per-team `workflow` block). Times from date.
+Base: setupfields-10405 (Mona's per-question asked / optional / default), on catalogue main with April's slice A workflow block. Times from date.
 
 ## What
 Three catalogue teams, each a lead plus four specialists, in the existing team format, each with a `workflow` block:
@@ -9,6 +9,8 @@ Three catalogue teams, each a lead plus four specialists, in the existing team f
 - `teams/sales-lead-generation.json` (Marketing and sales, rank 51): sourced briefs, the right people to reach, draft first emails; a person sends.
 
 Every role is an existing catalogue or built-in role; no new role. Names chosen with lib/names.js's own checks.
+
+Each team asks 8 setup questions before Add and the rest later, in conversation; optional only where a help line says what the team does with no answer; no defaults.
 
 ## Rules held (Splinter's, on the card)
 - First version reads, matches, drafts and routes; a person posts, pays, sends and signs. The "not allowed" lists carry over in meaning.
@@ -22,7 +24,6 @@ Every role is an existing catalogue or built-in role; no new role. Names chosen 
 Each team made on a sandboxed board through `/api/teams/seeded/<key>` and its specs route, then run by #9768's method on a made-up job with planted traps. Results on kosmos#10406 (comments 7495870916, 7495995863, 7496222757).
 
 ## Left, not in this branch
-- Mona's `asked` / `optional` per question (at most 8 asked before Add), after kosmos-catalogue#16 and her follow-up land.
 - The 15 portraits (#10407).
 
 ## Weakest premise
