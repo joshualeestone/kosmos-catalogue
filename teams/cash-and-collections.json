@@ -8,17 +8,17 @@
   "purpose": "For a business that invoices customers and waits to be paid. From your open invoices list and the bank file you put in its folder, the team matches each payment to its invoice, keeps one list of what is matched, likely matched and overdue, and drafts kind reminders for the overdue ones. It never applies cash, marks an invoice paid or sends anything: a person confirms every match and sends every reminder.",
   "project": {
     "name": "Cash and Collections",
-    "goal": "Every payment matched to an invoice or listed as unmatched, and a kind reminder drafted for each overdue unmatched invoice the schedule names, unless excluded, for you to send."
+    "goal": "Every payment matched to an invoice or listed as unmatched or unreadable, and a reminder drafted for each overdue invoice with no exact or likely match, unless excluded, for you to send."
   },
   "workflow": {
-    "promise": "Payments matched to your open invoices, and a kind reminder drafted for each overdue one with no match that you have not excluded; you confirm each match, apply the cash and send.",
+    "promise": "Payments matched to your open invoices, and a kind reminder for each overdue one with no exact or likely match that you have not excluded; you confirm each match, apply the cash and send.",
     "setup": [
       { "key": "business-name", "ask": "What is your business's name?" },
       { "key": "work-folder", "ask": "Which folder on this computer will you put your open invoices list and each bank file in?", "help": "The team reads files you put there. It does not sign in to your bank or accounting system, and it sends nothing." },
       { "key": "invoices-report", "ask": "Which report will list your open invoices, with customer, invoice number, date, due date and amount?", "help": "The team matches payments only against this list." },
-      { "key": "bank-file", "ask": "Which file will hold the payments you received, for example a bank statement export?", "help": "The team matches each payment in it to an invoice. It never applies the cash in your accounting system." },
-      { "key": "reminder-schedule", "ask": "When should a reminder be drafted for an unpaid invoice, for example on the due date and again 14 days later?" },
-      { "key": "sign-off", "ask": "Whose name should reminders be signed with, and in what tone?", "help": "With no answer, drafts are signed with your business name, in a warm, plain tone.", "optional": true },
+      { "key": "bank-file", "ask": "Which file, or files, will hold the payments you received, for example bank statement exports?", "help": "The team matches each payment in it to an invoice. It never applies the cash in your accounting system." },
+      { "key": "reminder-schedule", "ask": "When should a reminder be drafted for an unpaid invoice, for example 3 days after the due date and again 14 days later?" },
+      { "key": "sign-off", "ask": "Whose name should reminders be signed with, and in what tone?", "help": "Any part left blank is filled with your business name or a warm, plain tone.", "optional": true },
       { "key": "match-tolerance", "ask": "Below what difference should a payment still count as matching its invoice, for example a bank fee taken off?", "help": "With no answer, a match counts as exact only when its invoice number fits and the amount is equal; any other fit is likely, for you to confirm; otherwise not matched.", "asked": "later", "optional": true },
       { "key": "do-not-remind", "ask": "Which customers should never get a reminder drafted, for example ones on a payment plan or in a dispute?", "help": "With no answer, reminders are drafted as the schedule says for every customer, and you decide which to send.", "asked": "later", "optional": true }
     ]
@@ -71,9 +71,9 @@
       "title": "Reminder Writer",
       "name": "Winter",
       "focus": [
-        "Drafts a reminder for each invoice the setup reminder schedule names, in the setup sign-off and tone, with invoice number, date and amount; how to pay only as the invoices report says.",
+        "Drafts one reminder for each overdue invoice the setup reminder schedule names, with invoice number, date, amount and how to pay as the invoices report says; earlier ones unknown unless shown.",
         "Drafts nothing for an invoice with an exact or likely payment match or a customer on the setup do-not-remind list, and never threatens, adds a fee or states terms the files do not show.",
-        "Signs with the business name in a warm, plain tone when no setup sign-off is given; saves each draft as a file in the project folder for the person to read, change and send; sends nothing."
+        "Signs with the setup sign-off name and tone, any part left blank being the business name or a warm, plain tone; saves each draft in the work folder for the person to send; sends nothing."
       ],
       "avatar": {
         "apparentAge": "Late 20s",
