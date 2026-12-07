@@ -868,11 +868,10 @@ test('the Pages artifact is uploaded in one job and deployed in a later one', ()
   // Only deploy may write to Pages or mint an OIDC token; stage runs a composite action that calls
   // another action by tag, so it holds contents: read and nothing more.
   assert.deepEqual(holding(/pages: write|id-token: write/), ['deploy']);
-  const wait = jobs.deploy.indexOf('- name: Wait until the run lists its github-pages artifact');
-  assert.ok(wait > 0 && wait < jobs.deploy.indexOf('uses: actions/deploy-pages@'), 'deploy waits for the listing before deploy-pages');
-  assert.match(jobs.deploy, /artifacts\?name=github-pages" --jq '\[\.artifacts\[\] \| select\(\.expired \| not\)\] \| length'/);
-  assert.match(jobs.deploy, /\n +1\) [^\n]*exit 0 ;;\n/, 'only exactly one listing passes');
-  assert.match(jobs.deploy, /\n {6}actions: read\n/, 'the wait needs actions: read');
+  // A second deploy-pages runs only when the first failed, so a lookup that misses once is retried.
+  assert.equal((jobs.deploy.match(/uses: actions\/deploy-pages@/g) || []).length, 2);
+  assert.match(jobs.deploy, /- id: deploy\n {8}continue-on-error: true\n {8}uses: actions\/deploy-pages@/);
+  assert.match(jobs.deploy, /- id: deploy-again\n {8}if: steps\.deploy\.outcome == 'failure'\n {8}uses: actions\/deploy-pages@/);
   assert.match(jobs.stage, /\n {4}permissions:\n {6}contents: read\n {4}steps:/);
 });
 
