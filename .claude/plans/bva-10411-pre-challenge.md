@@ -2,10 +2,10 @@
 pre_challenge: true
 method: challenge-loop
 branch: bva-10411
-diff_hash: 5876641f4bcf43ee5a57aee88ed0d634fef05381476ec26256ad2c859003c341
+diff_hash: fe3a2f93a17283c295a722612707e5ff49146e146859d20ad9c30fdd13b56a86
 validation: passed
 subdir_audit: passed
-timestamp: 2026-12-07T23:11:26Z
+timestamp: 2026-12-07T23:31:45Z
 iterations: 6
 converged: true
 ---
@@ -61,3 +61,6 @@ No BLOCKER or WARNING.
 
 **Tests:** catalogue 132/132, build --check ok (154 roles, 81 teams, 4 of them with a workflow). Old board (0.8.51) lists 77, workflowTeams [].
 **Trial:** on the first text, kosmos#10411 comment 7498281874; and on the final text, kosmos#10411 comment 7498573529.
+
+#### Iteration (post-review change, 2026-12-07 17:31 CST)
+Rebased onto main after kosmos-catalogue#20, #22 and #23. Conflicts resolved by hand: the workflowTeams list keeps all keys; AWAITING_PORTRAITS was first mis-resolved (two ids kept whose portraits this branch ships; the suite caught it) and is corrected in its own commit to main's empty list. Team file and portraits byte-identical to the reviewed branch. One blind round (Opus): no BLOCKER; net test change is exactly budget-vs-actual joining the list; every member of 83 teams has its portrait; 134 of 134 pass (exit 0). Its WARNING (this proof predated the rebase) is what this entry fixes; its NIT (four middle commits would fail the portrait-list test until the correcting commit) is left, since only the net tree ships. Old board 0.8.51 lists 77 on this build. Ship: yes.
