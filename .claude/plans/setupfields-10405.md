@@ -9,8 +9,12 @@ April as the format's owner:
 
 The builder also refuses:
 - more than 8 "now" questions per team (MAX_ASKED_NOW), so the step before Add stays short;
-- a question whose ask or help asks for a password, passcode, secret, key, token, account or routing number, or
-  social security number (SECRET_ASK_RE, case-insensitive, whole words, so "keyboard" passes).
+- a question whose ask, help, default or any choice asks for a secret (asksSecret): a password, passcode, pass
+  phrase, secret, token, credentials, a PIN, SSN, CVV, CVC or IBAN, a named key ("API key", "private key"), a named
+  login ("bank login"), a security, verification or sort code, a seed or recovery phrase, or an account, routing,
+  card or social security number. Words ordinary questions also use are matched only as a secret's name, so "key
+  suppliers", "login method", "pin invoices", "trade secrets" and "keyboard" pass. Changed from April's first list
+  in review (she was told).
 
 MAX_SETUP goes from 40 to 60: the three contributed workflow teams run to 37 to 54 answers.
 
