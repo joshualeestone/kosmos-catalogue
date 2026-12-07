@@ -1251,7 +1251,9 @@ test('#10405: no question asks for a secret, in its ask or its help (CONTROL: or
   const ok = ['Which keyboard layout do your clerks use?', 'Who keeps the passbook?', 'Which tokenised feed?', 'Monkeys or donkeys?',
     'How many accounts do you pay from?', 'Which bank do you route payments through?', 'What is your secretary called?', 'Keystone or other?',
     'Who are your key suppliers?', 'What are the key dates in your close?', 'Do you keep trade secrets?', 'Press the Enter key to go on',
-    'Which spinner do you use?', 'Who signs in first?', 'How many cards do you issue?'];
+    'Which spinner do you use?', 'Who signs in first?', 'How many cards do you issue?',
+    'Which login method do your staff use?', 'Do you pin invoices to a project?', 'Which secret-handling policy applies?',
+    'Which code do you file it under?', 'What phrase starts your emails?'];
   for (const text of ok) {
     for (const f of ['ask', 'help']) {
       const m = READY(); m.setup[0][f] = text;
@@ -1261,7 +1263,8 @@ test('#10405: no question asks for a secret, in its ask or its help (CONTROL: or
   const bad = ['What is the ERP password?', 'Your Passcode please', 'Paste the client secret', 'Which API key do we use?',
     'Send the access token', 'TOKENS for the feed?', 'Your bank account number', 'The routing number for payments', 'Account Numbers by vendor',
     'Your social security number', 'Which passwords are shared?', 'Which PIN does the card use?', 'Your credit card number',
-    'Your SSN', 'Your API credentials', 'Your bank login', 'Pass phrase please', 'The private key file', 'Your license key'];
+    'Your SSN', 'Your API credentials', 'Your bank login', 'Pass phrase please', 'The private key file', 'Your license key',
+    'Your login details', 'The security code on the card', 'Your one-time code', 'Your seed phrase', 'Your recovery phrase'];
   for (const text of bad) {
     for (const f of ['ask', 'help']) {
       const m = READY(); m.setup[0][f] = text;
@@ -1271,7 +1274,7 @@ test('#10405: no question asks for a secret, in its ask or its help (CONTROL: or
   // A default or a choice is read on the step too.
   const d = READY(); d.setup[0].default = 'Paste your API key here';
   assert.ok(build.workflowProblems(d).some((x) => /^setup 1: default asks for a secret/.test(x)));
-  const c = READY(); c.setup[0].choices = ['Use my login', 'Ask me later'];
+  const c = READY(); c.setup[0].choices = ['Use my bank login', 'Ask me later'];
   assert.ok(build.workflowProblems(c).some((x) => /^setup 1: a choice asks for a secret/.test(x)));
   const cOk = READY(); cOk.setup[0].choices = ['Key suppliers', 'Everyone'];
   assert.deepEqual(build.workflowProblems(cOk), [], 'CONTROL: an ordinary choice passes');
