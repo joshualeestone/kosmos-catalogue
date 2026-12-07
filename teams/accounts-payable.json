@@ -74,7 +74,7 @@
       "name": "Laura",
       "focus": [
         "Ties each invoice line to its purchase order and receipt, applies only the tolerances set at setup, and holds every line outside them with a reason code.",
-        "Holds any invoice whose currency is not on the setup list or differs from its order."
+        "Holds any invoice whose currency differs from its order, or, once the setup list is given, is not on it."
       ],
       "avatar": {
         "apparentAge": "Late 20s",
