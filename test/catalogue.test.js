@@ -1170,8 +1170,8 @@ test('#10403: each malformed workflow block is refused alone, and never reaches 
     [{ ...READY(), promise: ' padded' }, /promise must be one line/],
     [{ ...READY(), promise: 'two\nlines' }, /promise must be one line/],
     [{ ...READY(), promise: 'x'.repeat(201) }, /promise must be one line/],
-    [{ ...READY(), setup: [] }, /1 to 40 questions/],
-    [{ ...READY(), setup: Array.from({ length: 41 }, (_, i) => ({ key: 'k' + i, ask: 'A?' })) }, /1 to 40 questions/],
+    [{ ...READY(), setup: [] }, /1 to 60 questions/],
+    [{ ...READY(), setup: Array.from({ length: 61 }, (_, i) => ({ key: 'k' + i, ask: 'A?', asked: 'later' })) }, /1 to 60 questions/],
     [q({ key: 'Bad Key' }), /key must be lowercase/],
     [q({ key: 'k'.repeat(65) }), /64 characters at most/],
     [{ ...READY(), setup: [{ key: 'a', ask: 'A?' }, { key: 'a', ask: 'B?' }] }, /key a is used twice/],
@@ -1190,6 +1190,80 @@ test('#10403: each malformed workflow block is refused alone, and never reaches 
     const r = build.build({ teamsSource });
     assert.ok(r.problems.some((x) => x.startsWith(teamsSource.teams[0].key + ': workflow ')), 'not reported by build');
     assert.equal(r.catalogue.teams.find((t) => t.key === teamsSource.teams[0].key).workflow, undefined, 'a bad block reached the entry');
+  }
+});
+
+/* kosmos#10405: when a question is asked, whether it may be skipped, its default, the 8-before-Add cap and the
+   no-secret rule. Settled with April (format owner) on 12-07. */
+test('#10405: asked, optional and default are carried unchanged when well formed (CONTROL: the 60th question passes, the 61st does not)', () => {
+  const m = READY();
+  m.setup.push({ key: 'close-day', ask: 'Which business day do you close on?', asked: 'later', optional: true, default: '5' });
+  m.setup[0].default = 'Xero';
+  m.setup[0].asked = 'now';
+  m.setup[0].optional = false;
+  assert.deepEqual(build.workflowProblems(m), []);
+  const { teamsSource } = source.read();
+  teamsSource.teams[0].workflow = m;
+  const { catalogue, problems } = build.build({ teamsSource });
+  assert.deepEqual(problems, []);
+  assert.deepEqual(catalogue.teams.find((t) => t.key === teamsSource.teams[0].key).workflow, m);
+  const many = (n) => ({ ...READY(), setup: Array.from({ length: n }, (_, i) => ({ key: 'k' + i, ask: 'A?', asked: 'later' })) });
+  assert.deepEqual(build.workflowProblems(many(60)), [], 'CONTROL: 60 questions pass');
+  assert.ok(build.workflowProblems(many(61)).some((x) => /1 to 60 questions/.test(x)));
+});
+
+test('#10405: at most 8 questions are asked before Add; a question left without asked counts as now (CONTROL: 8 pass)', () => {
+  const qs = (now, later) => ({ ...READY(), setup: [
+    ...Array.from({ length: now }, (_, i) => ({ key: 'n' + i, ask: 'A?', ...(i % 2 ? { asked: 'now' } : {}) })),
+    ...Array.from({ length: later }, (_, i) => ({ key: 'l' + i, ask: 'B?', asked: 'later' })),
+  ] });
+  assert.deepEqual(build.workflowProblems(qs(8, 30)), [], 'CONTROL');
+  assert.ok(build.workflowProblems(qs(9, 0)).some((x) => /asks 9 questions before Add; at most 8/.test(x)));
+  assert.ok(build.workflowProblems(qs(9, 30)).some((x) => /asks 9 questions before Add/.test(x)));
+});
+
+test('#10405: a malformed asked, optional or default is refused alone and never reaches the entry', () => {
+  const q = (o) => { const m = READY(); Object.assign(m.setup[0], o); return m; };
+  const cases = [
+    [q({ asked: 'soon' }), /asked must be now or later/],
+    [q({ asked: 'Now' }), /asked must be now or later/],
+    [q({ asked: null }), /asked must be now or later/],
+    [q({ optional: 'yes' }), /optional must be true or false/],
+    [q({ optional: 1 }), /optional must be true or false/],
+    [q({ default: '' }), /default must be one line/],
+    [q({ default: 'two\nlines' }), /default must be one line/],
+    [q({ default: 5 }), /default must be one line/],
+    [q({ default: 'Sage' }), /default must be one of its choices/],
+    [q({ default: 'xero' }), /default must be one of its choices/],
+  ];
+  for (const [m, want] of cases) {
+    const p = build.workflowProblems(m);
+    assert.ok(p.some((x) => want.test(x)), `${JSON.stringify(m.setup[0])}: ${p.join(' | ')}`);
+    const { teamsSource } = source.read();
+    teamsSource.teams[0].workflow = m;
+    const r = build.build({ teamsSource });
+    assert.ok(r.problems.some((x) => x.startsWith(teamsSource.teams[0].key + ': workflow ')), 'not reported by build');
+    assert.equal(r.catalogue.teams.find((t) => t.key === teamsSource.teams[0].key).workflow, undefined, 'a bad block reached the entry');
+  }
+});
+
+test('#10405: no question asks for a secret, in its ask or its help (CONTROL: ordinary words that contain one pass)', () => {
+  const ok = ['Which keyboard layout do your clerks use?', 'Who keeps the passbook?', 'Which tokenised feed?', 'Monkeys or donkeys?',
+    'How many accounts do you pay from?', 'Which bank do you route payments through?', 'What is your secretary called?', 'Keystone or other?'];
+  for (const text of ok) {
+    for (const f of ['ask', 'help']) {
+      const m = READY(); m.setup[0][f] = text;
+      assert.deepEqual(build.workflowProblems(m), [], 'CONTROL ' + f + ': ' + text);
+    }
+  }
+  const bad = ['What is the ERP password?', 'Your Passcode please', 'Paste the client secret', 'Which API key do we use?', 'List the keys',
+    'Send the access token', 'TOKENS for the feed?', 'Your bank account number', 'The routing number for payments', 'Account Numbers by vendor',
+    'Your social security number', 'Which passwords are shared?'];
+  for (const text of bad) {
+    for (const f of ['ask', 'help']) {
+      const m = READY(); m.setup[0][f] = text;
+      assert.ok(build.workflowProblems(m).some((x) => new RegExp('^setup 1: ' + f + ' asks for a secret').test(x)), f + ': ' + text);
+    }
   }
 });
 
@@ -1246,7 +1320,8 @@ test('#10403: a catalogue that would pass the board\'s 8 MiB cap is refused at b
   const ts = source.read().teamsSource;
   const long = (c) => c.repeat(200);
   for (const t of ts.teams) {
-    t.workflow = { promise: long('p'), setup: Array.from({ length: 40 }, (_, i) => ({ key: 'q' + i, ask: long('a'), help: long('h'),
+    // kosmos#10405: the largest legal block, 60 questions all asked later (8 asked now is the cap).
+    t.workflow = { promise: long('p'), setup: Array.from({ length: 60 }, (_, i) => ({ key: 'q' + i, ask: long('a'), help: long('h'), asked: 'later',
       choices: Array.from({ length: 12 }, (_, j) => long(String.fromCharCode(98 + j))) })) };
   }
   const r = build.build({ teamsSource: ts });

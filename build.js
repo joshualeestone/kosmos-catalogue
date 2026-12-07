@@ -437,7 +437,11 @@ const GROUP_COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'red', 'gold
 const TEAM_FIELDS = ['key', 'kind', 'group', 'rank', 'label', 'blurb', 'purpose', 'project', 'members', 'workflow'];
 /** A ceiling under the board's 8 MiB download cap (engine/catalogue.js MAX_BYTES in Kosmos), with room to spare. */
 const MAX_CATALOGUE_BYTES = 6 * 1024 * 1024;
-const MAX_SETUP = 40;
+const MAX_SETUP = 60;
+/** At most this many questions asked before Add; the rest are asked later by the team's lead (kosmos#10405). */
+const MAX_ASKED_NOW = 8;
+/** A setup question never asks for a secret: those go through Connections, never into an answer (kosmos#10405, April's list). */
+const SECRET_ASK_RE = /\b(?:pass(?:word|code)s?|secrets?|keys?|tokens?|(?:account|routing|social security) numbers?)\b/i;
 const MAX_CHOICES = 12;
 const MAX_LINE = 200;
 
@@ -446,11 +450,14 @@ const MAX_LINE = 200;
  *  marked featured is also in the row at the top (Josh, 12-07 14:28, kosmos#10403 comment 7495195639):
  *
  *    { "promise": "one line",
- *      "setup": [ { "key", "ask", "help"?, "choices"? } ],       (1 to 40)
+ *      "setup": [ { "key", "ask", "help"?, "choices"?,           (1 to 60)
+ *                   "asked"?, "optional"?, "default"? } ],
  *      "featured": true }                                        (optional; leave it out otherwise)
  *
  *  A key is lowercase words and hyphens, once per team; ask and help are one line each; choices are 2 to 12 distinct
- *  lines. No other field anywhere. The em dash, marker, hidden-character and outward guards run on the whole entry. */
+ *  lines. asked is "now" (asked before Add, the default) or "later" (the team's lead asks it in conversation), and at
+ *  most 8 per team are "now"; optional is true or false (false when left out); default is one line and, when the
+ *  question has choices, one of them (kosmos#10405). No ask or help may ask for a secret (SECRET_ASK_RE). No other field anywhere. The em dash, marker, hidden-character and outward guards run on the whole entry. */
 function workflowProblems(w) {
   const out = [];
   const line = (v) => typeof v === 'string' && v.trim() === v && v.length > 0 && v.length <= MAX_LINE && !/\s{2}|\n/.test(v);
@@ -465,7 +472,7 @@ function workflowProblems(w) {
     w.setup.forEach((q, i) => {
       const at = `setup ${i + 1}`;
       if (!q || typeof q !== 'object' || Array.isArray(q)) { out.push(`${at} must be an object`); return; }
-      const qx = Object.keys(q).filter((f) => !['key', 'ask', 'help', 'choices'].includes(f));
+      const qx = Object.keys(q).filter((f) => !['key', 'ask', 'help', 'choices', 'asked', 'optional', 'default'].includes(f));
       if (qx.length) out.push(`${at} has unknown fields ${qx.join(', ')}`);
       if (typeof q.key !== 'string' || !KEY_RE.test(q.key) || q.key.length > 64) out.push(`${at}: key must be lowercase words joined by hyphens, 64 characters at most`);
       else if (keys.has(q.key)) out.push(`${at}: key ${q.key} is used twice`);
@@ -476,7 +483,19 @@ function workflowProblems(w) {
         || !q.choices.every(line) || new Set(q.choices.map((c) => c.toLowerCase())).size !== q.choices.length)) {
         out.push(`${at}: choices must be 2 to ${MAX_CHOICES} different lines`);
       }
+      // kosmos#10405: when it is asked, whether it may be skipped, and what is shown already filled in.
+      if (q.asked !== undefined && q.asked !== 'now' && q.asked !== 'later') out.push(`${at}: asked must be now or later, or left out`);
+      if (q.optional !== undefined && typeof q.optional !== 'boolean') out.push(`${at}: optional must be true or false, or left out`);
+      if (q.default !== undefined) {
+        if (!line(q.default)) out.push(`${at}: default must be one line of 1 to ${MAX_LINE} characters`);
+        else if (Array.isArray(q.choices) && !q.choices.includes(q.default)) out.push(`${at}: default must be one of its choices`);
+      }
+      for (const f of ['ask', 'help']) {
+        if (typeof q[f] === 'string' && SECRET_ASK_RE.test(q[f])) out.push(`${at}: ${f} asks for a secret (a password, key, token or account number); those go through Connections, never into an answer`);
+      }
     });
+    const now = w.setup.filter((q) => q && typeof q === 'object' && q.asked !== 'later').length;
+    if (now > MAX_ASKED_NOW) out.push(`setup asks ${now} questions before Add; at most ${MAX_ASKED_NOW}, mark the rest asked: later`);
   }
   return out;
 }
