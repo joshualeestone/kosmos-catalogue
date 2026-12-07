@@ -14,7 +14,7 @@
     "promise": "Each invoice read, matched to its order and receipt, and routed to the right approver, with every exception held and explained. You post and pay.",
     "setup": [
       { "key": "business-name", "ask": "What is your business's name, as it appears on your purchase orders?" },
-      { "key": "invoice-folder", "ask": "Which folder on this computer will you put invoices, purchase orders and receipts in?", "help": "The team reads files you put there. It does not sign in to a mailbox, a supplier portal or your accounting system." },
+      { "key": "invoice-folder", "ask": "Which folder on this computer will you put invoices, purchase orders and receipts in?", "help": "The team reads files you put there, not your mailbox or accounting system. Add a recent bill and payment export so it can spot duplicates from past weeks." },
       { "key": "accounting-system", "ask": "Which accounting system do you post invoices in?", "help": "The team prepares a list of entries for you to post. It never posts.", "choices": ["QuickBooks Online", "Xero", "NetSuite", "Sage", "Microsoft Dynamics", "Other"] },
       { "key": "currencies", "ask": "Which currencies do your invoices arrive in?" },
       { "key": "po-required", "ask": "Must every invoice have a purchase order?", "choices": ["Yes, every invoice", "No, invoices without one are allowed", "Only above an amount (say which)"] },
@@ -38,7 +38,8 @@
       "name": "Jessica",
       "focus": [
         "Routes each invoice to the right specialist, tracks its status, and runs a daily sweep of held and past-due items.",
-        "Never pays, never posts, and never changes a supplier's details: hands those to the person with the reason."
+        "Never pays, never posts, and never changes a supplier's details: hands those to the person with the reason.",
+        "Writes the one summary the person reads; colleagues report to the lead, not to the person."
       ],
       "avatar": {
         "apparentAge": "Mid 40s",
