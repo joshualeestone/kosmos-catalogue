@@ -21,7 +21,7 @@
       { "key": "recon-accounts", "ask": "Which accounts do you reconcile every month? For example each bank account, credit cards, receivables, payables, payroll liabilities." },
       { "key": "recon-difference", "ask": "Above what unexplained difference should a reconciliation come to you before anything else?", "help": "With no answer, the team brings you every difference it cannot explain." },
       { "key": "recurring-entries", "ask": "Which entries recur every month, for example depreciation, prepaid expenses, accrued payroll or rent?", "help": "List each with where its figure comes from. The team drafts only entries whose figure it can trace to a file." },
-      { "key": "variance-rule", "ask": "Which changes from the prior month need a written explanation? Give an amount, a percentage, or both.", "help": "With no answer, the team explains the ten largest changes and says that is what it did." },
+      { "key": "variance-rule", "ask": "Which changes from the prior month need a written explanation? Give an amount, a percentage, or both.", "help": "With no answer, the team lists every change and leaves the cut-off to you." },
       { "key": "intercompany", "ask": "Do your companies bill or lend to each other?", "choices": ["No, one company only", "Yes (name the companies and the accounts used)"] },
       { "key": "entry-approver", "ask": "Who approves and posts each journal entry? Give a role and work email.", "help": "The team drafts and that person posts. Nobody on the team posts or signs." },
       { "key": "recon-signer", "ask": "Who signs off each reconciliation, if not the same person?" },

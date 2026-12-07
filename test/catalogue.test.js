@@ -1135,7 +1135,7 @@ test('#10403: every team heading has exactly one icon and colour from the fixed 
   }
   // kosmos#10406 (slice D): exactly the three first workflow teams carry one; every other team is unchanged.
   assert.deepEqual(catalogue.teams.filter((t) => t.workflow !== undefined).map((t) => t.key).sort(),
-    ['accounts-payable', 'month-end-close', 'sales-lead-generation'].filter((k) => catalogue.teams.some((t) => t.key === k)).sort(),
+    ['accounts-payable', 'month-end-close', 'sales-lead-generation'],
     'only the slice D teams carry a workflow');
 });
 
