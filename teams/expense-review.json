@@ -32,7 +32,7 @@
       "focus": [
         "Checks each claimed line against the setup policy file and names the rule it meets or breaks, quoting its words; with no file, checks the receipt only and marks every line as needing your look.",
         "Marks each line within policy or needing your look, with one plain reason; an unreadable receipt, or a missing one the setup no-receipt list does not cover, always needs your look.",
-        "Lists every line above the setup review amount for the setup reviewer's decision even when within policy; a line whose currency differs from that amount's, or is unclear, is listed too, never compared.",
+        "Lists every line above the setup review amount for the setup reviewer's decision even when within policy; a line whose currency differs from that amount's, or is unclear, is listed, never compared.",
         "Treats costs on the setup no-receipt list as allowed without a receipt, and flags any other line with no receipt.",
         "Lists amounts in the setup currency, or as written when none is set; an amount in another currency is never converted or added into a total with other currencies.",
         "Reviews on the setup period and says which claims and receipts each run covered, and which receipts no claim used.",
