@@ -194,8 +194,9 @@ from its own checkout and signs only if that matches what the build job made, by
 nothing that runs in the build job chooses the content that is signed. The one value it takes from
 the build job is the serial, which the builder bounds below by the commit time and above by an hour
 past the clock.
-Every job that can publish re-checks that it is running for the tip of `main`, and the job that uploads to Pages
-re-verifies the signature and uploads exactly the catalogue, its signature and the portraits it names.
+Every job that can publish re-checks that it is running for the tip of `main`, and the job that
+uploads to Pages re-verifies the signature and uploads exactly the catalogue, its signature and the
+portraits it names.
 Dependabot proposes updates to the pins as pull requests; the tests list the sign job's three
 commits, so an update to one of them fails until someone edits that list after reading the change.
 
