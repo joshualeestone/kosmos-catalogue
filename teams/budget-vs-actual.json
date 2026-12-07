@@ -5,19 +5,19 @@
   "rank": 54,
   "label": "Budget vs Actual Team",
   "blurb": "Compares each month's actual figures with your budget and explains what moved, in plain words; you decide what to do",
-  "purpose": "For a business that keeps a budget and wants to know each month how it is doing against it. From the budget and the month's actual figures you put in its folder, the team pairs every budget line with its actual, works out each difference, and explains the ones worth a look in plain words, from the transactions in the folder when there are any. It changes no budget and no books; a person decides every next step.",
+  "purpose": "For a business that keeps a budget and wants to know each month how it is doing against it. From the budget and the month's actual figures you put in its folder, the team pairs each budget line it can with its actual, works out each difference, and explains the ones worth a look in plain words, from the transaction report you name. It changes no budget and no books; a person decides every next step.",
   "project": {
     "name": "Budget vs Actual",
-    "goal": "Each budget line paired with its actual every month where the files allow, and each difference worth a look explained in plain words."
+    "goal": "Each budget line paired with its actual every month where the files allow, and each difference worth a look explained where your files show why, or marked open."
   },
   "workflow": {
     "promise": "Your monthly variance, in plain words: each line it can pair compared, what moved explained where your detail report shows why, and every next step left to you.",
     "setup": [
       { "key": "business-name", "ask": "What is your business's name?" },
-      { "key": "work-folder", "ask": "Which folder on this computer will you put your budget and each period's actual figures in?", "help": "The team reads files you put there. It does not sign in to your accounting or banking system." },
+      { "key": "work-folder", "ask": "Which folder on this computer will you put your budget and each month's actual figures in?", "help": "The team reads files you put there. It does not sign in to your accounting or banking system." },
       { "key": "budget-file", "ask": "Which file in the folder holds your budget, by line and by month?", "help": "The team compares against this file only, and never changes it." },
-      { "key": "actuals-report", "ask": "Which report will you put in the folder for each period's actual figures, for example a profit and loss by category from your accounting system?", "help": "The team pairs its lines with your budget lines and says which lines it could not pair." },
-      { "key": "detail-report", "ask": "Which report, if any, will list the transactions behind each period's actual figures?", "help": "With no answer, the team says which lines moved and by how much, but not why.", "optional": true },
+      { "key": "actuals-report", "ask": "Which report will you put in the folder for each month's actual figures, for example a profit and loss by category from your accounting system?", "help": "The team pairs its lines with your budget lines and says which lines it could not pair." },
+      { "key": "detail-report", "ask": "Which report, if any, will list the transactions behind each month's actual figures?", "help": "With no answer, the team says which lines moved and by how much, but not why.", "optional": true },
       { "key": "worth-a-look", "ask": "How big a difference from budget is worth a look: an amount, a percentage, or both? If both, say whether a line must pass one or both.", "help": "With no answer, every line that differs from its budget is listed, largest difference first, and none is called small.", "optional": true },
       { "key": "line-names", "ask": "Which budget lines and report lines have different names but mean the same thing?", "help": "With no answer, the team pairs lines by the closest name and says which pairs rest on that.", "asked": "later", "optional": true },
       { "key": "expected-changes", "ask": "Which differences from budget do you already expect, for example a planned hire, a one-off purchase or a seasonal month?", "help": "With no answer, every difference is treated the same way, and none is called expected.", "asked": "later", "optional": true }
