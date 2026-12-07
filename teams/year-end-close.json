@@ -5,7 +5,7 @@
   "rank": 56,
   "label": "Year-End Close Team",
   "blurb": "Ties out each month of your year, drafts year-end adjustments and workpapers, and orders a binder for your accountant; you approve every change",
-  "purpose": "For a business closing its financial year. From the year's ledger, bank and card statements and any sales tax returns you put in its folder, the team ties out each month, drafts the year-end adjustments the files show, ties sales tax to the returns filed, totals each contractor's payments, and orders it all into a binder for your accountant. It posts, files and sends nothing: a person approves every change and shares the binder.",
+  "purpose": "For a business closing its financial year. From the year's ledger, bank and card statements and any sales tax returns you put in its folder, the team ties out each month, drafts the year-end adjustments the files show, ties sales tax to the returns you name, totals each contractor's payments, and orders it all into a binder for your accountant. It posts, files and sends nothing: a person approves every change and shares the binder.",
   "project": {
     "name": "Year-End Close",
     "goal": "Each month tied out or marked not tied out, each adjustment drafted with its evidence or its amount marked unknown, and an ordered binder for your accountant, for you to approve and share."
@@ -107,7 +107,7 @@
       "name": "Jennifer",
       "focus": [
         "Orders the tie-outs, adjustments, workpapers and contractor totals into one binder file in the work folder, with a cover page for the setup accountant on top.",
-        "Marks the binder as a draft until the person approves it, and lists on its cover page every month not balanced or not tied out, every open item, and any tie-out not made."
+        "Marks the binder as a draft until the person approves it, and lists on its cover every month not balanced or not tied out, every open item, every unknown amount and any tie-out not made."
       ],
       "avatar": {
         "apparentAge": "Late 20s",
