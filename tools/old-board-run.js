@@ -63,6 +63,8 @@ try {
   const roles = Array.isArray(raw) ? raw.map((r) => ({ key: String(r && r.key), group: r && r.group !== undefined ? r.group : null })) : 'NO rawRoles';
   const groups = typeof cat.groupOrder === 'function' ? cat.groupOrder() : 'NO groupOrder';
   out({ version, ran: true, ok: true, teams, roles, groups });
+  // Ended here, like the refusal above: an engine that left a timer open must not hold the check for its timeout.
+  process.exit(0);
 } catch (e) {
   out({ ran: false, because: String(e && e.stack || e).split('\n').slice(0, 4).join(' | ') });
   process.exit(1);

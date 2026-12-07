@@ -236,15 +236,16 @@ async function check({ text = builtText(), write = false, shownDir = SHOWN_DIR, 
   }
   for (const [pin, now] of shown) {
     const file = shownFile(pin.version, shownDir);
-    if (!fs.existsSync(file)) { ok = false; report.push(`${pin.version}: ${path.relative(REPO, file)} is missing; run node tools/old-board.js --write and review it`); continue; }
-    const before = JSON.parse(fs.readFileSync(file, 'utf8'));
-    if (before.version !== pin.version) { ok = false; report.push(`${pin.version}: ${path.relative(REPO, file)} says it is what ${before.version} showed`); continue; }
-    const diffs = differences(before, now);
+    // Said first and whatever else is wrong with this engine's shown file, since --write would refuse over it.
     if (now.unmakeable.length) {
       ok = false; cannotMake = true;
       report.push(`A board on ${pin.version} lists a team it could not make:`);
       for (const d of now.unmakeable) report.push('  - ' + d);
     }
+    if (!fs.existsSync(file)) { ok = false; report.push(`${pin.version}: ${path.relative(REPO, file)} is missing; run node tools/old-board.js --write and review it`); continue; }
+    const before = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (before.version !== pin.version) { ok = false; report.push(`${pin.version}: ${path.relative(REPO, file)} says it is what ${before.version} showed`); continue; }
+    const diffs = differences(before, now);
     if (diffs.length) {
       ok = false; differs = true;
       report.push(`A board on ${pin.version} would list something it does not list today:`);
@@ -270,6 +271,10 @@ if (require.main === module && process.argv[2] === '--tree') {
   fetchInto({ version, artifact, sha256 }, pins().base, tmp)
     .then((tree) => { process.stdout.write(tree + '\n'); }, (e) => { process.stderr.write(String(e && e.message || e) + '\n'); process.exitCode = 1; })
     .finally(() => fs.rmSync(tmp, { recursive: true, force: true }));
+} else if (require.main === module && process.argv.slice(2).some((a) => a !== '--write')) {
+  // A mistyped flag must not quietly run something else.
+  process.stderr.write('usage: node tools/old-board.js [--write] | --tree <version> <artifact> <sha256>\n');
+  process.exit(2);
 } else if (require.main === module) {
   check({ write: process.argv.includes('--write') }).then(({ ok, report }) => {
     process.stdout.write(report.join('\n') + '\n');

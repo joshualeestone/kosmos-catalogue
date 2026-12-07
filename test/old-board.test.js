@@ -64,6 +64,9 @@ test('an undeclared ordinary team is red, and the same change with old-board/ re
   const red = await ob.check({ text });
   assert.equal(red.ok, false);
   everyEngineSays(red.report, 'team zz-undeclared APPEARS', 'undeclared');
+  // The guidance for a plain difference: how to declare it, and nothing about a team that cannot be made.
+  assert.ok(red.report.some((l) => l.includes('node tools/old-board.js --write')), red.report.join('\n'));
+  assert.ok(!red.report.some((l) => /cannot be declared|could not make/.test(l)), red.report.join('\n'));
   // Declared: --write into a folder of its own, then the same check reads that folder and is green; this build,
   // which lacks the team, is red against it (so the folder is really what the check read).
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'old-board-declared-'));
@@ -159,6 +162,13 @@ test('a team a released board lists but could not make is red on every engine, a
   // The author is told to fix the team, and is NOT sent to --write, which would refuse.
   assert.ok(report.some((l) => l.startsWith('A team a released board cannot make cannot be declared')), report.join('\n'));
   assert.ok(!report.some((l) => l.includes('--write')), report.join('\n'));
+  // Both at once (a team that cannot be made, and a new one): each is said, with its own guidance.
+  const both = JSON.parse(text);
+  both.teams.push({ ...JSON.parse(JSON.stringify(both.teams[2])), key: 'zz-also-new' });
+  const mixed = await ob.check({ text: JSON.stringify(both) });
+  everyEngineSays(mixed.report, `team ${key} CANNOT BE MADE: `, 'mixed');
+  everyEngineSays(mixed.report, 'team zz-also-new APPEARS', 'mixed');
+  assert.ok(mixed.report.some((l) => l.startsWith('A team a released board cannot make cannot be declared')) && mixed.report.some((l) => l.includes('--write')), mixed.report.join('\n'));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'old-board-unmakeable-'));
   try {
     await assert.rejects(ob.check({ text, write: true, shownDir: dir }), /nothing written: .*CANNOT BE MADE/);
@@ -166,6 +176,9 @@ test('a team a released board lists but could not make is red on every engine, a
     // Declared against a folder written from the good build, it is still red: not a state a shown file can hold.
     await ob.check({ text: TEXT, write: true, shownDir: dir });
     assert.equal((await ob.check({ text, shownDir: dir })).ok, false);
+    // With no shown file at all the team that cannot be made is still said, before the author is sent to --write.
+    const none = await ob.check({ text, shownDir: path.join(dir, 'empty') });
+    everyEngineSays(none.report, `team ${key} CANNOT BE MADE: `, 'no shown file');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -200,6 +213,10 @@ test('each difference in kind is named, and nothing else is one', () => {
     'team a MOVES: was business, under "G", now business, under "H"', 'team b DISAPPEARS',
     'team c MOVES: was personal, now business', 'team d APPEARS (personal)',
   ].sort());
+  // A place that is missing on one side is a move, never "equal to anything".
+  assert.deepEqual(ob.differences({ ...before, teams: [T('c', 'personal', null)] }, { ...before, teams: [T('c', 'personal', 'G')] }), ['team c MOVES: was personal, now personal, under "G"']);
+  assert.deepEqual(ob.differences({ ...before, teams: [T('c', null, null)] }, { ...before, teams: [T('c', 'business', null)] }), ['team c MOVES: was null, now business']);
+  assert.deepEqual(ob.differences({ ...before, roles: [R('r1', null)] }, { ...before, roles: [R('r1', 'G')] }), ['role r1 MOVES: was null, now "G"']);
   // A key listed twice is named, never folded into one.
   const twice = JSON.parse(JSON.stringify(before)); twice.teams.push(T('a', 'business', 'G')); twice.roles.push(R('r1', 'G'));
   assert.deepEqual(ob.differences(before, twice), ['team a is listed TWICE', 'role r1 is listed TWICE']);
@@ -259,6 +276,15 @@ test('a host that fails twice and then answers is asked a third time; one that k
     assert.equal(String(await ob.download(h.base + '/x', { pauseMs: 5 })), 'third');
     assert.equal(h.count(), 3);
   } finally { h.close(); }
+  // Busy (429) and timed out (408) are asked again; a plain "not there" is not.
+  for (const [status, asked] of [[429, 2], [408, 2], [404, 1], [403, 1]]) {
+    const b = await host((req, res, n) => { if (n === 1) { res.writeHead(status); res.end(); } else { res.writeHead(200); res.end('ok'); } });
+    try {
+      if (asked === 2) assert.equal(String(await ob.download(b.base + '/x', { pauseMs: 5 })), 'ok');
+      else await assert.rejects(ob.download(b.base + '/x', { pauseMs: 5 }), new RegExp('answered ' + status));
+      assert.equal(b.count(), asked, 'status ' + status);
+    } finally { b.close(); }
+  }
   const down = await host((req, res) => { res.writeHead(503); res.end(); });
   try {
     await assert.rejects(ob.download(down.base + '/x', { pauseMs: 5 }), /answered 503/);
@@ -357,6 +383,22 @@ test('the released engine is run with none of this process\'s environment, and i
     fs.writeFileSync(cf, fs.readFileSync(cf, 'utf8').replace('memberProblem: () => null, ', ''));
     assert.throws(() => ob.shownBy(app, TEXT), /could not be run: .*has no memberProblem/);
   } finally { delete process.env.ZZ_OLD_BOARD_SECRET; fs.rmSync(app, { recursive: true, force: true }); }
+});
+
+test('the command line: green exits 0, a mistyped flag runs nothing and exits 2, --tree refuses a bad pin', () => {
+  const { spawnSync } = require('node:child_process');
+  const tool = path.join(__dirname, '..', 'tools', 'old-board.js');
+  const run = (...args) => spawnSync(process.execPath, [tool, ...args], { encoding: 'utf8', timeout: 120000 });
+  const green = run();
+  assert.equal(green.status, 0, green.stdout + green.stderr);
+  assert.equal(green.stdout.trim().split('\n').length, PINS.engines.length);
+  const typo = run('--wirte');
+  assert.equal(typo.status, 2);
+  assert.match(typo.stderr, /^usage: /);
+  assert.equal(typo.stdout, '');
+  const tree = run('--tree', '1.2.3', '../x.tar.gz', 'a'.repeat(64));
+  assert.equal(tree.status, 1);
+  assert.match(tree.stderr, /a pin needs/);
 });
 
 test('the pins name two different released versions, oldest first', () => {
