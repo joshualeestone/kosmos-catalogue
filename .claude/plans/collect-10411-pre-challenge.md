@@ -2,10 +2,10 @@
 pre_challenge: true
 method: challenge-loop
 branch: collect-10411
-diff_hash: 93bc69731acd469efa109eb98bba0961fe2c0dc65db17cd468cddaa77a68f78c
+diff_hash: 5aeecdfaf330012840177209a8cd2006f6a47602d7aadb1078a63add72be1aa5
 validation: passed
 subdir_audit: passed
-timestamp: 2026-12-07T23:14:37Z
+timestamp: 2026-12-07T23:34:50Z
 iterations: 8
 converged: true
 ---
@@ -77,3 +77,6 @@ Every round was a fresh blind reviewer on the whole branch, nothing pre-cleared.
 
 **Tests:** catalogue 132/132, build --check ok (154 roles, 81 teams). Old board (0.8.51) lists 77, workflowTeams [].
 **Trials:** first text, kosmos#10411 comment 7498664832; final text, the comment after it.
+
+#### Iteration (post-review change, 2026-12-07 17:34 CST)
+Rebased onto main after kosmos-catalogue#20, #22, #23 and #24. Conflicts resolved by bin/resolve-catalogue-test.py (hardened after the bva rebase): AWAITING_PORTRAITS is main's empty list (this branch ships its three portraits), the workflowTeams list keeps every key. Team file and portraits byte-identical to the reviewed branch. One blind round (Sonnet): no findings; net test change is exactly cash-and-collections joining the list; 134 of 134 pass (exit 0). Old board 0.8.51 lists 77 on this build. Ship: yes.
