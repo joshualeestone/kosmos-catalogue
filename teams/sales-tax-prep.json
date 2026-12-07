@@ -11,7 +11,7 @@
     "goal": "One draft workpaper per place for the period, each total traced to its sales, and a short list of what to check, for you to approve before you file."
   },
   "workflow": {
-    "promise": "A draft workpaper for each place you sell in, totals traced to your sales and rates from your own files, with a short list to check; you approve, file and pay.",
+    "promise": "A draft workpaper for each place you collect sales tax for, totals traced to your sales, rates only from your own files, and a short list to check; you approve, file and pay.",
     "setup": [
       { "key": "business-name", "ask": "What is your business's name?" },
       { "key": "work-folder", "ask": "Which folder on this computer will you put each period's sales exports, and any rate table, in?", "help": "The team reads files you put there. It does not sign in to your store, bank or any tax authority, and it files nothing." },
