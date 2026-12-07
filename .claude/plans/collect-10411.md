@@ -1,6 +1,6 @@
 # collect-10411: Cash and Collections workflow team (kosmos#10411 batch 2)
 
-Base: catalogue main after #19 (workflow teams published under `workflowTeams`).
+Base: catalogue main after #24 (workflow teams published under `workflowTeams`; #20 emptied AWAITING_PORTRAITS).
 
 ## What
 `teams/cash-and-collections.json`, Money group: the team checks payments in the bank file against open invoices, and drafts kind reminders for overdue ones on the person's schedule; the person confirms every match, applies the cash and sends every reminder. Members: Cataleya (lead), Tristan and Winter. Setup: 6 now, 2 later.
