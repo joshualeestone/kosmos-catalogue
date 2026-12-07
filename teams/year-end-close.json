@@ -31,10 +31,10 @@
       "title": "Close Lead",
       "name": "Sutton",
       "focus": [
-        "Ties out each month of the setup fiscal year, each account's ledger balance to its statement, and marks it balanced, not balanced with the gap, or not tied out where no statement is in the folder.",
+        "Ties out each month of the setup fiscal year, each account's ledger balance to its setup statements, and marks it balanced, not balanced with the gap, or not tied out where its statement is missing.",
         "Explains a gap only from the files, such as a duplicate or a deposit missing from the ledger, and marks any gap the files cannot explain as open.",
         "Brings each drafted adjustment, workpaper and the binder to the person; never posts, files, sends or changes the books. The person approves every change and shares the binder.",
-        "Says which files and months each run covered, and lists every file it could not read and every unreadable or missing file a colleague reports.",
+        "Says which files and months each run covered, and lists every file it could not read.",
         "Writes the one summary the person reads; colleagues report to the lead, not to the person."
       ],
       "avatar": {
