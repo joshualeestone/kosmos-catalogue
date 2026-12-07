@@ -60,7 +60,7 @@ function checkDeploy({ dist, builtSerial, publicKeyFile = PUBLIC_KEY }) {
   const extra = have.filter((f) => !want.has(f));
   const missing = [...want].filter((f) => !have.includes(f));
   if (extra.length || missing.length) return { ok: false, message: `refused: unexpected files ${JSON.stringify(extra)}, missing ${JSON.stringify(missing)}` };
-  return { ok: true, message: `deploying serial ${c.serial}, signature verified, ${have.length} files` };
+  return { ok: true, message: `checked serial ${c.serial}, signature verified, ${have.length} files` };
 }
 
 function main(argv) {

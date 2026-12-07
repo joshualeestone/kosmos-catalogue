@@ -16,12 +16,16 @@ in the same job. Finalize-to-list gaps of 0.4 to 1.2 s passed from 09-30 to 12-0
 ## Steps
 1. [x] New job `stage` (needs build, sign): tip check, download signed, checkout, check-deploy,
    upload-pages-artifact. contents: read only.
-2. [x] `deploy` (needs stage): tip check, configure-pages, deploy-pages. Same permissions and environment.
+2. [x] `deploy` (needs stage): tip check, a wait (up to a minute) until the run's REST artifact list
+   shows exactly one github-pages, configure-pages, deploy-pages. Same permissions plus actions: read.
+   Added in review (raised by two blind rounds): the split alone rests on job start-up outlasting
+   the lag. The REST list is not proven to be the list deploy-pages reads, so the wait narrows the
+   premise rather than removing it.
 3. [x] Tests: job list, hand-off check now in stage, tip check in stage, new test that the upload
    and deploy-pages sit in different jobs (control: fails on main's publish.yml).
 4. [x] README: five jobs.
 5. [ ] Challenge loop, PR, Baron.
 
 ## Weakest premise
-That job start-up time is always enough for the listing to catch up. GitHub promises no bound.
-If a split run still misses, add a bounded retry of the lookup before deploy-pages.
+That the REST artifact list and the list deploy-pages reads catch up together. If a split run
+with the wait still misses, retry deploy-pages itself (continue-on-error, then a second attempt).
