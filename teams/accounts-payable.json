@@ -8,7 +8,7 @@
   "purpose": "For a business that pays suppliers against purchase orders. The team reads each invoice you put in its folder, matches it to the order and the receipt, holds anything that does not fit with a reason, and routes the rest to the right approver. A person posts every invoice and releases every payment.",
   "project": {
     "name": "Accounts Payable",
-    "goal": "Every invoice read, matched and routed within a day, with every exception held and explained."
+    "goal": "Every invoice read, matched and routed, with every exception held and explained."
   },
   "workflow": {
     "promise": "Each invoice read, matched to its order and receipt, and routed to the right approver, with every exception held and explained. You post and pay.",
