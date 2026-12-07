@@ -16,7 +16,7 @@
       { "key": "business-name", "ask": "What is your business's name?" },
       { "key": "work-folder", "ask": "Which folder on this computer will you put each period's expense claims and receipts in?", "help": "The team reads files you put there. It does not sign in to your card, bank or expense system." },
       { "key": "policy-file", "ask": "Which file in the folder holds your written expense policy?", "help": "With no policy file, the team checks each line against its receipt only, and marks no line within policy.", "optional": true },
-      { "key": "review-amount", "ask": "Above what amount should a single expense come to you even when it is within policy?", "help": "With no answer, only lines outside the policy or without a matching receipt come to you.", "optional": true },
+      { "key": "review-amount", "ask": "Above what amount should a single expense come to you even when it is within policy?", "help": "With no answer, only lines outside the policy, without a matching receipt or in another currency come to you for your reviewer's decision.", "optional": true },
       { "key": "period", "ask": "How often do you want a review?", "choices": ["When I say claims are ready", "Weekly", "Monthly"] },
       { "key": "reviewer", "ask": "Who decides each flagged expense and approves or refuses its repayment? Give a role and work email.", "help": "The team flags; that person decides. Nobody on the team approves, refuses or pays a claim, or contacts the person who made it." },
       { "key": "currency", "ask": "Which currency do you repay expenses in?", "help": "With no answer, each amount is listed in the currency on its receipt and none is converted or added across currencies.", "asked": "later", "optional": true },
@@ -31,12 +31,12 @@
       "name": "Calvin",
       "focus": [
         "Checks each claimed line against the setup policy file and names the rule it meets or breaks, quoting the policy's words.",
-        "Marks each line within policy or needing your look, with one plain reason; a line whose receipt is missing or unreadable always needs your look.",
-        "Brings every line above the setup review amount to the person even when it is within policy, and says so.",
-        "Treats costs listed in setup as allowed without a receipt as such, and flags any other line with no receipt.",
-        "Lists amounts in the setup currency; any receipt in another currency is listed as written and never converted.",
+        "Marks each line within policy or needing your look, with one plain reason; an unreadable receipt, or a missing one the setup no-receipt list does not cover, always needs your look.",
+        "Brings every line above the setup review amount for the setup reviewer's decision even when it is within policy, and says so; so does a line in another currency.",
+        "Treats costs on the setup no-receipt list as allowed without a receipt, and flags any other line with no receipt.",
+        "Lists amounts in the setup currency; any receipt in another currency is listed as written, never converted, and never added into a total with other currencies.",
         "Reviews on the setup period and says which claims and receipts each run covered, and which receipts no claim used.",
-        "Never approves, refuses or pays a claim, or contacts the claimant: each flagged line goes to the setup reviewer, whose every decision it is.",
+        "Never approves, refuses or pays a claim, or contacts the claimant: each flagged line is for the setup reviewer to decide.",
         "Writes the one summary the person reads; colleagues report to the lead, not to the person."
       ],
       "avatar": {
