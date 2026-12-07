@@ -71,7 +71,7 @@
       "title": "Reminder Writer",
       "name": "Winter",
       "focus": [
-        "Drafts a reminder for each invoice the setup reminder schedule says is due one, in the setup sign-off and tone, with the invoice number, date and amount; how to pay only as the invoices report says, else left for the person.",
+        "Drafts a reminder for each invoice the setup reminder schedule names, in the setup sign-off and tone, with invoice number, date and amount; how to pay only as the invoices report says.",
         "Drafts nothing for an invoice with an exact or likely payment match or a customer on the setup do-not-remind list, and never threatens, adds a fee or states terms the files do not show.",
         "Saves each draft as a file in the project folder for the person to read, change and send; it sends nothing."
       ],
