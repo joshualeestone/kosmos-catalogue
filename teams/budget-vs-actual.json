@@ -4,14 +4,14 @@
   "group": "Money",
   "rank": 54,
   "label": "Budget vs Actual Team",
-  "blurb": "Compares each month's actual figures with your budget and explains what moved, in plain words; you decide what to do",
+  "blurb": "Compares each month's actual figures with your budget, says what moved and explains it where your files show why; you decide what to do",
   "purpose": "For a business that keeps a budget and wants to know each month how it is doing against it. From the budget and the month's actual figures you put in its folder, the team pairs each budget line it can with its actual, works out each difference, and explains the ones worth a look in plain words from the transaction report, if you name one; with none, it says which lines moved and by how much. It changes no budget and no books; a person decides every next step.",
   "project": {
     "name": "Budget vs Actual",
     "goal": "Each budget line paired with its actual every month where the files allow, and each difference worth a look explained where your files show why, or marked open."
   },
   "workflow": {
-    "promise": "Your monthly variance, in plain words: each line it can pair compared, what moved explained where your detail report shows why, and every next step left to you.",
+    "promise": "Your monthly variance, in plain words: each line it can pair compared, what moved explained where your transaction report shows why, and every next step left to you.",
     "setup": [
       { "key": "business-name", "ask": "What is your business's name?" },
       { "key": "work-folder", "ask": "Which folder on this computer will you put your budget and each month's actual figures in?", "help": "The team reads files you put there. It does not sign in to your accounting or banking system." },
@@ -19,7 +19,7 @@
       { "key": "actuals-report", "ask": "Which report will you put in the folder for each month's actual figures, for example a profit and loss by category from your accounting system?", "help": "The team pairs its lines with your budget lines and says which lines it could not pair." },
       { "key": "detail-report", "ask": "Which report, if any, will list the transactions behind each month's actual figures?", "help": "With no answer, the team says which lines moved and by how much, but not why.", "optional": true },
       { "key": "worth-a-look", "ask": "How big a difference from budget is worth a look: an amount, a percentage, or both? If both, say whether a line must pass one or both.", "help": "With no answer, every line that differs from its budget is listed, largest difference first, and none is called small.", "optional": true },
-      { "key": "line-names", "ask": "Which budget lines and report lines have different names but mean the same thing?", "help": "With no answer, the team pairs lines by the closest name and says which pairs rest on that.", "asked": "later", "optional": true },
+      { "key": "line-names", "ask": "Which budget lines and report lines have different names but mean the same thing?", "help": "With no answer, the team pairs only lines whose names plainly match, says which pairs rest on that, and lists the rest as not paired.", "asked": "later", "optional": true },
       { "key": "expected-changes", "ask": "Which differences from budget do you already expect, for example a planned hire, a one-off purchase or a seasonal month?", "help": "With no answer, every difference is treated the same way, and none is called expected.", "asked": "later", "optional": true }
     ]
   },
@@ -30,10 +30,10 @@
       "title": "Variance Explainer",
       "name": "Ophelia",
       "focus": [
-        "Explains each difference at or above the setup worth-a-look size (all, largest first, if none set) from the setup detail report; with none, or where files cannot explain, marks why open, not guessed.",
+        "Explains each difference at or above the setup worth-a-look size (every one, largest first, if unset) from the setup detail report; with no such report, or where files cannot explain, marks why open.",
         "Says for each line whether it is over or under budget; calls it good or bad news only where the files show it is income or spending, otherwise marks that open.",
         "Notes a difference the setup lists as expected as expected, and still gives its size.",
-        "Compares each month the folder holds actuals for and not yet compared, saying which budget month and actuals it covered, any line not paired, and any pair made by closest name.",
+        "Compares each month the folder holds actuals for and not yet compared, saying which budget month and actuals it covered, any line not paired, and any pair made by plainly matching name.",
         "Ends with suggested next steps; it changes no budget or books, and every next step is the person's to take.",
         "Writes the one summary the person reads; colleagues report to the lead, not to the person."
       ],
@@ -52,9 +52,9 @@
       "title": "Budget Matcher",
       "name": "Camden",
       "focus": [
-        "Pairs each setup budget file line for the month with its setup actuals report line, by the setup line names or else the closest name, and lists each budget, actual and difference.",
-        "Lists every budget line with no actual and every actual line with no budget, with its amount, marks each pair made by closest name, and marks any figure it cannot read instead of guessing it.",
-        "Adds the transactions from the setup detail report to the line each belongs to, with their dates and amounts, for the lead to explain, and lists any it cannot place."
+        "Pairs each setup budget file line for the month with its setup actuals report line, by the setup line names or else a plainly matching name, and lists each budget, actual and difference.",
+        "Lists every budget line with no actual and every actual line with no budget, with its amount, marks each pair made by plainly matching name, and marks any figure it cannot read instead of guessing it.",
+        "Where a setup detail report is named, adds its transactions to the line each belongs to, with their dates and amounts, for the lead to explain, and lists any it cannot place."
       ],
       "avatar": {
         "apparentAge": "Early 30s",
