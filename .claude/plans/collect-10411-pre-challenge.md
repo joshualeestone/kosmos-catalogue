@@ -2,10 +2,10 @@
 pre_challenge: true
 method: challenge-loop
 branch: collect-10411
-diff_hash: 85784205cc4f0307546ff6490d6cd93a6698b4b480a4d190651d2d48fe12bf27
+diff_hash: 93bc69731acd469efa109eb98bba0961fe2c0dc65db17cd468cddaa77a68f78c
 validation: passed
 subdir_audit: passed
-timestamp: 2026-12-07T23:11:28Z
+timestamp: 2026-12-07T23:14:37Z
 iterations: 8
 converged: true
 ---
@@ -72,6 +72,8 @@ Every round was a fresh blind reviewer on the whole branch, nothing pre-cleared.
 **Reviewer model:** sonnet
 - [WARNING] currency never compared, so a same-number payment in another currency could be exact --> FIXED (66f9c6058d), checked by the final trial (a EUR payment against a USD invoice came out likely, not converted)
 - [NIT] a likely match the person rejects has no way back into the files --> DECLINED: the reviewer offered leaving it as designed; in the final trial the lead itself asks the person to say so and offers a draft. Recorded on kosmos#10411 as a follow-up.
+
+**After review:** three portraits added (avatars/cash-and-collections-lead, -matcher and -writer .webp, 512 by 512, made by PigeonPete from the avatar blocks, checked by eye by both of us), and their ids taken off AWAITING_PORTRAITS. No team text changed.
 
 **Tests:** catalogue 132/132, build --check ok (154 roles, 81 teams). Old board (0.8.51) lists 77, workflowTeams [].
 **Trials:** first text, kosmos#10411 comment 7498664832; final text, the comment after it.
