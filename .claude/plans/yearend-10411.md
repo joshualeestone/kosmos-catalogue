@@ -1,6 +1,6 @@
 # yearend-10411: Year-End Close workflow team (kosmos#10411 batch 2)
 
-Base: catalogue main as of the PR (workflow teams published under `workflowTeams`).
+Base: catalogue main after #25 (workflow teams published under `workflowTeams`).
 
 ## What
 `teams/year-end-close.json`, Money group: the team ties out each month of the person's financial year where the files allow, drafts the year-end adjustments the files show, ties sales tax to the returns the person names, totals each contractor's payments, and orders it all into a draft binder for the person's accountant. It posts, files and sends nothing; the person approves every change and shares the binder. Members: Sutton (lead), Maximus, Cassidy, Paul and Jennifer. Setup: 7 now, 2 later.
