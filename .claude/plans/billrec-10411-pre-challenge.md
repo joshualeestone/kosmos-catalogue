@@ -2,10 +2,10 @@
 pre_challenge: true
 method: challenge-loop
 branch: billrec-10411
-diff_hash: 13fec32f1b3bbeb7fd1990fff4b1202a301133939835c5d5d723d632726029e8
+diff_hash: 19f91f93170ffa64bc3fdea9a89e8286ab552d923600da9d4cfb610c54a6d4df
 validation: passed
 subdir_audit: passed
-timestamp: 2026-12-07T23:11:23Z
+timestamp: 2026-12-07T23:24:23Z
 iterations: 4
 converged: true
 ---
@@ -39,3 +39,6 @@ After the rebase onto kosmos-catalogue#19 (workflow teams published under workfl
 
 **Tests:** catalogue 132/132 after the rebase, build --check ok (154 roles, 81 teams, 4 of them with a workflow).
 **Trial:** kosmos#10411 comment 7497512512.
+
+#### Iteration (post-review change, 2026-12-07 17:24 CST)
+Rebased onto main after kosmos-catalogue#20 (portraits for the slice D teams), which emptied AWAITING_PORTRAITS. The conflicts, all in that block, were resolved by hand as main's version; this branch's test change is now only the workflowTeams list. One blind round (Sonnet): no findings; empty list correct since this branch ships its two portraits; 134 of 134 pass (exit 0); no file outside the purpose. Old board 0.8.51 lists 77. Ship: yes.
