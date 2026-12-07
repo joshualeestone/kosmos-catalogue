@@ -2,10 +2,10 @@
 pre_challenge: true
 method: challenge-loop
 branch: billrec-10411
-diff_hash: 93702de468d3c1a02aafac5c83ae34f995936d998c567b4e651ccc55d363ba02
+diff_hash: 71bd5a46b019d89acc7110fa33999fc346b323b52b7678c4bf4f85d27b75b6db
 validation: passed
 subdir_audit: passed
-timestamp: 2026-12-07T22:22:48Z
+timestamp: 2026-12-07T22:30:31Z
 iterations: 4
 converged: true
 ---
@@ -34,6 +34,8 @@ No issues found. Ship: yes.
 **Reviewer model:** sonnet
 After the rebase onto kosmos-catalogue#19 (workflow teams published under workflowTeams). One conflict in test/catalogue.test.js, resolved by hand: the workflow-team assertion reads catalogue.workflowTeams and lists billing-reconciliation. The reviewer read the whole branch against main's new shape (portraits of both lists, the 77-teams guard, check-deploy, sign).
 - [NIT] the AWAITING_PORTRAITS comment named only slice D --> FIXED (076d5ff)
+
+**After review:** two portraits added (avatars/billing-reconciliation-lead.webp and -reader.webp, 512 by 512, made by PigeonPete from the avatar blocks, checked by eye against them by both of us), and their ids taken off AWAITING_PORTRAITS. No team text changed.
 
 **Tests:** catalogue 132/132 after the rebase, build --check ok (154 roles, 81 teams, 4 of them with a workflow).
 **Trial:** kosmos#10411 comment 7497512512.
