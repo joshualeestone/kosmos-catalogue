@@ -46,7 +46,8 @@ function run({ pem, dist = DIST, publicKeyFile = PUBLIC_KEY } = {}) {
   // Sign only a catalogue: a truncated or wrong artifact must not leave this job with a signature.
   let c;
   try { c = JSON.parse(bytes.toString('utf8')); } catch { return { ok: false, message: 'refused: dist/catalogue.json is not JSON' }; }
-  if (!c || c.version !== 2 || !Number.isSafeInteger(c.serial) || c.serial < 1 || !Array.isArray(c.roles) || !Array.isArray(c.teams)) {
+  if (!c || c.version !== 2 || !Number.isSafeInteger(c.serial) || c.serial < 1 || !Array.isArray(c.roles) || !Array.isArray(c.teams)
+    || (c.workflowTeams !== undefined && !Array.isArray(c.workflowTeams))) {
     return { ok: false, message: 'refused: dist/catalogue.json is not a version 2 catalogue with a serial' };
   }
   let sig;

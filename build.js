@@ -396,7 +396,7 @@ function build(src = {}) {
     if (markerIn(entry, false)) problems.push(`${t.key}: a template marker (even {{NAME}}, which only role instructions fill in), or an HTML comment`);
     if (hiddenIn([t, entry])) problems.push(`${t.key}: an invisible or direction-changing character`);
     { const hit = outwardIn([t, entry]); if (hit) problems.push(`${t.key}: a web address, link, HTML, angle bracket or download command (${JSON.stringify(hit)})`); }
-    (entry.workflow ? workflowTeams : teams).push(entry);
+    (t.workflow !== undefined ? workflowTeams : teams).push(entry);   // a malformed block is refused above, and never lands in "teams" either
   }
   if (teamGroupsOk) for (const k of KINDS) for (const g of teamGroups[k]) if (!teamGroupUsed.has(g)) problems.push(`team-groups.json: no team is in the ${k} group ${JSON.stringify(g)}, so the menu would show an empty heading`);
   // A portrait no member names is a misspelt file name (and on a case-insensitive disk it would
