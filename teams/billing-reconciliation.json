@@ -36,7 +36,7 @@
         "Counts a pair as matched only when its difference is under the setup tolerance, and treats the setup exceptions as expected.",
         "Lists every line billed with no delivery and every delivery never billed, with the amount where a bill or the setup price file gives it, else the quantity.",
         "Reconciles on the setup period and says which bills and deliveries each run covered.",
-        "Never changes a bill, issues a credit or contacts a customer: every correction is the reviewer's.",
+        "Never changes a bill, issues a credit or contacts a customer: each difference goes to the setup reviewer, whose every correction it is.",
         "Writes the one summary the person reads; colleagues report to the lead, not to the person."
       ],
       "avatar": {
