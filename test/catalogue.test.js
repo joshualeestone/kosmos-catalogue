@@ -1115,7 +1115,10 @@ test('#10403: every team heading has exactly one icon and colour from the fixed 
     assert.ok(build.GROUP_ICONS.includes(catalogue.groupLooks[g].icon), g);
     assert.ok(build.GROUP_COLOURS.includes(catalogue.groupLooks[g].colour), g);
   }
-  assert.ok(catalogue.teams.every((t) => t.workflow === undefined), 'no team carries a workflow yet, so the published catalogue only gains groupLooks');
+  // kosmos#10406 (slice D): exactly the three first workflow teams carry one; every other team is unchanged.
+  assert.deepEqual(catalogue.teams.filter((t) => t.workflow !== undefined).map((t) => t.key).sort(),
+    ['accounts-payable', 'month-end-close', 'sales-lead-generation'].filter((k) => catalogue.teams.some((t) => t.key === k)).sort(),
+    'only the slice D teams carry a workflow');
 });
 
 test('#10403: a missing look, an unknown heading, a free icon or colour value, and an extra field are refused (CONTROL: the copy passes)', () => {
