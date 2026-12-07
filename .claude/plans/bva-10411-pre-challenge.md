@@ -2,10 +2,10 @@
 pre_challenge: true
 method: challenge-loop
 branch: bva-10411
-diff_hash: d9fae6d86fa1342b10af73603118b1b3d0d1e20fe3ac0eb3fbc14fcf921be98e
+diff_hash: 7461966ff8dfafdbaf7c9a8f7c03c80703c1c4656aab7815c05785ea3a435f66
 validation: passed
 subdir_audit: passed
-timestamp: 2026-12-07T22:45:33Z
+timestamp: 2026-12-07T22:50:02Z
 iterations: 6
 converged: true
 ---
@@ -57,5 +57,7 @@ Every round was a fresh blind reviewer on the whole branch, nothing pre-cleared.
 - [NIT] blurb and goal say "files" where the lead explains only from the transaction report --> DECLINED: the purpose and promise already name the transaction report, the reviewer marked it optional, and the public wording stays readable
 No BLOCKER or WARNING.
 
+**After review:** two portraits added (avatars/budget-vs-actual-lead.webp and -matcher.webp, 512 by 512, made by PigeonPete from the avatar blocks, checked by eye by both of us), and their ids taken off AWAITING_PORTRAITS. No team text changed.
+
 **Tests:** catalogue 132/132, build --check ok (154 roles, 81 teams, 4 of them with a workflow). Old board (0.8.51) lists 77, workflowTeams [].
-**Trial:** on the first text, kosmos#10411 comment 7498281874; a trial on the final text follows before the PR.
+**Trial:** on the first text, kosmos#10411 comment 7498281874; and on the final text, kosmos#10411 comment 7498573529.
