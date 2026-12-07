@@ -440,8 +440,14 @@ const MAX_CATALOGUE_BYTES = 6 * 1024 * 1024;
 const MAX_SETUP = 60;
 /** At most this many questions asked before Add; the rest are asked later by the team's lead (kosmos#10405). */
 const MAX_ASKED_NOW = 8;
-/** A setup question never asks for a secret: those go through Connections, never into an answer (kosmos#10405, April's list). */
-const SECRET_ASK_RE = /\b(?:pass(?:word|code)s?|secrets?|keys?|tokens?|(?:account|routing|social security) numbers?)\b/i;
+/** A setup question never asks for a secret: those go through Connections, never into an answer (kosmos#10405, April's
+ *  list). A key is matched as a secret's name ("API key", "private key"), never the bare word, which ordinary questions
+ *  use ("your key suppliers"); "trade secrets" is not one either. */
+const SECRET_ASK_RE = new RegExp('\\b(?:' + [
+  'pass(?:word|code|phrase)s?', 'pass phrases?', '(?<!trade )secrets?', 'tokens?', 'credentials?', 'logins?', 'PINs?', 'SSNs?',
+  '(?:api|access|license|licence|product|private|secret|ssh|encryption|recovery|signing) keys?',
+  '(?:account|routing|social security|card|credit card|debit card) numbers?',
+].join('|') + ')\\b', 'i');
 const MAX_CHOICES = 12;
 const MAX_LINE = 200;
 
@@ -457,7 +463,7 @@ const MAX_LINE = 200;
  *  A key is lowercase words and hyphens, once per team; ask and help are one line each; choices are 2 to 12 distinct
  *  lines. asked is "now" (asked before Add, the default) or "later" (the team's lead asks it in conversation), and at
  *  most 8 per team are "now"; optional is true or false (false when left out); default is one line and, when the
- *  question has choices, one of them (kosmos#10405). No ask or help may ask for a secret (SECRET_ASK_RE). No other field anywhere. The em dash, marker, hidden-character and outward guards run on the whole entry. */
+ *  question has choices, one of them (kosmos#10405). No ask, help, default or choice may ask for a secret (SECRET_ASK_RE). No other field anywhere. The em dash, marker, hidden-character and outward guards run on the whole entry. */
 function workflowProblems(w) {
   const out = [];
   const line = (v) => typeof v === 'string' && v.trim() === v && v.length > 0 && v.length <= MAX_LINE && !/\s{2}|\n/.test(v);
@@ -490,8 +496,10 @@ function workflowProblems(w) {
         if (!line(q.default)) out.push(`${at}: default must be one line of 1 to ${MAX_LINE} characters`);
         else if (Array.isArray(q.choices) && !q.choices.includes(q.default)) out.push(`${at}: default must be one of its choices`);
       }
-      for (const f of ['ask', 'help']) {
-        if (typeof q[f] === 'string' && SECRET_ASK_RE.test(q[f])) out.push(`${at}: ${f} asks for a secret (a password, key, token or account number); those go through Connections, never into an answer`);
+      // Every line the person reads on the question: its ask, its help, its default and its choices.
+      const said = [['ask', q.ask], ['help', q.help], ['default', q.default]].concat((Array.isArray(q.choices) ? q.choices : []).map((c) => ['a choice', c]));
+      for (const [f, text] of said) {
+        if (typeof text === 'string' && SECRET_ASK_RE.test(text)) out.push(`${at}: ${f} asks for a secret (a password, PIN, API key, token, login or account number); those go through Connections, never into an answer`);
       }
     });
     const now = w.setup.filter((q) => q && typeof q === 'object' && q.asked !== 'later').length;
