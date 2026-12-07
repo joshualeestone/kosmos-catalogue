@@ -104,7 +104,7 @@ jobs:
       contents: read
     steps:
       # Every job that can publish re-checks the tip: a re-run of this job alone (GitHub allows it for
-      # 30 days) would otherwise sign or deploy an old run's catalogue.
+      # 30 days) would otherwise sign an old run's catalogue.
       - name: Refuse anything but the tip of main
         run: |
           tip=$(git ls-remote https://github.com/${{ github.repository }} refs/heads/main | cut -f1)
@@ -177,6 +177,7 @@ jobs:
     needs: stage
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
@@ -190,6 +191,24 @@ jobs:
         run: |
           tip=$(git ls-remote https://github.com/${{ github.repository }} refs/heads/main | cut -f1)
           if [ "$tip" != "$GITHUB_SHA" ]; then echo "refused: $GITHUB_SHA is not the tip of main ($tip)"; exit 1; fi
+      # A backstop for the lag described in the header: wait, up to a minute, until the run lists
+      # exactly one github-pages artifact. Two means a re-run of stage uploaded it again, and
+      # deploy-pages would refuse; none after a minute means stage's upload is gone (it is kept a
+      # day), so the publish starts again from a new run, never from a re-run.
+      - name: Wait until the run lists its github-pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for try in $(seq 1 10); do
+            n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" --jq .total_count) || n=unknown
+            case "$n" in
+              1) echo "listed"; exit 0 ;;
+              0|unknown) echo "try $try: github-pages is not listed yet ($n)" ;;
+              *) echo "the run holds $n github-pages artifacts; start a new run instead"; exit 1 ;;
+            esac
+            sleep 6
+          done
+          echo "the run never listed its github-pages artifact"; exit 1
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
       - id: deploy
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

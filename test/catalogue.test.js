@@ -868,6 +868,8 @@ test('the Pages artifact is uploaded in one job and deployed in a later one', ()
   // Only deploy may write to Pages or mint an OIDC token; stage runs a composite action that calls
   // another action by tag, so it holds contents: read and nothing more.
   assert.deepEqual(holding(/pages: write|id-token: write/), ['deploy']);
+  const wait = jobs.deploy.indexOf('Wait until the run lists its github-pages artifact');
+  assert.ok(wait > 0 && wait < jobs.deploy.indexOf('actions/deploy-pages@'), 'deploy waits for the listing before deploy-pages');
   assert.match(jobs.stage, /\n {4}permissions:\n {6}contents: read\n {4}steps:/);
 });
 
