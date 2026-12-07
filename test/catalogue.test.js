@@ -270,6 +270,15 @@ test('a portrait is published with its sha256 inside the signed catalogue, and a
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+/* kosmos#10406: the slice D workflow teams' members whose portraits a person still has to supply (the 355 came
+   with the 09-29 packet; no agent makes them). This list may only shrink: a portrait arriving for one of these
+   ids turns the test below red until its id is taken off. */
+const AWAITING_PORTRAITS = [
+  'accounts-payable-lead', 'accounts-payable-intake', 'accounts-payable-match', 'accounts-payable-exceptions', 'accounts-payable-approvals',
+  'month-end-close-lead', 'month-end-close-journal', 'month-end-close-recon', 'month-end-close-variance', 'month-end-close-evidence',
+  'sales-lead-generation-lead', 'sales-lead-generation-research', 'sales-lead-generation-contacts', 'sales-lead-generation-writer', 'sales-lead-generation-qa',
+];
+
 test('kosmos#6257: portraits are published, and every member of this catalogue names its own', () => {
   // Turning PUBLISH_PORTRAITS off again is a decision to change this test, not a silent flip.
   assert.equal(build.PUBLISH_PORTRAITS, true);
@@ -278,9 +287,18 @@ test('kosmos#6257: portraits are published, and every member of this catalogue n
   assert.ok(members.length > 0);
   for (const m of members) {
     const a = m.avatar;
+    if (AWAITING_PORTRAITS.includes(a.id)) continue;
     assert.equal(a.image, `avatars/${a.id}.webp`, `${a.id} names no portrait`);
     const bytes = fs.readFileSync(path.join(REPO, a.image));
     assert.equal(a.imageSha256, crypto.createHash('sha256').update(bytes).digest('hex'), `${a.id} hash`);
+  }
+});
+
+test('kosmos#10406: every id awaiting a portrait is a real member and still has none (the list only shrinks)', () => {
+  const ids = new Set(built().teams.flatMap((t) => t.members.map((m) => m.avatar.id)));
+  for (const id of AWAITING_PORTRAITS) {
+    assert.ok(ids.has(id), `${id} is not a member: take it off AWAITING_PORTRAITS`);
+    assert.equal(fs.existsSync(path.join(REPO, 'avatars', `${id}.webp`)), false, `${id} now has a portrait: take it off AWAITING_PORTRAITS`);
   }
 });
 
