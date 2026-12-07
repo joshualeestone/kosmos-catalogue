@@ -179,6 +179,7 @@ test('a team a released board lists but could not make is red on every engine, a
     // With no shown file at all the team that cannot be made is still said, before the author is sent to --write.
     const none = await ob.check({ text, shownDir: path.join(dir, 'empty') });
     everyEngineSays(none.report, `team ${key} CANNOT BE MADE: `, 'no shown file');
+    assert.ok(none.report.some((l) => l.endsWith(' is missing')) && !none.report.some((l) => l.includes('--write')), none.report.join('\n'));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -378,6 +379,12 @@ test('the released engine is run with none of this process\'s environment, and i
       + "module.exports = { list: () => ({ ok: true, teams: [{ key: String(process.env.ZZ_OLD_BOARD_SECRET) + '|' + (os.homedir() === process.env.AGENT_WORKFORCE_DATA) + '|' + Object.keys(process.env).filter((k) => !k.startsWith('__')).sort().join(','), kind: 'business', count: 0 }] }), detail: () => ({ ok: true, members: [] }) };\n");
     const shown = ob.shownBy(app, TEXT);
     assert.equal(shown.teams[0].key, 'undefined|true|AGENT_WORKFORCE_DATA,HOME,PATH,TMPDIR,USERPROFILE');
+    // A listing far past 64 KB arrives whole (an exit straight after a write to a pipe would cut it there on a Mac).
+    const tf = path.join(app, 'engine', 'teamseed.js');
+    fs.writeFileSync(tf, "module.exports = { list: () => ({ ok: true, teams: Array.from({ length: 5000 }, (_, i) => ({ key: 'team-with-a-long-key-' + i, kind: 'business' })) }), detail: () => ({ ok: true, members: [] }) };\n");
+    const big = ob.shownBy(app, TEXT);
+    assert.equal(big.teams.length, 5000);
+    assert.equal(big.teams[4999].key, 'team-with-a-long-key-4999');
     // An engine that has no way to say whether a team can be made is not passed over: the check stops.
     const cf = path.join(app, 'engine', 'catalogue.js');
     fs.writeFileSync(cf, fs.readFileSync(cf, 'utf8').replace('memberProblem: () => null, ', ''));
@@ -396,6 +403,10 @@ test('the command line: green exits 0, a mistyped flag runs nothing and exits 2,
   assert.equal(typo.status, 2);
   assert.match(typo.stderr, /^usage: /);
   assert.equal(typo.stdout, '');
+  // A bad flag after a good one is refused too, and nothing is written.
+  const second = run('--write', '--bogus');
+  assert.equal(second.status, 2);
+  assert.equal(second.stdout, '');
   const tree = run('--tree', '1.2.3', '../x.tar.gz', 'a'.repeat(64));
   assert.equal(tree.status, 1);
   assert.match(tree.stderr, /a pin needs/);

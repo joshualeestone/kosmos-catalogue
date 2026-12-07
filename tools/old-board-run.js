@@ -18,7 +18,14 @@ process.env.AGENT_WORKFORCE_DATA = data;
 process.env.HOME = data;
 process.env.USERPROFILE = data;
 
-const out = (o) => { process.stdout.write(JSON.stringify(o) + '\n'); };
+// Written whole before the process ends: process.stdout.write to a pipe is not finished by an exit that follows
+// it at once (on macOS only the first 64 KB arrive), and this line grows with the catalogue.
+const out = (o) => {
+  const b = Buffer.from(JSON.stringify(o) + '\n');
+  for (let at = 0; at < b.length;) {
+    try { at += fs.writeSync(1, b, at); } catch (e) { if (e.code !== 'EAGAIN') throw e; }
+  }
+};
 // What the engine writes to its error output, kept: a refusal's reason is only there.
 const said = [];
 const errWrite = process.stderr.write.bind(process.stderr);
