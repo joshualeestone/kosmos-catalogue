@@ -11,11 +11,12 @@
     "goal": "Every prospect researched, scored and drafted for, with every claim sourced and nothing sent without the person."
   },
   "workflow": {
-    "promise": "A sourced brief, scored business contacts and a draft first email for each prospect you give it, waiting for you to approve and send.",
+    "promise": "A sourced brief, the right people to reach and a draft first email for each prospect you give it, waiting for you to approve and send.",
     "setup": [
       { "key": "business-name", "ask": "What is your company's name?" },
       { "key": "offer", "ask": "In one sentence, what do you sell, to whom, and what result do your customers get?" },
       { "key": "work-folder", "ask": "Which folder on this computer will you put prospect lists, your suppression list and any customer list in?", "help": "The team reads files you put there and the public web. It does not sign in to your customer system, a mailbox or a contact database." },
+      { "key": "contact-source", "ask": "Which contact-data service, if any, may the team use to find business emails?", "help": "Without one it finds names and titles on public pages but rarely an email, and it never guesses one." },
       { "key": "target-titles", "ask": "Which job titles do you want to reach, in order of priority? Add any titles never to contact." },
       { "key": "company-size", "ask": "What size of company fits, by employees or revenue?" },
       { "key": "regions", "ask": "Which countries and regions do you sell into?" },
