@@ -1176,7 +1176,7 @@ test('#10403: every team heading has exactly one icon and colour from the fixed 
   // kosmos#10406 and #10411: exactly the workflow teams written so far carry one; every other team is unchanged.
   assert.deepEqual(catalogue.workflowTeams.map((t) => t.key).sort(),
     ['accounts-payable', 'billing-reconciliation', 'month-end-close', 'sales-lead-generation'],
-    'only the slice D teams carry a workflow');
+    'only the workflow teams written so far carry a workflow');
 });
 
 /* kosmos#10403 (Splinter's catalogue hold, 2026-12-07): boards before the marketplace list "teams" as their Create a
