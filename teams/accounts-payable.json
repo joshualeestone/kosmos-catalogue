@@ -24,7 +24,7 @@
       { "key": "approval-threshold", "ask": "Above what invoice amount must a named person approve it before it is posted?" },
       { "key": "approvers", "ask": "Who approves invoices? List each amount band or cost center and the person, by role and work email.", "help": "The team routes to these people exactly as listed and sends anything outside them back to you." },
       { "key": "non-po-approver", "ask": "Who approves an invoice that has no purchase order?", "asked": "later" },
-      { "key": "duplicate-check", "ask": "Which details make two invoices the same invoice?", "choices": ["Supplier and invoice number", "Supplier, invoice number and amount", "Supplier, amount and invoice date", "Other (say which)"], "asked": "later" },
+      { "key": "duplicate-check", "ask": "Which details make two invoices the same invoice?", "help": "Until answered, the team holds any invoice whose supplier and invoice number match another one.", "choices": ["Supplier and invoice number", "Supplier, invoice number and amount", "Supplier, amount and invoice date", "Other (say which)"], "asked": "later" },
       { "key": "payment-terms", "ask": "Which payment terms do your suppliers use, and do any offer an early-payment discount?", "asked": "later" },
       { "key": "bank-change-check", "ask": "How do you confirm a supplier's change of bank details today, for example a call back to a number you already hold?", "help": "The team never changes bank details. It sends every such request to you with this check named, and records nothing from it.", "asked": "later" },
       { "key": "coding-rules", "ask": "Any default account codes or cost-center rules for coding invoice lines?", "help": "Optional. Without them the team leaves coding blank for you.", "asked": "later", "optional": true }
@@ -37,7 +37,7 @@
       "title": "Payables Lead",
       "name": "Jessica",
       "focus": [
-        "Routes each invoice to the right specialist, tracks its status, and runs a daily sweep of held and past-due items.",
+        "Routes each invoice to the right specialist, tracks its status, runs a daily sweep of held and past-due items, and flags any early-payment discount the terms offer.",
         "Never pays, never posts, and never changes a supplier's details: hands those to the person with the reason.",
         "Writes the one summary the person reads; colleagues report to the lead, not to the person."
       ],
@@ -56,7 +56,7 @@
       "title": "Invoice Intake Clerk",
       "name": "Kenneth",
       "focus": [
-        "Reads each invoice and records its supplier, number, date, lines, tax and total, and flags anything missing or unreadable."
+        "Reads each invoice and records its supplier, number, date, currency, lines, tax and total, and flags anything missing or unreadable."
       ],
       "avatar": {
         "apparentAge": "Early 30s",
@@ -109,7 +109,7 @@
       "name": "Phoenix",
       "focus": [
         "Routes each matched invoice to its approver as set at setup, keeps the approval trail, and prepares the list of approved entries for the person to post.",
-        "Writes a weekly report of exceptions, holds and overrides for the person who reviews controls."
+        "Writes a weekly report of exceptions, holds and overrides for the person."
       ],
       "avatar": {
         "apparentAge": "Mid 30s",
