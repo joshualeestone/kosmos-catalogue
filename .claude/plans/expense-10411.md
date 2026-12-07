@@ -1,6 +1,6 @@
 # expense-10411: Expense Review workflow team (kosmos#10411 batch 2)
 
-Base: catalogue main after #19 (workflow teams published under `workflowTeams`).
+Base: catalogue main after #22 (workflow teams published under `workflowTeams`; #20 emptied AWAITING_PORTRAITS).
 
 ## What
 `teams/expense-review.json`, Money group: the team checks expense claims against each receipt and the written policy, marking each line within policy or needing a look; the person decides every flagged line and every repayment. Members: Calvin (lead) and Blair. Setup: 6 now, 2 later.
