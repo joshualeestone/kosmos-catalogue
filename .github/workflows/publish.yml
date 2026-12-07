@@ -3,14 +3,19 @@
 # the Pages address (a rewrite in chaoskosmos-site's vercel.json, kosmos#4632), so the address
 # Kosmos knows is ours and the host behind it can change without a Kosmos release.
 #
-# Four jobs, so the signing key shares a job with as little code as possible:
+# Five jobs, so the signing key shares a job with as little code as possible:
 #   build   runs the tests and the builder; no key, read-only permissions.
 #   sign    the only job that can read CATALOGUE_SIGNING_KEY (a secret of the catalogue-signing
 #           environment, which only main may use). It runs three actions, each a plain node
 #           action pinned to a commit (checkout, download-artifact, upload-artifact), rebuilds the
 #           catalogue itself and signs it only if it matches the build job's byte for byte.
-#   deploy  hands the signed files to Pages. No key. upload-pages-artifact is a composite action
-#           that calls another action by tag, which is why it lives here and not beside the key.
+#   stage   checks the signed files and uploads them as the Pages artifact. No key.
+#           upload-pages-artifact is a composite action that calls another action by tag, which is
+#           why it lives here and not beside the key.
+#   deploy  hands that artifact to Pages. No key. It is a job of its own, after stage, because
+#           deploy-pages looks the artifact up in the run's artifact list, which can lag a fresh
+#           upload by a second: on 2026-12-07 a lookup half a second after the upload in the same
+#           job missed it twice (kosmos#10417). An artifact from an earlier job has always been listed.
 #   confirm waits until Pages serves the new serial. No key, no permissions.
 name: publish
 on:
@@ -136,19 +141,14 @@ jobs:
           path: dist/
           if-no-files-found: error
 
-  deploy:
+  stage:
     needs: [build, sign]
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       # Every job that can publish re-checks the tip: a re-run of this job alone (GitHub allows it for
-      # 30 days) would otherwise sign or deploy an old run's catalogue.
+      # 30 days) would otherwise stage an old run's catalogue.
       - name: Refuse anything but the tip of main
         run: |
           tip=$(git ls-remote https://github.com/${{ github.repository }} refs/heads/main | cut -f1)
@@ -168,10 +168,29 @@ jobs:
         run: node repo/check-deploy.js dist
         env:
           BUILT_SERIAL: ${{ needs.build.outputs.serial }}
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: dist/
+
+  # Never put the upload back in this job: see stage, above.
+  deploy:
+    needs: stage
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      # Every job that can publish re-checks the tip: a re-run of this job alone (GitHub allows it for
+      # 30 days) would otherwise deploy an old run's catalogue.
+      - name: Refuse anything but the tip of main
+        run: |
+          tip=$(git ls-remote https://github.com/${{ github.repository }} refs/heads/main | cut -f1)
+          if [ "$tip" != "$GITHUB_SHA" ]; then echo "refused: $GITHUB_SHA is not the tip of main ($tip)"; exit 1; fi
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
       - id: deploy
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
 
