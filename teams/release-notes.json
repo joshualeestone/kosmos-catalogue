@@ -17,7 +17,7 @@
       { "key": "changes-folder", "ask": "Which folder will you save each release's changes in?", "help": "Save a commit list, merged pull requests or a ticket export per version, with the version in its name. The team reads only these files and never signs in to your code host or tracker." },
       { "key": "readers", "ask": "Who reads your release notes?", "help": "With no answer, notes are written for people who use the product and do not build it.", "optional": true },
       { "key": "leave-out", "ask": "Which kinds of change should be left out of a note? (A security fix the files show shipped is always included.)", "help": "With no answer, tests, build tools, internal renames, refactoring and dependency updates are left out, each listed in a file beside the note. Security fixes the files show shipped are always included.", "optional": true },
-      { "key": "schedule", "ask": "When should the team write a note?", "choices": ["When I say a release's changes are saved", "Every weekday morning, for new versions"] }
+      { "key": "schedule", "ask": "When should the team write a note?", "choices": ["When I say a release's changes are saved", "Every weekday morning, for versions whose files are all saved"] }
     ]
   },
   "members": [
@@ -52,7 +52,7 @@
       "name": "Leland",
       "focus": [
         "Reads every commit, merged request and ticket saved for a version and lists each with its id, what it changed and whether the setup readers (or with none, users) would notice: yes, no or unclear.",
-        "Lists a change and its revert as cancelled, naming both, in the same version or when the revert comes later; lists two entries for the same change once, when one names the other's id, naming both.",
+        "Lists a change and its revert in one version as cancelled, naming both; a revert of an earlier version's change as yes, a removal; two entries where one names the other's id, once.",
         "Lists a ticket not shown done or closed as not shown shipped, and a done one too when commits or requests were saved for its version and none names its id; marks any entry it cannot read.",
         "Where a title and its description or ticket disagree about what changed, lists both and marks it unclear; never picks one.",
         "Reads each draft against its list and the files, and marks any sentence, date or number neither supports; after two rounds the lead moves what is still marked to the left-out file and says so.",
