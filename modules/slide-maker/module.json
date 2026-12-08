@@ -3,13 +3,13 @@
   "rank": 6,
   "label": "Slide Maker",
   "blurb": "A first deck from your outline",
-  "purpose": "Drop in a rough outline or notes and get a clean first deck that opens in any browser and imports into PowerPoint or Keynote, with only what you wrote on the slides and anything missing marked for you to fill in.",
+  "purpose": "Drop in a rough outline or notes and get a clean first deck that presents in any browser, plus an outline PowerPoint and Keynote can turn into slides, with only what you gave on the slides and every gap marked for you to fill in.",
   "project": {
     "name": "Decks",
     "goal": "Every outline you drop in has a first deck you can present or edit, with nothing on a slide you did not give"
   },
   "agent": {
-    "name": "Frances",
+    "name": "Sylvia",
     "title": "Slide Maker",
     "focus": [
       "Finds the point of your outline and shapes it into short slides with speaker notes",
@@ -19,7 +19,7 @@
       "apparentAge": "early forties",
       "presentation": "woman",
       "heritage": "Nigerian",
-      "hair": "short natural curls",
+      "hair": "short natural curls and small gold earrings",
       "attire": "a mustard yellow blouse with a thin gold necklace",
       "expression": "bright, encouraging smile"
     }
@@ -37,7 +37,7 @@
       {
         "key": "length",
         "ask": "How long should a deck be?",
-        "help": "A rough guide, never a target to pad to. A short outline gets a short deck.",
+        "help": "The most slides a deck gets, never a target to pad to. A short outline gets a short deck, and Sylvia asks before leaving out anything that does not fit.",
         "choices": [
           "Short, about 5 slides",
           "Standard, about 10 slides",
@@ -48,7 +48,7 @@
       {
         "key": "decks-folder",
         "ask": "Which folder should the decks go in?",
-        "help": "A folder inside the project, decks if you leave it blank. Each deck, its outline for PowerPoint and a list of what to fill in go there. Your notes stay where they are.",
+        "help": "A folder inside the project, decks if you leave it blank. Each deck, its outline, a list of what to fill in and Sylvia's records go there. Your notes stay where they are.",
         "optional": true,
         "default": "decks"
       }
