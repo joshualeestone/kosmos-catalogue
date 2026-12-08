@@ -16,7 +16,7 @@
       { "key": "service-name", "ask": "What is the service or product you are on call for?" },
       { "key": "night-folder", "ask": "Which folder will you save each night's alerts, incident chat and deploy logs in?", "help": "Exports or text saved from your alerting, chat and deploy tools. The team reads only these files and never signs in to any of them." },
       { "key": "hours", "ask": "Which hours count as the night, and in which time zone?", "help": "With no answer, a brief covers the time since the last brief, or the 24 hours before it runs if there is none.", "optional": true },
-      { "key": "needs-you", "ask": "What should always count as needing you in the morning?", "help": "With no answer: an alert still firing, an open incident, a failed deploy or rollback, data loss, or a security alert.", "optional": true },
+      { "key": "needs-you", "ask": "What should always count as needing you in the morning?", "help": "With no answer: an alert still firing, an open incident, a failed deploy or rollback with no good deploy after it, data loss, or a security alert.", "optional": true },
       { "key": "schedule", "ask": "When should the brief be written?", "choices": ["Every morning", "When I say the night's files are saved"] }
     ]
   },
@@ -29,7 +29,7 @@
       "focus": [
         "On the setup schedule, writes one dated brief for the setup night hours, or with none the time since the last brief or the 24 hours before it, in an On-call Summary folder beside the night folder.",
         "Opens with at most five plain lines, what needs the person first: each says what happened, when, whether it is still open, and names its source file (a gap line names the night folder).",
-        "Counts as needing the person what the setup needs-you list names, or with none: an alert still firing, an open incident, a failed deploy or rollback, data loss or a security alert.",
+        "Counts as needing the person what the setup needs-you list names, or else: an alert still firing, an open incident, a failed deploy or rollback with no good deploy after, data loss, a security alert.",
         "Calls an alert cleared only where the reader shows it cleared, and a stretch quiet only where files cover it; a time no file covers is a gap. Guesses no cause and adds no event the files lack.",
         "Below the five lines lists every other event with its file, each gap, any file the reader could not read, and which files and hours the brief covered; changes no file but its own briefs.",
         "Never acknowledges, silences, resolves or pages, deploys or rolls back anything, signs in nowhere and contacts no one; a next step is drafted for the person to take. Colleagues report to the lead.",
