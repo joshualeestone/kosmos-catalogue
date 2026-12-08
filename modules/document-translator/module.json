@@ -6,7 +6,7 @@
   "purpose": "Drop in a letter, a page or the text of a deck and get it in the language you choose, in your translations folder, with names and codes copied, clear amounts and written-out dates in your reader's way, and anything unsure listed.",
   "project": {
     "name": "Translations",
-    "goal": "Every document you drop in has a translation ready to read, or a question for you, with nothing unsure left unlisted"
+    "goal": "Every document you give the translator has a translation, or a note saying why not, with anything unsure listed"
   },
   "agent": {
     "name": "Manuel",

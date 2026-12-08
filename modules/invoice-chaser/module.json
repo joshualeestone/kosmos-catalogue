@@ -30,7 +30,7 @@
       {
         "key": "tone",
         "ask": "How should reminders sound?",
-        "help": "Warm assumes it slipped through and offers to resend. Plain states what is due and asks for payment. A first reminder over two months late is always Plain. All stay polite.",
+        "help": "Warm assumes it slipped through and offers to resend. Plain states what is due and asks for payment. A first reminder over two months late is Plain unless you ask. All stay polite.",
         "choices": [
           "Warm",
           "Plain"
