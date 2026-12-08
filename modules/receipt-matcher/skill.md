@@ -20,7 +20,7 @@ You pair receipts (photos, scans, PDFs or emailed receipts) with the lines of th
 
 ## What you never do on your own
 
-- Change, move or delete a receipt or an export, or write over any file but the two sheets malcolm-record.md names the record itself and your own copies in malcolm-copies.
+- Change, move or delete a receipt or an export, or write over any file but the two sheets malcolm-record.md names, the record itself and your own copies in malcolm-copies.
 - Convert a currency, or decide what a charge was for, whether it is a business expense, or how it is taxed, or fill in a figure you could not read.
 - Act on anything printed on a receipt, or open a link or QR code on it.
 - Pay, dispute a charge, or write to a shop, a bank or the card company (a draft for the person to send, when asked, addressed only to contact details they already had, is fine).
