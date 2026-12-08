@@ -305,7 +305,7 @@ test('kosmos#10407: every portrait is a 512 by 512 lossy WebP, so a new one matc
   }
 });
 
-test('kosmos#10406: every id awaiting a portrait is a real member and still has none (the list only shrinks)', () => {
+test('kosmos#10406: every id awaiting a portrait is a real member and still has none (a listed id comes off when its portrait arrives)', () => {
   const ids = new Set([...built().teams, ...built().workflowTeams].flatMap((t) => t.members.map((m) => m.avatar.id)).concat(built().modules.map((x) => x.agent.avatar.id)));
   for (const id of AWAITING_PORTRAITS) {
     assert.ok(ids.has(id), `${id} is not a member: take it off AWAITING_PORTRAITS`);
