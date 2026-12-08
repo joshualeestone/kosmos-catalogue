@@ -22,7 +22,8 @@
  *   node tools/old-board.js --pins     is production newer than the newest pin? (a warning for 3 days, then red)
  *   node tools/old-board.js --add-pin  pin the release production serves now, and write its shown file (only its)
  *
- * A check that could not run an engine fails. Nothing here passes by skipping.
+ * A check that could not run an engine fails. Nothing here passes by skipping; only the --pins watch, which asks
+ * no engine, warns when it cannot read what production serves.
  */
 const fs = require('node:fs');
 const os = require('node:os');
@@ -51,6 +52,7 @@ function pins(p = JSON.parse(fs.readFileSync(PINS_FILE, 'utf8'))) {
   if (!/^https:\/\//.test(p.base) && !/^http:\/\/127\.0\.0\.1:\d+$/.test(p.base)) throw new Error('old-boards.json: base must be an https address');
   if (new Set(p.engines.map((e) => e && e.version)).size !== p.engines.length) throw new Error('old-boards.json names one version twice');
   for (const e of p.engines) { const why = pinProblem(e); if (why) throw new Error('old-boards.json: ' + why); }
+  for (const e of p.engines) if (e.rolling !== undefined && e.rolling !== true) throw new Error(`old-boards.json: ${e.version}: rolling is either true or absent`);
   // notAsked: releases this check is KNOWN not to be able to ask yet, each with its reason. See pinVerdict.
   if (p.notAsked !== undefined) {
     if (!Array.isArray(p.notAsked)) throw new Error('old-boards.json: notAsked must be a list');
@@ -282,6 +284,7 @@ async function check({ text = builtText(), write = false, shownDir = SHOWN_DIR, 
 const POINTER = 'latest.json';
 const GRACE_DAYS = 3;
 const ADD_PIN = 'node tools/old-board.js --add-pin';
+const ROLLING_KEPT = 2;   // pins added by --add-pin that are kept: production, and the release before it
 
 function versionKey(v) { return String(v).split('.').map(Number); }
 function newer(a, b) { const x = versionKey(a), y = versionKey(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; }
@@ -326,7 +329,8 @@ function pinVerdict(p, prod, now = Date.now()) {
   if (prod.unreadable) return { level: 'warning', lines: [`old-board pins NOT CHECKED: ${prod.unreadable}`, `The newest pin is ${newest}; whether production has moved past it is unknown.`] };
   if (!newer(prod.version, newest)) return { level: 'ok', lines: [`old-board pins are current: production serves ${prod.version}, the newest pin is ${newest}`] };
   const says = `Production serves ${prod.version} and the newest pinned engine is ${newest}, so the boards most people run are not asked.`;
-  const fix = `Add the pin with one command, then commit old-boards.json and old-board/: ${ADD_PIN}`;
+  const fix = `Add the pin with one command, ON MAIN and in a pull request of its own, then commit old-boards.json and old-board/: ${ADD_PIN}`;
+  const mine = 'If main already has that pin, bring main into your branch: a re-run alone reads the same old files.';
   // The way out when the command itself fails: a reviewed entry in old-boards.json. Without it the red could not
   // be cleared by any pull request, the one that repairs the check included.
   const known = (p.notAsked || []).find((n) => n.version === prod.version);
@@ -338,7 +342,7 @@ function pinVerdict(p, prod, now = Date.now()) {
   const redAt = new Date(prod.builtAt + GRACE_DAYS * 86400000).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
   const age = `${prod.version} was built ${days < 1 ? 'less than a day' : Math.floor(days) + (Math.floor(days) === 1 ? ' day' : ' days')} ago`;
   if (days < GRACE_DAYS) return { level: 'warning', lines: [says, `${age}; this turns red ${GRACE_DAYS} days after its build, at ${redAt}.`, fix] };
-  return { level: 'red', lines: [says, `${age}, past the ${GRACE_DAYS} days allowed.`, fix, stuck] };
+  return { level: 'red', lines: [says, `${age}, past the ${GRACE_DAYS} days allowed.`, fix, mine, stuck] };
 }
 
 /** Reads production and gives the verdict; a pointer that cannot be read is a warning, never a throw. */
@@ -351,11 +355,15 @@ async function pinCheck({ from = pins(), now = Date.now() } = {}) {
 /** Pins the release production serves now, and writes THAT engine's shown file and no other.
  *  In order, and each step refuses before anything is written:
  *  1. production must be newer than the newest pin (a rollback is never pinned);
- *  2. the check must be green for the pins already there, so the new listing is not taken from a checkout that
- *     holds an undeclared change;
+ *  2. the check must be green for the pins already there. That is all it can know about the checkout: a change
+ *     that only the NEW release would list is not seen, which is why the command is run on main;
  *  3. the release is downloaded, verified against the pointer's sha256, and its tree hash measured;
  *  4. the new engine must list this build and be able to make every team it lists.
  *  Then the shown file, then old-boards.json; if that last write fails the shown file is taken back.
+ *  The pins do not grow without end: a pin this command adds is marked rolling, and it keeps the new one and the
+ *  one before it (production, and the release most boards are still leaving). Older rolling pins go, with their
+ *  shown files. A pin written by hand (no rolling mark: the oldest askable release, the last before the
+ *  marketplace) is never removed.
  *  What it trusts is the served pointer, as every installed board's updater does. The release's code is run here
  *  the way the check runs any pinned engine: in a scratch folder, with none of this account's environment. */
 async function addPin({ from = pins(), file = PINS_FILE, shownDir = SHOWN_DIR, text, cache = cacheDir() } = {}) {
@@ -369,12 +377,16 @@ async function addPin({ from = pins(), file = PINS_FILE, shownDir = SHOWN_DIR, t
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'old-board-pin-'));
   let tree;
   try { tree = await fetchInto(prod, from.base, tmp); } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
-  const pin = { version: prod.version, artifact: prod.artifact, sha256: prod.sha256, tree, why: `production served it when it was pinned (${new Date().toISOString().slice(0, 10)})` };
+  const pin = { version: prod.version, artifact: prod.artifact, sha256: prod.sha256, tree, rolling: true, why: `production served it when it was pinned (${new Date().toISOString().slice(0, 10)})` };
+  // Of the rolling pins already there, the newest stays (the release before this one); the rest go.
+  const rolled = from.engines.filter((e) => e.rolling === true).sort((a, b) => (newer(a.version, b.version) ? -1 : 1));
+  const gone = rolled.slice(ROLLING_KEPT - 1);
+  const dropped = (from.notAsked || []).filter((n) => !newer(n.version, pin.version));
   // Only what is newer than the new pin stays in notAsked: the pinned release itself can now be asked, and an
   // older entry (production moved past a release that never could be) would be refused by pins() as dead.
   const notAsked = (from.notAsked || []).filter((n) => newer(n.version, pin.version));
   const { notAsked: _was, ...rest } = from;
-  const next = pins({ ...rest, engines: [...from.engines, pin], ...(notAsked.length ? { notAsked } : {}) });
+  const next = pins({ ...rest, engines: [...from.engines.filter((e) => !gone.includes(e)), pin], ...(notAsked.length ? { notAsked } : {}) });
   const now = shownBy(await ensureEngine(pin, from.base, cache), text);
   if (now.unmakeable.length) throw new Error(`${pin.version} lists a team it could not make: ` + now.unmakeable.join('; '));
   const shown = shownFile(pin.version, shownDir);
@@ -386,9 +398,13 @@ async function addPin({ from = pins(), file = PINS_FILE, shownDir = SHOWN_DIR, t
   put(shown, format(now));
   try { put(file, JSON.stringify(next, null, 2) + '\n'); }
   catch (e) { if (had === null) fs.rmSync(shown, { force: true }); else fs.writeFileSync(shown, had); throw e; }
+  // Last, and only once the pins file no longer names them: the shown files of the pins that went.
+  for (const e of gone) fs.rmSync(shownFile(e.version, shownDir), { force: true });
   return [`pinned ${pin.version} (${pin.artifact})`,
     `${pin.version}: wrote ${path.relative(REPO, shown)} (${now.teams.length} teams, ${now.roles.length} roles)`,
-    'Commit old-boards.json and that file. Read it in review: it is what that release lists today.'];
+    ...gone.map((e) => `${e.version}: no longer pinned (the two newest pins added this way are kept); removed ${path.relative(REPO, shownFile(e.version, shownDir))}`),
+    ...dropped.map((n) => `${n.version}: taken out of notAsked${n.version === pin.version ? '' : ' (production moved past it; it was never asked)'}`),
+    'Commit old-boards.json and old-board/. Read the new file in review: it is what that release lists today.'];
 }
 
 /** The --pins command: prints the verdict and returns the exit code, 1 only for red. Whatever goes wrong in
@@ -406,7 +422,8 @@ async function pinsCommand({ load = pins, now = Date.now(), out = (t) => process
 }
 
 if (require.main === module && process.argv.length === 3 && process.argv[2] === '--pins') {
-  pinsCommand().then((code) => { process.exitCode = code; });
+  // A failure to PRINT (a closed pipe) is not a stale pin: it must not turn somebody's run red.
+  pinsCommand().then((code) => { process.exitCode = code; }, () => {});
 } else if (require.main === module && process.argv.length === 3 && process.argv[2] === '--add-pin') {
   addPin().then((lines) => { process.stdout.write(lines.join('\n') + '\n'); },
     (e) => { process.stderr.write('no pin added: ' + String(e && e.message || e) + '\n'); process.exitCode = 1; });
@@ -434,4 +451,4 @@ if (require.main === module && process.argv.length === 3 && process.argv[2] === 
 }
 
 module.exports = { pins, pinProblem, cacheDir, verify, treeHash, cachedIsGood, download, fetchInto, ensureEngine, shownBy, format, differences, shownFile, builtText, check,
-  GRACE_DAYS, production, pinVerdict, pinCheck, pinsCommand, addPin };
+  GRACE_DAYS, ROLLING_KEPT, production, pinVerdict, pinCheck, pinsCommand, addPin };

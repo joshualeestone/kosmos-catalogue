@@ -452,6 +452,9 @@ test('pin watch: current is ok; newer is a warning for 3 days from the release\'
   // It covers that version only: the next release is red again.
   assert.equal(ob.pinVerdict({ ...P2, notAsked: [{ version: '0.8.52', why: 'its engine has no team listing module' }] }, { version: '0.8.53', builtAt: NOW - 30 * DAY }, NOW).level, 'red');
   assert.ok(late.lines.some((l) => l.includes('under notAsked in old-boards.json')));
+  // Both say where to run it; the red also says what to do when main already has the pin.
+  assert.ok(fresh.lines.some((l) => l.includes('ON MAIN')) && late.lines.some((l) => l.includes('ON MAIN')));
+  assert.ok(late.lines.some((l) => l.includes('bring main into your branch')), late.lines.join('\n'));
   // Versions compare as numbers, not as text: 0.8.100 is newer than 0.8.51, 0.10.0 newer than 0.9.9.
   assert.equal(v({ version: '0.8.100', builtAt: NOW - 9 * DAY }).level, 'red');
   assert.equal(ob.pinVerdict({ engines: [{ version: '0.9.9' }, { version: '0.7.16' }] }, { version: '0.10.0', builtAt: NOW - 9 * DAY }, NOW).level, 'red');
@@ -513,7 +516,7 @@ test('--add-pin pins what production serves from its own bytes and writes only i
     // Stand-in releases whose engine lists one team named after its version; 4.0.0's engine cannot be asked, and
     // 5.0.0's lists a team it cannot make.
     const files = {}; const made = {};
-    for (const version of ['1.0.0', '2.0.0', '3.0.0', '4.0.0', '5.0.0']) {
+    for (const version of ['1.0.0', '2.0.0', '3.0.0', '4.0.0', '5.0.0', '6.0.0']) {
       const src = path.join(work, 'src-' + version);
       fs.mkdirSync(path.join(src, 'app', 'engine'), { recursive: true });
       fs.writeFileSync(path.join(src, 'app', 'package.json'), JSON.stringify({ version }));
@@ -551,7 +554,7 @@ test('--add-pin pins what production serves from its own bytes and writes only i
     assert.equal(good.lines[0], 'pinned 3.0.0 (kosmos-3.0.0-arm64.tar.gz)');
     const after = ob.pins(JSON.parse(fs.readFileSync(good.pinsFile, 'utf8')));
     assert.deepEqual(after.engines.map((e) => e.version), ['1.0.0', '2.0.0', '3.0.0']);
-    assert.deepEqual({ ...after.engines[2], why: '' }, { ...made['3.0.0'], why: '' });
+    assert.deepEqual({ ...after.engines[2], why: '' }, { ...made['3.0.0'], rolling: true, why: '' });
     assert.deepEqual(fs.readdirSync(good.shownDir).sort(), ['shown-1.0.0.json', 'shown-2.0.0.json', 'shown-3.0.0.json']);
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(good.shownDir, 'shown-3.0.0.json'), 'utf8')).teams, [{ key: 'team-of-3.0.0', kind: 'business', group: null }]);
 
@@ -560,6 +563,25 @@ test('--add-pin pins what production serves from its own bytes and writes only i
     const kept = await attempt('kept', pointerTo('3.0.0'), { before: ({ shownDir }) => fs.appendFileSync(path.join(shownDir, 'shown-1.0.0.json'), '\n\n') });
     assert.ifError(kept.error);
     assert.ok(fs.readFileSync(path.join(kept.shownDir, 'shown-1.0.0.json'), 'utf8').endsWith('\n\n'), '--add-pin rewrote an older engine\'s shown file');
+
+    // The pins do not grow: of the pins added this way, the new one and the one before it stay, older ones go
+    // with their shown files; a pin written by hand (1.0.0, no rolling mark) is never removed.
+    {
+      const roll = (v) => ({ ...made[v], rolling: true });
+      const h = await releaseHost({ ...files, 'latest.json': pointerTo('6.0.0') });
+      try {
+        const pinsFile = path.join(work, 'roll.json'), shownDir = path.join(work, 'roll-shown'), cache = path.join(work, 'cache');
+        const from = { about: 'x', base: h.base, engines: [made['1.0.0'], roll('2.0.0'), roll('3.0.0')] };
+        await ob.check({ text: TEXT, write: true, shownDir, cache, from });
+        const lines = await ob.addPin({ from, file: pinsFile, shownDir, cache, text: TEXT });
+        const now = JSON.parse(fs.readFileSync(pinsFile, 'utf8'));
+        assert.deepEqual(now.engines.map((e) => [e.version, e.rolling === true]), [['1.0.0', false], ['3.0.0', true], ['6.0.0', true]]);
+        assert.deepEqual(fs.readdirSync(shownDir).sort(), ['shown-1.0.0.json', 'shown-3.0.0.json', 'shown-6.0.0.json']);
+        assert.ok(lines.some((l) => l.startsWith('2.0.0: no longer pinned')), lines.join('\n'));
+        assert.ok((await ob.check({ text: TEXT, shownDir, cache, from: ob.pins(now) })).ok);
+      } finally { h.close(); }
+    }
+    assert.equal(ob.ROLLING_KEPT, 2);
 
     // Already pinned: nothing to add, nothing written.
     const again = await attempt('again', pointerTo('3.0.0'), { pinned: ['3.0.0'] });
@@ -646,6 +668,21 @@ test('the --pins command: exit 1 only for red, an annotation in Actions, and a w
   const broken = await run({}, { load: () => { throw new Error('old-boards.json names one version twice'); } });
   assert.equal(broken.code, 0);
   assert.match(broken.said, /old-board pins NOT CHECKED: old-boards\.json names one version twice/);
+  // Left to itself the command reads GITHUB_ACTIONS: the annotation is the only signal in the warning days.
+  {
+    const h = await releaseHost({ 'latest.json': JSON.stringify(pointer), 'm.json': built(1) });
+    try {
+      const was = process.env.GITHUB_ACTIONS;
+      try {
+        for (const [set, want] of [['true', true], [undefined, false]]) {
+          if (set === undefined) delete process.env.GITHUB_ACTIONS; else process.env.GITHUB_ACTIONS = set;
+          let said = '';
+          await ob.pinsCommand({ load: () => ({ base: h.base, engines: P2.engines }), now: NOW, out: (t) => { said += t; } });
+          assert.equal(said.startsWith('::warning '), want, String(set));
+        }
+      } finally { if (was === undefined) delete process.env.GITHUB_ACTIONS; else process.env.GITHUB_ACTIONS = was; }
+    } finally { h.close(); }
+  }
   // Text quoted into the log stays on one line, and a percent sign is escaped in the annotation only.
   const odd = await run({}, { load: () => { throw new Error('100% wrong\r\n::error::a line of its own'); } });
   assert.equal(odd.code, 0);
@@ -653,7 +690,9 @@ test('the --pins command: exit 1 only for red, an annotation in Actions, and a w
   // The command line hands that code to the process, and the test workflow runs it last, also after a failed
   // step; the publish workflow does not run it. Read from the files: a spawned --pins would read the live pointer.
   const read = (...f) => fs.readFileSync(path.join(__dirname, '..', ...f), 'utf8');
-  assert.match(read('tools', 'old-board.js'), /\nif \(require\.main === module && process\.argv\.length === 3 && process\.argv\[2\] === '--pins'\) \{\s*pinsCommand\(\)\.then\(\(code\) => \{\s*process\.exitCode = code;\s*\}\);/);
+  assert.match(read('tools', 'old-board.js'), /\nif \(require\.main === module && process\.argv\.length === 3 && process\.argv\[2\] === '--pins'\) \{\s*(\/\/[^\n]*\n\s*)*pinsCommand\(\)\.then\(\(code\) => \{\s*process\.exitCode = code;\s*\}, \(\) => \{\}\);/);
+  // A refused --add-pin exits 1.
+  assert.match(read('tools', 'old-board.js'), /process\.argv\[2\] === '--add-pin'\) \{\s*addPin\(\)\.then\([^\n]*\n\s*\(e\) => \{ process\.stderr\.write\('no pin added: '[^\n]*process\.exitCode = 1; \}\);/);
   assert.match(read('.github', 'workflows', 'test.yml'), /\n      - if: \$\{\{ !cancelled\(\) \}\}\r?\n        run: node tools\/old-board\.js --pins\s*$/);   // the job's LAST step
   assert.equal(read('.github', 'workflows', 'publish.yml').includes('--pins'), false);
   // --pins takes no other argument (no network is touched to say so).
@@ -666,6 +705,9 @@ test('the release host must be https; only this computer, by address and port, m
   for (const base of ['http://installkosmos.com/dist', 'http://127.0.0.1', 'http://127.0.0.1:80/dist', 'http://127.1.2.3:80', 'http://127.0.0.1:80.example.com', 'http://localhost:80', 'ftp://127.0.0.1:80'])
     assert.throws(() => ob.pins({ ...real, base }), /base must be an https address/, base);
   assert.doesNotThrow(() => ob.pins({ ...real, base: 'http://127.0.0.1:8123' }));
+  // rolling is true or absent, and the pins written by hand carry no such mark.
+  assert.ok(real.engines.filter((e) => ['0.7.16', '0.8.51'].includes(e.version)).every((e) => e.rolling === undefined));
+  assert.throws(() => ob.pins({ ...real, engines: [real.engines[0], { ...real.engines[1], rolling: 'yes' }] }), /rolling is either true or absent/);
   // notAsked: a list of { version, why }, the why a real sentence, and never a version that is pinned.
   const why = 'its engine cannot be driven by the runner';
   assert.doesNotThrow(() => ob.pins({ ...real, notAsked: [{ version: '9.9.9', why }] }));
