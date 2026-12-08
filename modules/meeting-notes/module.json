@@ -30,7 +30,7 @@
       {
         "key": "note-style",
         "ask": "How should each note read?",
-        "help": "Short bullets suit most calls. A full recap keeps more of the discussion. Action-only gives just the to-dos and decisions.",
+        "help": "Short bullets suit most calls. A full recap also keeps the discussion. Action-only gives the decisions and to-dos, with open questions at the end.",
         "choices": [
           "Short bullets",
           "Full recap",
