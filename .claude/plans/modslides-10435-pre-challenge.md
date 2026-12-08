@@ -2,10 +2,10 @@
 pre_challenge: true
 method: challenge-loop
 branch: modslides-10435
-diff_hash: 157a3ba4259b21e0a181737ecb427a9a87b984601b0c4362904161cdd1e4da25
+diff_hash: a1edc71e51924296e36cbeebd13ae2c72949939892a518d6e90edd54c9477d59
 validation: passed
 subdir_audit: passed
-timestamp: 2026-12-08T05:16:05Z
+timestamp: 2026-12-08T06:01:22Z
 iterations: 8
 converged: false
 ---
@@ -68,3 +68,14 @@ converged: false
 - [WARNING] Notes:, Say:, Talk track: headings --> FIXED: into that slide's notes
 - [NIT] Windows tools, right-to-left languages, unnamed dropped files --> DEFERRED: unreadable or unsupported cases are listed, never guessed
 - Trial 9: a Japanese outline named 提案.txt became deck-2026-12-07.html; Say: and Talk track: went to the notes; postMessage used; the #notes page rendered every slide's notes; the reply said not to hand over the HTML file
+
+#### Follow-up rounds on the round-8 fixes (Baron's hold, kosmos-catalogue#56)
+**Reviewer models:** sonnet, opus, sonnet, opus, sonnet, opus, sonnet. Each round read only the latest fix commit, blind.
+- [WARNING] fallback link untold, print rules, naming collisions, promise wording, web check loose --> FIXED, trial 10 and a browser check
+- [WARNING] naming order, notes window against #notes page, message over the slide, promise read two ways, web exception --> FIXED, trial 11 and a browser check
+- [WARNING] promise against worked-out figures, Notes to self read two ways, letter placement, message fading, links the person gave --> FIXED, trial 12 and a browser check
+- [WARNING] web fonts and style sheets missed, letter against -2 and -outline --> FIXED, trial 13
+- [WARNING] a bare src read as banning embedded pictures, the person's link window, SVG references --> FIXED: one rule, no web address in the file except the person's link, trial 14
+- [WARNING] a picture as another file, a typed website --> FIXED: nothing reaches outside the file, trial 15
+- [WARNING] the person's link not named as an exception, an address without its prefix --> FIXED, trial 16
+- Last round: no blocker, no warning; four nits (plain prefix, a trailing full stop, escaping inside the link, noopener), none taken: trial 16 already escaped the ampersand and set noopener.
