@@ -25,7 +25,7 @@
     }
   },
   "workflow": {
-    "promise": "Drop in an outline and get a first deck to present or edit, with only what you wrote and every gap marked.",
+    "promise": "Drop in an outline and get a first deck to present, or take into PowerPoint or Keynote, with only what you gave and every gap marked.",
     "setup": [
       {
         "key": "audience",
@@ -37,7 +37,7 @@
       {
         "key": "length",
         "ask": "How long should a deck be?",
-        "help": "The most slides a deck gets, the first included, never a target to pad to. Sylvia lists anything that did not fit and asks before making a longer deck.",
+        "help": "The most slides a deck gets, its first slide counted, never a target to pad to. Sylvia lists anything that did not fit and asks before making a longer deck.",
         "choices": [
           "Short, up to 5 slides",
           "Standard, up to 10 slides",
