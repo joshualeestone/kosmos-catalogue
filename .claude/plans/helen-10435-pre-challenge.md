@@ -2,7 +2,7 @@
 pre_challenge: true
 method: challenge-loop
 branch: helen-10435
-diff_hash: PENDING
+diff_hash: 8d6f71496bd86a01b142f356a456fe3f46704703ad4c8086a88435a690b2f036
 validation: focused (node --test test/: 165 pass 0 fail at fc6a5ae780; node build.js --check ok, 2 modules)
 subdir_audit: n/a
 timestamp: 2026-12-08T02:12:55Z
