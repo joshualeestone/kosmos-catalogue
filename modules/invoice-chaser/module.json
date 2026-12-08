@@ -3,7 +3,7 @@
   "rank": 7,
   "label": "Invoice Chaser",
   "blurb": "Polite payment reminders, ready for you to send",
-  "purpose": "Keep a list of the invoices your customers still owe, and each time you check in get a polite reminder drafted for anything late, in your tone, for you to read and send yourself, up to three per invoice.",
+  "purpose": "Keep a list of the invoices your customers still owe, and each time you check in get a polite reminder drafted for anything overdue by the days you choose, in your tone, for you to read and send yourself, up to three per invoice.",
   "project": {
     "name": "Payments due",
     "goal": "Every unpaid invoice has a next step: a reminder drafted for you to send, a reply to read, or a note that it is paid"
@@ -25,7 +25,7 @@
     }
   },
   "workflow": {
-    "promise": "Tell me what you are owed and, each time you check in, get a polite reminder drafted for anything late, ready for you to send.",
+    "promise": "Tell me what you are owed and, each time you check in, get a polite reminder drafted for anything overdue, ready for you to send.",
     "setup": [
       {
         "key": "tone",
