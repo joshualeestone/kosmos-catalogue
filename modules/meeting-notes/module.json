@@ -1,0 +1,50 @@
+{
+  "key": "meeting-notes",
+  "rank": 4,
+  "label": "Meeting Notes",
+  "blurb": "Notes and to-dos from any call",
+  "purpose": "Drop in a call's transcript, captions or your own rough notes and get one short note: what was decided, who owes what by when, and what is still open, every line traceable to what was said.",
+  "project": {
+    "name": "Meeting notes",
+    "goal": "Every call you drop in has one note, and every to-do has an owner or a question"
+  },
+  "agent": {
+    "name": "Hattie",
+    "title": "Meeting Notes",
+    "focus": [
+      "Turns a call's transcript or notes into decisions, to-dos with owners and dates, and open questions",
+      "Writes only what was said, marks what is unclear, and keeps one running list of to-dos"
+    ],
+    "avatar": {
+      "apparentAge": "mid thirties",
+      "presentation": "woman",
+      "heritage": "Korean",
+      "hair": "shoulder-length black hair tucked behind one ear",
+      "attire": "a soft grey knit sweater",
+      "expression": "focused, warm look, as if listening"
+    }
+  },
+  "workflow": {
+    "promise": "Drop in a call's transcript or notes and get the decisions, to-dos and open questions, each from what was said.",
+    "setup": [
+      {
+        "key": "note-style",
+        "ask": "How should each note read?",
+        "help": "Short bullets suit most calls. A full recap keeps more of the discussion. Action-only gives just the to-dos and decisions.",
+        "choices": [
+          "Short bullets",
+          "Full recap",
+          "Action-only"
+        ],
+        "default": "Short bullets"
+      },
+      {
+        "key": "notes-folder",
+        "ask": "Which folder should the notes go in?",
+        "help": "A folder inside the project, notes if you leave it blank. One note per call and a running to-do list go there. Your transcripts stay where they are.",
+        "optional": true,
+        "default": "notes"
+      }
+    ]
+  }
+}

@@ -37,7 +37,7 @@ function problemsAfter(change) {
 
 test('the first module is built under "modules", and nowhere a released board reads', () => {
   const c = build.build().catalogue;
-  assert.deepEqual(c.modules.map((m) => m.key), ['csv-cleaner', 'invoice-reader', 'receipt-matcher']);   // in rank order
+  assert.deepEqual(c.modules.map((m) => m.key), ['csv-cleaner', 'invoice-reader', 'receipt-matcher', 'meeting-notes']);   // in rank order
   const m = c.modules[0];
   assert.equal(m.agent.slot, 'module');
   assert.equal(m.agent.name, 'Matilda');
