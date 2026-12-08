@@ -30,7 +30,7 @@
       {
         "key": "note-style",
         "ask": "How should each note read?",
-        "help": "Short bullets: decisions, to-dos and open questions, one line each. Full recap also keeps the discussion. Action-only: decisions and to-dos, the rest listed for you.",
+        "help": "Short bullets: decisions, to-dos and open questions, one line each. Full recap also keeps the discussion. Action-only: decisions and to-dos, open questions listed for you.",
         "choices": [
           "Short bullets",
           "Full recap",
