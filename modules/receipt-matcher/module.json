@@ -6,7 +6,7 @@
   "purpose": "Drop in your receipts and a card or bank export and see which receipt goes with which charge, what each pairing rests on, and what is still open or waiting on a receipt.",
   "project": {
     "name": "Receipts",
-    "goal": "Every charge and receipt paired, or marked open, pending, waiting, or settled by your answer"
+    "goal": "Every receipt and charge paired, or waiting on one clear answer from you"
   },
   "agent": {
     "name": "Malcolm",
@@ -29,8 +29,8 @@
     "setup": [
       {
         "key": "day-window",
-        "ask": "How many days apart can a receipt and its card charge be?",
-        "help": "Card lines usually show the day you paid, give or take a day or two. A wider window pairs more, but may pair the wrong charge.",
+        "ask": "How many days apart can a receipt and its card or bank charge be?",
+        "help": "Card lines usually show the day you paid, give or take a day or two. A wider window finds more pairs but may leave more for you to sort out.",
         "choices": [
           "Same day only",
           "Up to 3 days",
