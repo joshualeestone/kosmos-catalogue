@@ -472,6 +472,8 @@ function build(src = {}) {
     const skill = m.skill && typeof m.skill === 'object' ? compileRole(m.skill, true, `modules/${k}/skill`) : null;
     // Reached only by an in-memory modulesSource: from disk, lib/source.js leaves out a module whose skill.md is missing or unreadable.
     if (!skill) { problems.push(`modules/${k}: skill.md is missing or unreadable`); continue; }
+    // A caution is the role picker's warning line; a module's skill is never in the picker (review 4).
+    if (m.skill.caution !== undefined) problems.push(`modules/${k}/skill.md: has a caution line; a module's skill takes none`);
     // No team caution: it is about a lead and the team it briefs, and a module is one agent with no lead.
     const entry = { key: k, rank: m.rank, label: m.label, blurb: m.blurb, purpose: m.purpose, project: m.project,
       agent: { slot: 'module', title: a.title, name: a.name, focus: a.focus, avatar: av }, skill };
