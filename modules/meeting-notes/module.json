@@ -2,11 +2,11 @@
   "key": "meeting-notes",
   "rank": 4,
   "label": "Meeting Notes",
-  "blurb": "Notes and to-dos from any call",
+  "blurb": "Notes and to-dos from a call's transcript",
   "purpose": "Drop in a call's transcript, captions or your own rough notes and get one short note: what was decided, who owes what by when, and what is still open, every line traceable to what was said.",
   "project": {
     "name": "Meeting notes",
-    "goal": "Every call you drop in has one note, and every to-do has an owner or a question"
+    "goal": "Every call you drop in has one note, and every to-do an owner or a question for you"
   },
   "agent": {
     "name": "Hattie",
