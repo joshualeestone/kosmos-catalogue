@@ -130,7 +130,8 @@ production pointer and compares its version with the newest pin.
 - Production is newer: a warning for 3 days, then red. The 3 days count from the release's own build time (its
   manifest's `built.at`), the only date a release carries; the host does not say when it was promoted.
 - The pointer cannot be read: a warning that says the pins were not checked. Never a pass, never red.
-- Production is newer but its build time cannot be read (or is in the future): it stays a warning.
+- Production is newer but its build time cannot be read (or is in the future): it stays a warning, says why, and
+  never turns red by itself.
 - Either way it prints the one command that fixes it:
 
 ```
@@ -140,9 +141,20 @@ node tools/old-board.js --add-pin   # pins what production serves now and writes
 `--add-pin` refuses unless production is newer than the newest pin and the check is green for the engines already
 pinned, so run it on main. It downloads that release, checks it against the pointer's sha256, measures its tree
 hash, asks it what it lists, then writes `old-board/shown-<version>.json` for that release only and appends the pin
-to `old-boards.json`. Read the new file in review: it is what the release lists today. If `--add-pin` fails
-because the new release cannot be asked, the check needs a change, not a pin: say so on kosmos#10418. Never remove 0.8.51, the last release from before the marketplace. The watch is not part
-of `publish.yml`: a stale pin must never hold back a publish.
+to `old-boards.json`. Read the new file in review: it is what the release lists today.
+
+If `--add-pin` fails because the new release cannot be asked, the check needs a change, not a pin. So that the red
+does not hold every pull request meanwhile (the repair included), record the release in `old-boards.json`:
+
+```
+"notAsked": [{ "version": "0.9.0", "why": "its engine has no team listing module the runner can call" }]
+```
+
+That makes the watch a warning for that version only, and the warning says boards on it are not covered.
+`--add-pin` takes the entry out when the release is pinned.
+
+Never remove 0.8.51, the last release from before the marketplace. The watch is not part of `publish.yml`: a
+stale pin must never hold back a publish.
 
 The engines are kept under `~/.cache/kosmos-catalogue-old-boards` and re-hashed against the pinned tree hash on
 every use, so nothing in that folder can pass as an engine. The first run needs the network (one download of

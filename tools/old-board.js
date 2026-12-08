@@ -51,6 +51,14 @@ function pins(p = JSON.parse(fs.readFileSync(PINS_FILE, 'utf8'))) {
   if (!/^https:\/\//.test(p.base) && !/^http:\/\/127\.0\.0\.1:\d+$/.test(p.base)) throw new Error('old-boards.json: base must be an https address');
   if (new Set(p.engines.map((e) => e && e.version)).size !== p.engines.length) throw new Error('old-boards.json names one version twice');
   for (const e of p.engines) { const why = pinProblem(e); if (why) throw new Error('old-boards.json: ' + why); }
+  // notAsked: releases this check is KNOWN not to be able to ask yet, each with its reason. See pinVerdict.
+  if (p.notAsked !== undefined) {
+    if (!Array.isArray(p.notAsked)) throw new Error('old-boards.json: notAsked must be a list');
+    for (const n of p.notAsked) {
+      if (!n || !/^\d+\.\d+\.\d+$/.test(String(n.version)) || typeof n.why !== 'string' || n.why.trim().length < 20) throw new Error('old-boards.json: each notAsked entry needs a version and a why of at least 20 characters');
+      if (p.engines.some((e) => e.version === n.version)) throw new Error(`old-boards.json: ${n.version} is pinned and also listed in notAsked`);
+    }
+  }
   return p;
 }
 
@@ -288,17 +296,19 @@ async function production(base) {
   const p = await readJson(root + POINTER, 'the production pointer');
   const why = pinProblem({ version: p && p.version, artifact: p && p.artifact, sha256: p && p.sha256 }, { tree: false });
   if (why) throw new Error('the production pointer is not one this check can read: ' + why);
-  let builtAt = null;
+  let builtAt = null, noDate = 'the pointer names no manifest';
   if (typeof p.manifest === 'string' && /^[A-Za-z0-9._-]+\.json$/.test(p.manifest)) {
     try {
       const m = await readJson(root + p.manifest, 'the release manifest');
       // A full UTC instant only: Date.parse alone reads "2026" or "12" as a date, and a time with no zone as local.
       const said = m && m.built && m.built.at;
       const at = typeof said === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/.test(said) ? Date.parse(said) : NaN;
-      if (m && m.version === p.version && m.sha256 === p.sha256 && Number.isFinite(at)) builtAt = at;
-    } catch { /* the date stays unknown, which is a warning and never a red */ }
+      if (!m || m.version !== p.version || m.sha256 !== p.sha256) noDate = `${p.manifest} is not the manifest of the release the pointer names`;
+      else if (!Number.isFinite(at)) noDate = `${p.manifest} gives no build time this check can read (built.at)`;
+      else builtAt = at;
+    } catch (e) { noDate = String(e && e.message || e); /* the date stays unknown: a warning, never a red */ }
   }
-  return { version: p.version, artifact: p.artifact, sha256: p.sha256, builtAt };
+  return { version: p.version, artifact: p.artifact, sha256: p.sha256, builtAt, noDate: builtAt === null ? noDate : null };
 }
 
 /** The verdict on the pins, as { level: 'ok' | 'warning' | 'red', lines }. Pure: prod is production()'s answer, or
@@ -313,9 +323,13 @@ function pinVerdict(p, prod, now = Date.now()) {
   if (!newer(prod.version, newest)) return { level: 'ok', lines: [`old-board pins are current: production serves ${prod.version}, the newest pin is ${newest}`] };
   const says = `Production serves ${prod.version} and the newest pinned engine is ${newest}, so the boards most people run are not asked.`;
   const fix = `Add the pin with one command, then commit old-boards.json and old-board/: ${ADD_PIN}`;
-  const stuck = `If that command fails, ${prod.version} cannot be asked as it is: the check needs a change, not a pin. Say so on kosmos#10418.`;
-  // No date, or one in the future: nothing to count from, so it stays a warning.
-  if (prod.builtAt === null || prod.builtAt > now) return { level: 'warning', lines: [says, 'When that release was built could not be read, so this stays a warning.', fix] };
+  // The way out when the command itself fails: a reviewed entry in old-boards.json. Without it the red could not
+  // be cleared by any pull request, the one that repairs the check included.
+  const known = (p.notAsked || []).find((n) => n.version === prod.version);
+  if (known) return { level: 'warning', lines: [says, `old-boards.json records that ${prod.version} cannot be asked yet: ${known.why}`, 'Until the check can ask it, released boards on that version are NOT covered.'] };
+  const stuck = `If that command fails, ${prod.version} cannot be asked as it is: the check needs a change, not a pin. Add { "version": "${prod.version}", "why": "..." } under notAsked in old-boards.json (README), which makes this a warning while the check is changed.`;
+  // No date, or one in the future: nothing to count from, so it stays a warning, and it says why there is none.
+  if (prod.builtAt === null || prod.builtAt > now) return { level: 'warning', lines: [says, `When that release was built could not be read (${prod.builtAt === null ? (prod.noDate || 'no date') : 'its build time is in the future'}), so this stays a warning and never turns red by itself.`, fix] };
   const days = (now - prod.builtAt) / 86400000;
   const redAt = new Date(prod.builtAt + GRACE_DAYS * 86400000).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
   const age = `${prod.version} was built ${days < 1 ? 'less than a day' : Math.floor(days) + (Math.floor(days) === 1 ? ' day' : ' days')} ago`;
@@ -340,24 +354,32 @@ async function pinCheck({ from = pins(), now = Date.now() } = {}) {
  *  Then the shown file, then old-boards.json; if that last write fails the shown file is taken back.
  *  What it trusts is the served pointer, as every installed board's updater does. The release's code is run here
  *  the way the check runs any pinned engine: in a scratch folder, with none of this account's environment. */
-async function addPin({ from = pins(), file = PINS_FILE, shownDir = SHOWN_DIR, text = builtText(), cache = cacheDir() } = {}) {
+async function addPin({ from = pins(), file = PINS_FILE, shownDir = SHOWN_DIR, text, cache = cacheDir() } = {}) {
   const prod = await production(from.base);
   if (from.engines.some((e) => e.version === prod.version)) return [`${prod.version} is already pinned; nothing to add`];
   const newest = from.engines.map((e) => e.version).reduce((a, b) => (newer(b, a) ? b : a));
   if (!newer(prod.version, newest)) throw new Error(`production serves ${prod.version}, which is not newer than the newest pin ${newest}`);
+  if (text === undefined) text = builtText();   // after the refusals above, so they are what a person reads first
   const before = await check({ text, shownDir, cache, from });
   if (!before.ok) throw new Error('the check is red for the engines already pinned; fix or declare that first (run it on main):\n' + before.report.join('\n'));
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'old-board-pin-'));
   let tree;
   try { tree = await fetchInto(prod, from.base, tmp); } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   const pin = { version: prod.version, artifact: prod.artifact, sha256: prod.sha256, tree, why: `production served it when it was pinned (${new Date().toISOString().slice(0, 10)})` };
-  const next = pins({ ...from, engines: [...from.engines, pin] });
+  // A release that is now pinned is no longer one that cannot be asked.
+  const notAsked = (from.notAsked || []).filter((n) => n.version !== pin.version);
+  const next = pins({ ...from, engines: [...from.engines, pin], ...(from.notAsked ? { notAsked } : {}) });
   const now = shownBy(await ensureEngine(pin, from.base, cache), text);
   if (now.unmakeable.length) throw new Error(`${pin.version} lists a team it could not make: ` + now.unmakeable.join('; '));
   const shown = shownFile(pin.version, shownDir);
   fs.mkdirSync(shownDir, { recursive: true });
-  fs.writeFileSync(shown, format(now));
-  try { fs.writeFileSync(file, JSON.stringify(next, null, 2) + '\n'); } catch (e) { fs.rmSync(shown, { force: true }); throw e; }
+  // Each file is written beside itself and renamed into place, so neither is ever left cut short; if the pins
+  // file cannot be written, the shown file goes back to what it was (gone, or its earlier bytes).
+  const put = (f, bytes) => { const t = f + '.new'; try { fs.writeFileSync(t, bytes); fs.renameSync(t, f); } catch (e) { fs.rmSync(t, { force: true }); throw e; } };
+  const had = fs.existsSync(shown) ? fs.readFileSync(shown) : null;
+  put(shown, format(now));
+  try { put(file, JSON.stringify(next, null, 2) + '\n'); }
+  catch (e) { if (had === null) fs.rmSync(shown, { force: true }); else fs.writeFileSync(shown, had); throw e; }
   return [`pinned ${pin.version} (${pin.artifact})`,
     `${pin.version}: wrote ${path.relative(REPO, shown)} (${now.teams.length} teams, ${now.roles.length} roles)`,
     'Commit old-boards.json and that file. Read it in review: it is what that release lists today.'];
@@ -370,7 +392,7 @@ async function pinsCommand({ load = pins, now = Date.now(), out = (t) => process
   let v;
   try { v = await pinCheck({ from: load(), now }); }
   catch (e) { v = { level: 'warning', lines: ['old-board pins NOT CHECKED: ' + String(e && e.message || e)] }; }
-  if (actions && v.level !== 'ok') out(`::${v.level === 'red' ? 'error' : 'warning'} title=old-board pins::${v.lines.join(' ').replace(/[\r\n]+/g, ' ')}\n`);
+  if (actions && v.level !== 'ok') out(`::${v.level === 'red' ? 'error' : 'warning'} title=old-board pins::${v.lines.join(' ').replace(/%/g, '%25').replace(/[\r\n]+/g, ' ')}\n`);
   out(v.lines.join('\n') + '\n');
   return v.level === 'red' ? 1 : 0;
 }

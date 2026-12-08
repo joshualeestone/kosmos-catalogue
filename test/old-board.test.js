@@ -435,8 +435,19 @@ test('pin watch: current is ok; newer is a warning for 3 days from the release\'
   // The warning says when it turns red; the red says what to do if the command fails.
   assert.ok(fresh.lines.some((l) => l.includes('at 2026-12-12 00:00 UTC')), fresh.lines.join('\n'));
   assert.ok(late.lines.some((l) => l.includes('If that command fails')) && !fresh.lines.some((l) => l.includes('If that command fails')));
-  // A build time in the future is no date at all.
-  assert.equal(v({ version: '0.8.52', builtAt: NOW + 1000 }).level, 'warning');
+  // A build time in the future is no date at all, and it says so (never "built less than a day ago").
+  const future = v({ version: '0.8.52', builtAt: NOW + 1000 });
+  assert.equal(future.level, 'warning');
+  assert.ok(future.lines.some((l) => l.includes('its build time is in the future')) && !future.lines.some((l) => / ago/.test(l)), future.lines.join('\n'));
+  // Far in the future too: it never counts down to red.
+  assert.equal(v({ version: '0.8.52', builtAt: NOW + 30 * DAY }).level, 'warning');
+  // The way out: a release recorded as not askable is a warning however old it is, and says it is not covered.
+  const recorded = ob.pinVerdict({ ...P2, notAsked: [{ version: '0.8.52', why: 'its engine has no team listing module' }] }, { version: '0.8.52', builtAt: NOW - 30 * DAY }, NOW);
+  assert.equal(recorded.level, 'warning');
+  assert.ok(recorded.lines.some((l) => l.includes('its engine has no team listing module')) && recorded.lines.some((l) => l.includes('NOT covered')), recorded.lines.join('\n'));
+  // It covers that version only: the next release is red again.
+  assert.equal(ob.pinVerdict({ ...P2, notAsked: [{ version: '0.8.52', why: 'its engine has no team listing module' }] }, { version: '0.8.53', builtAt: NOW - 30 * DAY }, NOW).level, 'red');
+  assert.ok(late.lines.some((l) => l.includes('under notAsked in old-boards.json')));
   // Versions compare as numbers, not as text: 0.8.100 is newer than 0.8.51, 0.10.0 newer than 0.9.9.
   assert.equal(v({ version: '0.8.100', builtAt: NOW - 9 * DAY }).level, 'red');
   assert.equal(ob.pinVerdict({ engines: [{ version: '0.9.9' }, { version: '0.7.16' }] }, { version: '0.10.0', builtAt: NOW - 9 * DAY }, NOW).level, 'red');
@@ -448,6 +459,8 @@ test('pin watch: what cannot be read is a warning that says so, never ok and nev
   const noDate = ob.pinVerdict(P2, { version: '0.8.52', builtAt: null }, NOW);
   assert.equal(noDate.level, 'warning');
   assert.ok(noDate.lines.some((l) => l.includes('could not be read')) && noDate.lines.some((l) => l.includes('--add-pin')), noDate.lines.join('\n'));
+  // It says why there is no date.
+  assert.ok(ob.pinVerdict(P2, { version: '0.8.52', builtAt: null, noDate: 'the pointer names no manifest' }, NOW).lines.some((l) => l.includes('(the pointer names no manifest)')));
   const unread = ob.pinVerdict(P2, { unreadable: 'the production pointer: answered 503' }, NOW);
   assert.equal(unread.level, 'warning');
   assert.match(unread.lines[0], /^old-board pins NOT CHECKED: the production pointer: answered 503$/);
@@ -558,6 +571,20 @@ test('--add-pin pins what production serves from its own bytes and writes only i
         const f = path.join(shownDir, 'shown-1.0.0.json'); const j = JSON.parse(fs.readFileSync(f, 'utf8')); j.teams = []; fs.writeFileSync(f, JSON.stringify(j));
       } }), /the check is red for the engines already pinned/],
     ];
+    // old-boards.json cannot be written (a folder sits where its new bytes go): the shown file is taken back.
+    const blocked = await attempt('blocked', pointerTo('3.0.0'), { before: () => fs.mkdirSync(path.join(work, 'blocked.json.new')) });
+    assert.ok(blocked.error && blocked.untouched, 'a failed write of old-boards.json left something behind: ' + String(blocked.error));
+    // A release recorded as not askable, once pinned, leaves that list.
+    {
+      const h = await releaseHost({ ...files, 'latest.json': pointerTo('3.0.0') });
+      try {
+        const pinsFile = path.join(work, 'na.json'), shownDir = path.join(work, 'na-shown'), cache = path.join(work, 'cache');
+        const from = { about: 'x', base: h.base, engines: [made['1.0.0'], made['2.0.0']], notAsked: [{ version: '3.0.0', why: 'a reason of more than twenty characters' }, { version: '9.0.0', why: 'another reason of more than twenty characters' }] };
+        await ob.check({ text: TEXT, write: true, shownDir, cache, from });
+        await ob.addPin({ from, file: pinsFile, shownDir, cache, text: TEXT });
+        assert.deepEqual(JSON.parse(fs.readFileSync(pinsFile, 'utf8')).notAsked.map((n) => n.version), ['9.0.0']);
+      } finally { h.close(); }
+    }
     for (const [name, got, want] of refused) {
       assert.ok(got.error, name + ': it was not refused: ' + JSON.stringify(got.lines));
       assert.match(String(got.error.message), want, name);
@@ -607,6 +634,10 @@ test('the release host must be https; only this computer, by address and port, m
   for (const base of ['http://installkosmos.com/dist', 'http://127.0.0.1', 'http://127.0.0.1:80/dist', 'http://127.1.2.3:80', 'http://127.0.0.1:80.example.com', 'http://localhost:80', 'ftp://127.0.0.1:80'])
     assert.throws(() => ob.pins({ ...real, base }), /base must be an https address/, base);
   assert.doesNotThrow(() => ob.pins({ ...real, base: 'http://127.0.0.1:8123' }));
+  // notAsked: a list of { version, why }, the why a real sentence, and never a version that is pinned.
+  assert.doesNotThrow(() => ob.pins({ ...real, notAsked: [{ version: '9.9.9', why: 'its engine cannot be driven by the runner' }] }));
+  for (const notAsked of [{}, [{ version: '9.9.9' }], [{ version: '9.9.9', why: 'short' }], [{ version: 'next', why: 'its engine cannot be driven by the runner' }], [{ version: real.engines[0].version, why: 'its engine cannot be driven by the runner' }]])
+    assert.throws(() => ob.pins({ ...real, notAsked }), /notAsked/, JSON.stringify(notAsked));
 });
 
 test('the pins name two different released versions, oldest first', () => {
