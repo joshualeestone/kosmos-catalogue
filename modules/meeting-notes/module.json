@@ -6,7 +6,7 @@
   "purpose": "Drop in a call's transcript, captions or your own rough notes and get one note: what was decided, who owes what by when, and what is still open, every line traceable to what was said.",
   "project": {
     "name": "Meeting notes",
-    "goal": "Every call you drop in has one note, and every to-do an owner and a due day or a question for you"
+    "goal": "Every call you drop in has one note, and every to-do an owner, or a question for you"
   },
   "agent": {
     "name": "Hattie",
