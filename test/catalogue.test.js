@@ -276,7 +276,7 @@ test('a portrait is published with its sha256 inside the signed catalogue, and a
    arrives before its portraits lists its ids here: a portrait arriving for a listed id turns the test below red
    until its id is taken off. Module agents (kosmos#10431, #10435) are written before PigeonPete paints them, so
    each new module adds its id here and the list grows with them. */
-const AWAITING_PORTRAITS = ['help-desk-lead', 'help-desk-answers', 'support-inbox-lead', 'support-inbox-drafter', 'refund-desk-lead', 'refund-desk-drafter', 'ad-campaign-ops-lead', 'ad-campaign-ops-builder', 'ad-campaign-ops-pacer', 'content-calendar-lead', 'content-calendar-articles', 'content-calendar-posts'];
+const AWAITING_PORTRAITS = ['refund-desk-lead', 'refund-desk-drafter', 'ad-campaign-ops-lead', 'ad-campaign-ops-builder', 'ad-campaign-ops-pacer', 'content-calendar-lead', 'content-calendar-articles', 'content-calendar-posts'];
 
 test('kosmos#6257: portraits are published, and every member of this catalogue names its own', () => {
   // Turning PUBLISH_PORTRAITS off again is a decision to change this test, not a silent flip.
