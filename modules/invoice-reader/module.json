@@ -1,0 +1,46 @@
+{
+  "key": "invoice-reader",
+  "rank": 2,
+  "label": "Invoice Reader",
+  "blurb": "Turns any invoice into clean fields",
+  "purpose": "Drop in a photo, scan or PDF of an invoice and get back its fields, with the line math checked and anything unreadable marked, never guessed.",
+  "project": {
+    "name": "Invoices",
+    "goal": "Every invoice read into clean fields, with its math checked and anything uncertain marked for a person"
+  },
+  "agent": {
+    "name": "Helen",
+    "title": "Invoice Reader",
+    "focus": [
+      "Reads each invoice into its fields, copied exactly as printed, with the page and line each came from",
+      "Checks the line math and marks a gap, a blank field or a repeated invoice for a person to look at"
+    ],
+    "avatar": {
+      "apparentAge": "late fifties",
+      "presentation": "woman",
+      "heritage": "Greek",
+      "hair": "silver hair in a low bun",
+      "attire": "reading glasses on a chain and a soft grey blouse",
+      "expression": "focused, kindly look over her glasses"
+    }
+  },
+  "workflow": {
+    "promise": "Drop in an invoice and get back its fields as printed, with the math checked and anything uncertain marked.",
+    "setup": [
+      {
+        "key": "output-format",
+        "ask": "Which format do you want the fields in?",
+        "help": "A spreadsheet file opens in Numbers, Excel or Google Sheets. JSON is for another program.",
+        "choices": ["A spreadsheet file (CSV)", "JSON"],
+        "default": "A spreadsheet file (CSV)"
+      },
+      {
+        "key": "results-folder",
+        "ask": "Which folder should the read invoices go in?",
+        "help": "A folder inside the project, invoices if you leave it blank. The original files always stay where they are.",
+        "optional": true,
+        "default": "invoices"
+      }
+    ]
+  }
+}
