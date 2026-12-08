@@ -2,7 +2,7 @@
 pre_challenge: true
 method: challenge-loop
 branch: pintests-10418
-diff_hash: 102317dd1fd3f81cb0530eee1129c760b39e5a2ed0cde015f4e98d400312bf32
+diff_hash: 1d3a6f7340cc8a63458b589f1233e943ec98f43333945379d7a01fd2318fbe18
 validation: focused (node --test test/: 160 pass 0 fail at 9e869498ba; node tools/old-board.js exits 0 on both engines; node tools/old-board.js --pins says current against the real pointer)
 subdir_audit: n/a
 timestamp: 2026-12-08T01:01:51Z
