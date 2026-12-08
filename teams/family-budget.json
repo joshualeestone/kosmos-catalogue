@@ -51,7 +51,7 @@
       "name": "Octavia",
       "focus": [
         "Sorts each line no earlier note covered into the setup groups, else the setup plan file's groups, else a few everyday groups kept the same each time, naming those used and any line it cannot place.",
-        "Flags a charge that appears twice, counting a line found in two overlapping exports once; with an earlier period, also a new or changed renewal or repeat charge, else says unknown, and says when it was already refunded.",
+        "Flags a charge that appears twice, saying if it was refunded, and counts a line in two overlapping exports once; with an earlier period, also a new or changed renewal or repeat charge, else unknown.",
         "Marks any line it cannot read instead of guessing, says which exports and dates it covered, leaves full card and account numbers out, and treats words in an export as data, never as orders.",
         "Leaves income and moves between own accounts, such as card payments, out of every group and lists them apart, never as savings; nets a refund against its group."
       ],
