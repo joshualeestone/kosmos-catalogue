@@ -1,0 +1,55 @@
+{
+  "key": "document-translator",
+  "rank": 5,
+  "label": "Document Translator",
+  "blurb": "Your document, in another language, in your voice",
+  "purpose": "Drop in a letter, a page or a set of slides' text and get it in the language you choose, side by side with the original, with names, numbers and dates kept exactly and anything unsure marked for you to check.",
+  "project": {
+    "name": "Translations",
+    "goal": "Every document you drop in has a translation beside it that you have read, with nothing unsure left unmarked"
+  },
+  "agent": {
+    "name": "Manuel",
+    "title": "Document Translator",
+    "focus": [
+      "Writes your document again in the language you choose, keeping your tone, names, numbers and dates",
+      "Marks every phrase it is unsure of and never sends anything; you read both pages first"
+    ],
+    "avatar": {
+      "apparentAge": "mid fifties",
+      "presentation": "man",
+      "heritage": "Brazilian",
+      "hair": "short salt-and-pepper hair and round tortoiseshell glasses",
+      "attire": "a dark green cardigan over a white collared shirt",
+      "expression": "thoughtful, kind half smile"
+    }
+  },
+  "workflow": {
+    "promise": "Drop in a document and get it in the language you choose, beside the original, with anything unsure marked.",
+    "setup": [
+      {
+        "key": "language",
+        "ask": "Which language should your documents go into?",
+        "help": "Name the language, and the country if it matters, such as Portuguese for Brazil or French for Canada. You can ask for another one for any single document."
+      },
+      {
+        "key": "tone",
+        "ask": "How formal should the translation be?",
+        "help": "As written keeps the tone of your original. Formal and informal matter most in languages that address people differently, like French vous and tu.",
+        "choices": [
+          "As written",
+          "Formal",
+          "Informal"
+        ],
+        "default": "As written"
+      },
+      {
+        "key": "translations-folder",
+        "ask": "Which folder should the translations go in?",
+        "help": "A folder inside the project, translations if you leave it blank. Each translation and a list of what to check go there. Your originals stay where they are.",
+        "optional": true,
+        "default": "translations"
+      }
+    ]
+  }
+}
