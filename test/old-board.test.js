@@ -441,6 +441,8 @@ test('pin watch: current is ok; newer is a warning for 3 days from the release\'
   assert.ok(future.lines.some((l) => l.includes('its build time is in the future')) && !future.lines.some((l) => / ago/.test(l)), future.lines.join('\n'));
   // Far in the future too: it never counts down to red.
   assert.equal(v({ version: '0.8.52', builtAt: NOW + 30 * DAY }).level, 'warning');
+  // No date in any shape (absent, not a number) is a warning, never a throw and never red.
+  for (const builtAt of [undefined, NaN, 'yesterday']) assert.equal(v({ version: '0.8.52', builtAt }).level, 'warning', String(builtAt));
   // The way out: a release recorded as not askable is a warning however old it is, and says it is not covered.
   const recorded = ob.pinVerdict({ ...P2, notAsked: [{ version: '0.8.52', why: 'its engine has no team listing module' }] }, { version: '0.8.52', builtAt: NOW - 30 * DAY }, NOW);
   assert.equal(recorded.level, 'warning');
@@ -592,13 +594,14 @@ test('--add-pin pins what production serves from its own bytes and writes only i
       const h = await releaseHost({ ...files, 'latest.json': pointerTo('3.0.0') });
       try {
         const pinsFile = path.join(work, 'na.json'), shownDir = path.join(work, 'na-shown'), cache = path.join(work, 'cache');
-        const from = { about: 'x', base: h.base, engines: [made['1.0.0'], made['2.0.0']], notAsked: [{ version: '3.0.0', why: 'a reason of more than twenty characters' }, { version: '9.0.0', why: 'another reason of more than twenty characters' }] };
+        // 2.5.0: a release that never could be asked and that production has since moved past. It goes too.
+        const from = { about: 'x', base: h.base, engines: [made['1.0.0'], made['2.0.0']], notAsked: [{ version: '2.5.0', why: 'a release production has since moved past' }, { version: '3.0.0', why: 'a reason of more than twenty characters' }, { version: '9.0.0', why: 'another reason of more than twenty characters' }] };
         await ob.check({ text: TEXT, write: true, shownDir, cache, from });
         await ob.addPin({ from, file: pinsFile, shownDir, cache, text: TEXT });
         assert.deepEqual(JSON.parse(fs.readFileSync(pinsFile, 'utf8')).notAsked.map((n) => n.version), ['9.0.0']);
         // The last entry gone, the key goes with it.
         const pins2 = path.join(work, 'na2.json'), shown2 = path.join(work, 'na2-shown');
-        const only = { ...from, notAsked: [from.notAsked[0]] };
+        const only = { ...from, notAsked: [from.notAsked[0], from.notAsked[1]] };
         await ob.check({ text: TEXT, write: true, shownDir: shown2, cache, from: only });
         await ob.addPin({ from: only, file: pins2, shownDir: shown2, cache, text: TEXT });
         assert.equal('notAsked' in JSON.parse(fs.readFileSync(pins2, 'utf8')), false);
@@ -650,8 +653,8 @@ test('the --pins command: exit 1 only for red, an annotation in Actions, and a w
   // The command line hands that code to the process, and the test workflow runs it last, also after a failed
   // step; the publish workflow does not run it. Read from the files: a spawned --pins would read the live pointer.
   const read = (...f) => fs.readFileSync(path.join(__dirname, '..', ...f), 'utf8');
-  assert.match(read('tools', 'old-board.js'), /process\.argv\[2\] === '--pins'\) \{\n  pinsCommand\(\)\.then\(\(code\) => \{ process\.exitCode = code; \}\);\n/);
-  assert.match(read('.github', 'workflows', 'test.yml'), /\n      - if: \$\{\{ !cancelled\(\) \}\}\n        run: node tools\/old-board\.js --pins\n$/);
+  assert.match(read('tools', 'old-board.js'), /\nif \(require\.main === module && process\.argv\.length === 3 && process\.argv\[2\] === '--pins'\) \{\s*pinsCommand\(\)\.then\(\(code\) => \{\s*process\.exitCode = code;\s*\}\);/);
+  assert.match(read('.github', 'workflows', 'test.yml'), /\n      - if: \$\{\{ !cancelled\(\) \}\}\r?\n        run: node tools\/old-board\.js --pins\s*$/);   // the job's LAST step
   assert.equal(read('.github', 'workflows', 'publish.yml').includes('--pins'), false);
   // --pins takes no other argument (no network is touched to say so).
   const { spawnSync } = require('node:child_process');

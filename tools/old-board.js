@@ -333,7 +333,7 @@ function pinVerdict(p, prod, now = Date.now()) {
   if (known) return { level: 'warning', lines: [says, `old-boards.json records that ${prod.version} cannot be asked yet: ${known.why}`, 'Until the check can ask it, released boards on that version are NOT covered.', `Once it can, pin it and this entry goes: ${ADD_PIN}`] };
   const stuck = `If that command fails, ${prod.version} cannot be asked as it is: the check needs a change, not a pin. Add { "version": "${prod.version}", "why": "..." } under notAsked in old-boards.json (README), which makes this a warning while the check is changed.`;
   // No date, or one in the future: nothing to count from, so it stays a warning, and it says why there is none.
-  if (prod.builtAt === null || prod.builtAt > now) return { level: 'warning', lines: [says, `When that release was built could not be read (${prod.builtAt === null ? (prod.noDate || 'no date') : 'its build time is in the future'}), so this stays a warning and never turns red by itself.`, fix] };
+  if (!Number.isFinite(prod.builtAt) || prod.builtAt > now) return { level: 'warning', lines: [says, `When that release was built could not be read (${Number.isFinite(prod.builtAt) ? 'its build time is in the future' : (prod.noDate || 'no date')}), so this stays a warning and never turns red by itself.`, fix] };
   const days = (now - prod.builtAt) / 86400000;
   const redAt = new Date(prod.builtAt + GRACE_DAYS * 86400000).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
   const age = `${prod.version} was built ${days < 1 ? 'less than a day' : Math.floor(days) + (Math.floor(days) === 1 ? ' day' : ' days')} ago`;
@@ -370,8 +370,9 @@ async function addPin({ from = pins(), file = PINS_FILE, shownDir = SHOWN_DIR, t
   let tree;
   try { tree = await fetchInto(prod, from.base, tmp); } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   const pin = { version: prod.version, artifact: prod.artifact, sha256: prod.sha256, tree, why: `production served it when it was pinned (${new Date().toISOString().slice(0, 10)})` };
-  // A release that is now pinned is no longer one that cannot be asked.
-  const notAsked = (from.notAsked || []).filter((n) => n.version !== pin.version);
+  // Only what is newer than the new pin stays in notAsked: the pinned release itself can now be asked, and an
+  // older entry (production moved past a release that never could be) would be refused by pins() as dead.
+  const notAsked = (from.notAsked || []).filter((n) => newer(n.version, pin.version));
   const { notAsked: _was, ...rest } = from;
   const next = pins({ ...rest, engines: [...from.engines, pin], ...(notAsked.length ? { notAsked } : {}) });
   const now = shownBy(await ensureEngine(pin, from.base, cache), text);
