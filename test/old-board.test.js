@@ -355,7 +355,8 @@ test('the pins file is refused when an engine is dropped, repeated, or loses a h
   const good = () => JSON.parse(JSON.stringify(PINS));
   assert.doesNotThrow(() => ob.pins(good()));
   const bad = [
-    [(p) => { p.engines.pop(); }, /at least two engines/],
+    // Down to ONE engine, however many are pinned: --add-pin adds a third, and losing one of three is allowed.
+    [(p) => { p.engines.length = 1; }, /at least two engines/],
     [(p) => { p.engines[1].version = p.engines[0].version; }, /one version twice/],
     [(p) => { p.base = p.base.replace('https:', 'http:'); }, /https address/],
     [(p) => { p.engines[0].sha256 = p.engines[0].sha256.slice(1); }, /a pin needs/],
