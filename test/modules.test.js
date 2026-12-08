@@ -37,7 +37,7 @@ function problemsAfter(change) {
 
 test('the first module is built under "modules", and nowhere a released board reads', () => {
   const c = build.build().catalogue;
-  assert.deepEqual(c.modules.map((m) => m.key), ['csv-cleaner']);
+  assert.deepEqual(c.modules.map((m) => m.key), ['csv-cleaner', 'invoice-reader']);   // in rank order
   const m = c.modules[0];
   assert.equal(m.agent.slot, 'module');
   assert.equal(m.agent.name, 'Matilda');
@@ -48,9 +48,12 @@ test('the first module is built under "modules", and nowhere a released board re
   assert.equal('caution' in m, false, 'the team caution is about a lead; a module has none');
   // Not a role, not a team, not a workflow team: a released board's role picker and Create a Team are unchanged.
   const keys = new Set([...c.roles.map((r) => r.key), ...c.teams.map((t) => t.key), ...c.workflowTeams.map((t) => t.key)]);
-  assert.equal(keys.has('csv-cleaner'), false);
-  assert.equal(c.roles.some((r) => r.label === 'CSV Cleaner'), false);
-  assert.equal([...c.teams, ...c.workflowTeams].some((t) => t.members.some((x) => x.name === 'Matilda')), false);
+  for (const mod of c.modules) {
+    assert.equal(keys.has(mod.key), false, mod.key);
+    assert.equal(c.roles.some((r) => r.label === mod.label), false, mod.label);
+    assert.equal([...c.teams, ...c.workflowTeams].some((t) => t.members.some((x) => x.name === mod.agent.name)), false, mod.agent.name);
+    assert.ok(mod.workflow && mod.workflow.setup.length >= 1 && mod.workflow.setup.length <= 3, mod.key + ' setup');
+  }
 });
 
 test('a module that breaks a rule is refused, each with its own message', () => {
