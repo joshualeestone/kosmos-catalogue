@@ -141,13 +141,14 @@ node tools/old-board.js --add-pin   # pins what production serves now and writes
 `--add-pin` refuses unless production is newer than the newest pin and the check is green for the engines already
 pinned, so run it on main. It downloads that release, checks it against the pointer's sha256, measures its tree
 hash, asks it what it lists, then writes `old-board/shown-<version>.json` for that release only and appends the pin
-to `old-boards.json`. Read the new file in review: it is what the release lists today. It is run on main because the check can only
+to `old-boards.json`. Read the new file in review: it is what the release lists today. It is run on main because the
+check can only
 vouch for the engines already pinned: a change that only the new release would list is not seen. Once the pin is
 on main, other pull requests bring main in; a re-run alone reads the same old files.
 
 The pins do not grow with every release. A pin added this way is marked `rolling`, and `--add-pin` keeps the two
-newest of those (production, and the release before it) and removes older ones with their shown files. A pin
-with no `rolling` mark is never removed by it.
+newest of those (production, and the newest one added before it) and removes older ones with their shown files. A pin
+with no `rolling` mark is never removed by it, so never give that mark to 0.7.16 or 0.8.51.
 
 If `--add-pin` fails because the new release cannot be asked, the check needs a change, not a pin. So that the red
 does not hold every pull request meanwhile (the repair included), record the release in `old-boards.json`:
