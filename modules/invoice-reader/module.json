@@ -3,7 +3,7 @@
   "rank": 2,
   "label": "Invoice Reader",
   "blurb": "Reads invoices into fields you can check",
-  "purpose": "Drop in a photo, scan or PDF of an invoice and get its fields on a sheet, as printed, with the math checked and anything uncertain, including changed bank details, on a list for you.",
+  "purpose": "Drop in a photo, scan or PDF of an invoice and get its fields on a spreadsheet, as printed, with the math checked and anything uncertain listed for you, including bank details that differ from that vendor's earlier invoices.",
   "project": {
     "name": "Invoices",
     "goal": "Every invoice read into clean fields, with its math checked and anything uncertain marked for a person"
@@ -12,8 +12,8 @@
     "name": "Helen",
     "title": "Invoice Reader",
     "focus": [
-      "Reads each invoice into a sheet, copied exactly as printed, with where each field came from",
-      "Checks the math and lists a gap, an unreadable field, a repeated invoice or changed bank details for a person to look at"
+      "Reads each invoice into a spreadsheet, copied exactly as printed, with where each field came from",
+      "Checks the math and lists a gap, an unreadable field, a repeated invoice, or bank details that differ from the vendor's earlier invoices"
     ],
     "avatar": {
       "apparentAge": "late fifties",
@@ -28,19 +28,9 @@
     "promise": "Drop in an invoice and get its fields as printed, with the math checked and anything uncertain listed for you.",
     "setup": [
       {
-        "key": "output-format",
-        "ask": "Which format do you want the fields in?",
-        "help": "A spreadsheet file opens in Numbers, Excel or Google Sheets: you get one for the invoices and one for their lines. JSON is for another program.",
-        "choices": [
-          "A spreadsheet file (CSV)",
-          "JSON"
-        ],
-        "default": "A spreadsheet file (CSV)"
-      },
-      {
         "key": "fields-folder",
         "ask": "Which folder should the invoice fields go in?",
-        "help": "A folder inside the project, fields if you leave it blank. Your invoices stay where they are.",
+        "help": "Inside the project; fields if left blank. Two spreadsheets go there, invoices and their lines, with a list of things to look at. Your invoices stay put.",
         "optional": true,
         "default": "fields"
       }
