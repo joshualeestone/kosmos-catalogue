@@ -275,7 +275,7 @@ test('a portrait is published with its sha256 inside the signed catalogue, and a
    slice D workflow teams were made with an image tool to the published set's size and look). A team that
    arrives before its portraits lists its ids here, and the list may only shrink: a portrait arriving for a
    listed id turns the test below red until its id is taken off. */
-const AWAITING_PORTRAITS = ['module-csv-cleaner'];   // kosmos#10431: the first module's agent, portrait to come
+const AWAITING_PORTRAITS = ['module-csv-cleaner', 'pricing-and-catalog-lead', 'pricing-and-catalog-checker', 'pricing-and-catalog-keeper'];   // kosmos#10431: the first module's agent, portrait to come
 
 test('kosmos#6257: portraits are published, and every member of this catalogue names its own', () => {
   // Turning PUBLISH_PORTRAITS off again is a decision to change this test, not a silent flip.
@@ -1182,7 +1182,7 @@ test('#10403: every team heading has exactly one icon and colour from the fixed 
   }
   // kosmos#10406 and #10411: exactly the workflow teams written so far carry one; every other team is unchanged.
   assert.deepEqual(catalogue.workflowTeams.map((t) => t.key).sort(),
-    ['accounts-payable', 'billing-reconciliation', 'budget-vs-actual', 'cash-and-collections', 'expense-review', 'family-budget', 'home-paperwork', 'inbox-zero', 'job-search', 'month-end-close', 'payroll-prep', 'sales-lead-generation', 'sales-tax-prep', 'trip-planner', 'year-end-close'],
+    ['accounts-payable', 'billing-reconciliation', 'budget-vs-actual', 'cash-and-collections', 'expense-review', 'family-budget', 'home-paperwork', 'inbox-zero', 'job-search', 'month-end-close', 'payroll-prep', 'pricing-and-catalog', 'sales-lead-generation', 'sales-tax-prep', 'trip-planner', 'year-end-close'],
     'only the workflow teams written so far carry a workflow');
 });
 
