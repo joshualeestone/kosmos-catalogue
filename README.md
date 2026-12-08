@@ -132,7 +132,7 @@ production pointer and compares its version with the newest pin.
 - The pointer cannot be read: a warning that says the pins were not checked. Never a pass, never red.
 - Production is newer but its build time cannot be read (or is in the future): it stays a warning, says why, and
   never turns red by itself.
-- Either way it prints the one command that fixes it:
+- Whenever production is newer, it prints the one command that fixes it:
 
 ```
 node tools/old-board.js --add-pin   # pins what production serves now and writes its shown file; commit both
@@ -150,15 +150,17 @@ does not hold every pull request meanwhile (the repair included), record the rel
 "notAsked": [{ "version": "0.9.0", "why": "its engine has no team listing module the runner can call" }]
 ```
 
-That makes the watch a warning for that version only, and the warning says boards on it are not covered.
-`--add-pin` takes the entry out when the release is pinned.
+That makes the watch a warning for that version only; the warning says boards on it are not covered and still
+names `--add-pin`, which takes the entry out when the release is pinned. An entry must name a release newer than
+every pin, so it cannot be written ahead for a release that does not exist to be red about, or left behind.
 
 Never remove 0.8.51, the last release from before the marketplace. The watch is not part of `publish.yml`: a
 stale pin must never hold back a publish.
 
 The engines are kept under `~/.cache/kosmos-catalogue-old-boards` and re-hashed against the pinned tree hash on
 every use, so nothing in that folder can pass as an engine. The first run needs the network (one download of
-about 60 MB for each pinned engine). The check fails, never skips, when an engine cannot be fetched or run: a red that says "answered 5xx"
+about 60 MB for each pinned engine). The check fails, never skips, when an engine cannot be fetched or run: a red
+that says "answered 5xx"
 or names a timeout is the release host, not your change, and a re-run is the answer.
 
 A promise and 1 to 60 setup questions are required, each question with a key (lowercase words and hyphens,

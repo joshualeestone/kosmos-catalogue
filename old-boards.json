@@ -14,7 +14,7 @@
       "artifact": "kosmos-0.8.51-arm64.tar.gz",
       "sha256": "1dca111c08f7cd720a9a94370d59daa45fd26b433b645c2a139577d8839ee4e1",
       "tree": "fda46ccbd427a7771fa8eef261feec034c8686951cf1c59b02c1aa6f7edbd976",
-      "why": "the newest production release when this check was written, and the last one from before the marketplace; keep it, and ADD a pin when a newer release is promoted"
+      "why": "the newest production release when this check was written, and the last one from before the marketplace; keep it; a newer production release is pinned with node tools/old-board.js --add-pin (the test run says when)"
     }
   ]
 }

@@ -445,6 +445,8 @@ test('pin watch: current is ok; newer is a warning for 3 days from the release\'
   const recorded = ob.pinVerdict({ ...P2, notAsked: [{ version: '0.8.52', why: 'its engine has no team listing module' }] }, { version: '0.8.52', builtAt: NOW - 30 * DAY }, NOW);
   assert.equal(recorded.level, 'warning');
   assert.ok(recorded.lines.some((l) => l.includes('its engine has no team listing module')) && recorded.lines.some((l) => l.includes('NOT covered')), recorded.lines.join('\n'));
+  // It still names the command, so a repaired check is followed by a pin.
+  assert.ok(recorded.lines.some((l) => l.includes('node tools/old-board.js --add-pin')), recorded.lines.join('\n'));
   // It covers that version only: the next release is red again.
   assert.equal(ob.pinVerdict({ ...P2, notAsked: [{ version: '0.8.52', why: 'its engine has no team listing module' }] }, { version: '0.8.53', builtAt: NOW - 30 * DAY }, NOW).level, 'red');
   assert.ok(late.lines.some((l) => l.includes('under notAsked in old-boards.json')));
@@ -533,7 +535,7 @@ test('--add-pin pins what production serves from its own bytes and writes only i
         fs.writeFileSync(pinsFile, JSON.stringify(from));
         await ob.check({ text: TEXT, write: true, shownDir, cache, from });
         before({ shownDir });
-        const snapshot = () => JSON.stringify([fs.readFileSync(pinsFile, 'utf8'), fs.readdirSync(shownDir).sort().map((f) => [f, fs.readFileSync(path.join(shownDir, f), 'utf8')])]);
+        const snapshot = () => JSON.stringify([fs.readFileSync(pinsFile, 'utf8'), fs.readdirSync(shownDir).sort().map((f) => [f, fs.statSync(path.join(shownDir, f)).isDirectory() ? 'a folder' : fs.readFileSync(path.join(shownDir, f), 'utf8')])]);
         const was = snapshot();
         let lines, error;
         try { lines = await ob.addPin({ from, file: pinsFile, shownDir, cache, text: TEXT }); } catch (e) { error = e; }
@@ -574,6 +576,17 @@ test('--add-pin pins what production serves from its own bytes and writes only i
     // old-boards.json cannot be written (a folder sits where its new bytes go): the shown file is taken back.
     const blocked = await attempt('blocked', pointerTo('3.0.0'), { before: () => fs.mkdirSync(path.join(work, 'blocked.json.new')) });
     assert.ok(blocked.error && blocked.untouched, 'a failed write of old-boards.json left something behind: ' + String(blocked.error));
+    assert.match(String(blocked.error.code || blocked.error.message), /EISDIR/, 'the write\'s own error is the one reported');
+    // The same, with a shown file for that version already there: it gets its earlier bytes back, not deleted.
+    const restored = await attempt('restored', pointerTo('3.0.0'), { before: ({ shownDir }) => {
+      fs.mkdirSync(path.join(work, 'restored.json.new'));
+      fs.writeFileSync(path.join(shownDir, 'shown-3.0.0.json'), 'EARLIER BYTES');
+    } });
+    assert.ok(restored.error && restored.untouched, 'an earlier shown file was not put back: ' + String(restored.error));
+    // The shown file cannot be written: old-boards.json must not have been written before it.
+    const order = await attempt('order', pointerTo('3.0.0'), { before: ({ shownDir }) => fs.mkdirSync(path.join(shownDir, 'shown-3.0.0.json.new')) });
+    assert.ok(order.error, 'a shown file that cannot be written was not an error');
+    assert.equal(fs.readFileSync(order.pinsFile, 'utf8'), JSON.stringify(order.from), 'old-boards.json was written before the shown file');
     // A release recorded as not askable, once pinned, leaves that list.
     {
       const h = await releaseHost({ ...files, 'latest.json': pointerTo('3.0.0') });
@@ -583,6 +596,12 @@ test('--add-pin pins what production serves from its own bytes and writes only i
         await ob.check({ text: TEXT, write: true, shownDir, cache, from });
         await ob.addPin({ from, file: pinsFile, shownDir, cache, text: TEXT });
         assert.deepEqual(JSON.parse(fs.readFileSync(pinsFile, 'utf8')).notAsked.map((n) => n.version), ['9.0.0']);
+        // The last entry gone, the key goes with it.
+        const pins2 = path.join(work, 'na2.json'), shown2 = path.join(work, 'na2-shown');
+        const only = { ...from, notAsked: [from.notAsked[0]] };
+        await ob.check({ text: TEXT, write: true, shownDir: shown2, cache, from: only });
+        await ob.addPin({ from: only, file: pins2, shownDir: shown2, cache, text: TEXT });
+        assert.equal('notAsked' in JSON.parse(fs.readFileSync(pins2, 'utf8')), false);
       } finally { h.close(); }
     }
     for (const [name, got, want] of refused) {
@@ -624,6 +643,16 @@ test('the --pins command: exit 1 only for red, an annotation in Actions, and a w
   const broken = await run({}, { load: () => { throw new Error('old-boards.json names one version twice'); } });
   assert.equal(broken.code, 0);
   assert.match(broken.said, /old-board pins NOT CHECKED: old-boards\.json names one version twice/);
+  // Text quoted into the log stays on one line, and a percent sign is escaped in the annotation only.
+  const odd = await run({}, { load: () => { throw new Error('100% wrong\r\n::error::a line of its own'); } });
+  assert.equal(odd.code, 0);
+  assert.deepEqual(odd.said.split('\n'), ['::warning title=old-board pins::old-board pins NOT CHECKED: 100%25 wrong ::error::a line of its own', 'old-board pins NOT CHECKED: 100% wrong ::error::a line of its own', '']);
+  // The command line hands that code to the process, and the test workflow runs it last, also after a failed
+  // step; the publish workflow does not run it. Read from the files: a spawned --pins would read the live pointer.
+  const read = (...f) => fs.readFileSync(path.join(__dirname, '..', ...f), 'utf8');
+  assert.match(read('tools', 'old-board.js'), /process\.argv\[2\] === '--pins'\) \{\n  pinsCommand\(\)\.then\(\(code\) => \{ process\.exitCode = code; \}\);\n/);
+  assert.match(read('.github', 'workflows', 'test.yml'), /\n      - if: \$\{\{ !cancelled\(\) \}\}\n        run: node tools\/old-board\.js --pins\n$/);
+  assert.equal(read('.github', 'workflows', 'publish.yml').includes('--pins'), false);
   // --pins takes no other argument (no network is touched to say so).
   const { spawnSync } = require('node:child_process');
   assert.equal(spawnSync(process.execPath, [path.join(__dirname, '..', 'tools', 'old-board.js'), '--pins', '--write'], { encoding: 'utf8', timeout: 60000 }).status, 2);
@@ -635,8 +664,13 @@ test('the release host must be https; only this computer, by address and port, m
     assert.throws(() => ob.pins({ ...real, base }), /base must be an https address/, base);
   assert.doesNotThrow(() => ob.pins({ ...real, base: 'http://127.0.0.1:8123' }));
   // notAsked: a list of { version, why }, the why a real sentence, and never a version that is pinned.
-  assert.doesNotThrow(() => ob.pins({ ...real, notAsked: [{ version: '9.9.9', why: 'its engine cannot be driven by the runner' }] }));
-  for (const notAsked of [{}, [{ version: '9.9.9' }], [{ version: '9.9.9', why: 'short' }], [{ version: 'next', why: 'its engine cannot be driven by the runner' }], [{ version: real.engines[0].version, why: 'its engine cannot be driven by the runner' }]])
+  const why = 'its engine cannot be driven by the runner';
+  assert.doesNotThrow(() => ob.pins({ ...real, notAsked: [{ version: '9.9.9', why }] }));
+  const newestPin = real.engines.map((e) => e.version).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).pop();
+  for (const notAsked of [{}, [{ version: '9.9.9' }], [{ version: '9.9.9', why: 'short' }], [{ version: 'next', why }], [{ version: ['9.9.9'], why }],
+    [{ version: '9.9.9', why: why + '\n::error::x' }], [{ version: '9.9.9', why }, { version: '9.9.9', why }],
+    // Pinned, between the pins, or older than all of them: none can be what the watch is red about.
+    [{ version: newestPin, why }], [{ version: real.engines[0].version, why }], [{ version: '0.8.0', why }], [{ version: '0.1.0', why }]])
     assert.throws(() => ob.pins({ ...real, notAsked }), /notAsked/, JSON.stringify(notAsked));
 });
 
