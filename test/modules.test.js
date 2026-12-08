@@ -42,7 +42,8 @@ test('the first module is built under "modules", and nowhere a released board re
   assert.equal(m.agent.slot, 'module');
   assert.equal(m.agent.name, 'Matilda');
   assert.equal(m.agent.avatar.id, 'module-csv-cleaner');
-  assert.equal(m.skill.instructions[0], 'You are **{{NAME}}**, a CSV cleaner.');
+  // kosmos#10432: the identity line names the agent's job title, not the skill's product name.
+  assert.equal(m.skill.instructions[0], 'You are **{{NAME}}**, a data tidier.');
   assert.ok(m.skill.instructions.includes('## What you never do on your own'));
   assert.ok(m.workflow.setup.length >= 1 && m.workflow.setup.length <= 3);
   assert.equal('caution' in m, false, 'the team caution is about a lead; a module has none');
@@ -148,4 +149,22 @@ test('a module agent\'s portrait is published and expected like a member\'s', ()
   const t = c.teams[0].members[0];
   t.avatar.image = 'avatars/' + t.avatar.id + '.webp';
   assert.ok(build.portraitImages(c).includes(t.avatar.image));
+});
+
+test('kosmos#10432: a module agent is introduced by its job title, which is never the module\'s own name', () => {
+  const c = build.build().catalogue;
+  const notes = c.modules.find((m) => m.key === 'meeting-notes');
+  // April's finding 7: built from the skill's name this read "You are **{{NAME}}**, a meeting notes."
+  assert.equal(notes.skill.instructions[0], 'You are **{{NAME}}**, a minute taker.');
+  for (const m of c.modules) {
+    assert.notEqual(m.agent.title.toLowerCase(), m.label.toLowerCase(), `${m.key}: title is the module's name`);
+    assert.notEqual(m.agent.title.toLowerCase(), m.skill.label.toLowerCase(), `${m.key}: title is the skill's name`);
+    assert.ok(m.skill.instructions[0].includes(m.agent.title.toLowerCase()), `${m.key}: first line names the title`);
+  }
+  // The build refuses a title that repeats the module's name (finding 8), and accepts the job title (control).
+  assert.equal(problemsAfter(() => {}), '', 'control: the shipped modules build clean');
+  for (const pick of [(m) => m.label, (m) => 'CSV Cleaner']) {
+    const p = problemsAfter((dir) => { const m = readMod(dir); m.agent.title = pick(m); writeMod(dir, m); });
+    assert.match(p, /modules\/csv-cleaner: the agent's title .* is the module's own name/);
+  }
 });

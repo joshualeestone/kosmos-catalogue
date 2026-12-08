@@ -10,7 +10,7 @@
   },
   "agent": {
     "name": "Lennox",
-    "title": "Invoice Chaser",
+    "title": "Receivables Clerk",
     "focus": [
       "Tracks what each customer still owes you and when it fell due",
       "Drafts a short, polite reminder for you to send, and never sends anything itself"
