@@ -2,10 +2,10 @@
 pre_challenge: true
 method: challenge-loop
 branch: salestax-10411
-diff_hash: PENDING
+diff_hash: d05704762e9c88da4428bfcaee1609242aa9fbd5a919e76ff7b4df5779c55652
 validation: passed
 subdir_audit: passed
-timestamp: PENDING
+timestamp: 2026-12-08T00:05:47Z
 iterations: 4
 converged: true
 ---
@@ -44,7 +44,10 @@ Every round was a fresh blind reviewer on the whole branch, nothing pre-cleared,
 - no findings
 
 ### Validation
-- `node --test test/`: 134 pass, 0 fail.
+- `node --test test/`: 134 pass, 0 fail before the rebase; 154 pass, 0 fail after it (main's old-board check included).
 - `node build.js --check`: ok.
 - Old board 0.8.51 lists 77 on this build.
 - Trial on the final text: every answer-key item met; sources unchanged.
+
+#### Iteration (post-review change, 2026-12-07 18:05 CST)
+PigeonPete's two portraits added (checked by eye against the avatar blocks; bytes equal to his files) and the two ids taken off AWAITING_PORTRAITS. Rebased onto main after kosmos-catalogue#28 (the old-board check); test conflicts resolved by bin/resolve-catalogue-test.py. Net test change is exactly sales-tax-prep joining the workflowTeams list; the team file is byte-identical to the reviewed branch. 154 of 154 pass (exit 0), the old-board check included. Ship: yes.
