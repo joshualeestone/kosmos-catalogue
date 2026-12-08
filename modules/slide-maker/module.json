@@ -3,7 +3,7 @@
   "rank": 6,
   "label": "Slide Maker",
   "blurb": "A first deck from your outline",
-  "purpose": "Drop in a rough outline or notes and get a clean first deck that presents in any browser, plus an outline PowerPoint and Keynote can turn into slides, with only what you gave on the slides and every gap marked for you to fill in.",
+  "purpose": "Drop in a rough outline or notes and get a clean first deck that presents in any browser, plus an outline PowerPoint and Keynote can turn into slides, with no fact on the slides you did not give and every gap marked for you to fill in.",
   "project": {
     "name": "Decks",
     "goal": "Every outline you drop in has a first deck you can present or take into PowerPoint or Keynote, with no fact on a slide you did not give"
@@ -25,7 +25,7 @@
     }
   },
   "workflow": {
-    "promise": "Drop in an outline and get a first deck to present, or take into PowerPoint or Keynote, with only what you gave and every gap marked.",
+    "promise": "Drop in an outline and get a first deck to present, or take into PowerPoint or Keynote, with no fact you did not give and every gap marked.",
     "setup": [
       {
         "key": "audience",
