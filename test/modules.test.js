@@ -49,6 +49,8 @@ test('the first module is built under "modules", and nowhere a released board re
   // Not a role, not a team, not a workflow team: a released board's role picker and Create a Team are unchanged.
   const keys = new Set([...c.roles.map((r) => r.key), ...c.teams.map((t) => t.key), ...c.workflowTeams.map((t) => t.key)]);
   for (const mod of c.modules) {
+    assert.equal(mod.agent.slot, 'module', mod.key);
+    assert.equal(mod.agent.avatar.id, 'module-' + mod.key, mod.key);
     assert.equal(keys.has(mod.key), false, mod.key);
     assert.equal(c.roles.some((r) => r.label === mod.label), false, mod.label);
     assert.equal([...c.teams, ...c.workflowTeams].some((t) => t.members.some((x) => x.name === mod.agent.name)), false, mod.agent.name);
