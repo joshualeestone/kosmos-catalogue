@@ -136,11 +136,13 @@ function shapeProblems(packet) {
   return out;
 }
 
-/** A throwaway copy of the sources, so a candidate is checked as the files a later build reads. */
+/** A throwaway copy of the sources, so a candidate is checked as the files a later build reads. The modules go
+ *  too (kosmos#10435): a module's portrait in avatars/ belongs to its agent, and with no modules in the copy the
+ *  builder read it as nobody's and every packet was refused. */
 function copyRepo(root) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'catalogue-import-'));
   try {
-    for (const f of ['groups.json', 'team-groups.json', 'group-looks.json', 'settings.json', 'kosmos-builtin-roles.json', 'roles', 'teams', 'avatars']) {
+    for (const f of ['groups.json', 'team-groups.json', 'group-looks.json', 'settings.json', 'kosmos-builtin-roles.json', 'roles', 'teams', 'modules', 'avatars']) {
       if (!fs.existsSync(path.join(root, f))) continue;
       /* A link would be copied as a link, and writing the candidate into the copy would then write
          through it, outside the copy. The builder refuses links anyway; refuse them here first. */
