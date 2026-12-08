@@ -19,6 +19,8 @@
  *   node tools/old-board.js            check; exit 1 with every difference
  *   node tools/old-board.js --write    rewrite old-board/shown-*.json from this build (then review the diff)
  *   node tools/old-board.js --tree <version> <artifact> <sha256>    the tree hash for a new pin
+ *   node tools/old-board.js --pins     is production newer than the newest pin? (a warning for 3 days, then red)
+ *   node tools/old-board.js --add-pin  pin the release production serves now, and write its shown file
  *
  * A check that could not run an engine fails. Nothing here passes by skipping.
  */
@@ -45,7 +47,8 @@ function pinProblem(e, { tree = true } = {}) {
 /** The pins, checked: a careless edit that drops an engine, repeats one or loosens a hash is refused here. */
 function pins(p = JSON.parse(fs.readFileSync(PINS_FILE, 'utf8'))) {
   if (!p || typeof p.base !== 'string' || !Array.isArray(p.engines) || p.engines.length < 2) throw new Error('old-boards.json must name a base and at least two engines');
-  if (!/^https:\/\//.test(p.base)) throw new Error('old-boards.json: base must be an https address');
+  // https, or this computer itself (the tests serve stand-in releases from a local port).
+  if (!/^https:\/\//.test(p.base) && !/^http:\/\/127\.0\.0\.1:\d+$/.test(p.base)) throw new Error('old-boards.json: base must be an https address');
   if (new Set(p.engines.map((e) => e && e.version)).size !== p.engines.length) throw new Error('old-boards.json names one version twice');
   for (const e of p.engines) { const why = pinProblem(e); if (why) throw new Error('old-boards.json: ' + why); }
   return p;
@@ -262,7 +265,98 @@ async function check({ text = builtText(), write = false, shownDir = SHOWN_DIR, 
   return { ok, report };
 }
 
-if (require.main === module && process.argv[2] === '--tree') {
+/* ---- kosmos#10418, follow-up: the check notices by itself when production has moved past its newest pin ---- */
+
+const POINTER = 'latest.json';
+const GRACE_DAYS = 3;
+const ADD_PIN = 'node tools/old-board.js --add-pin';
+
+const versionKey = (v) => String(v).split('.').map(Number);
+const newer = (a, b) => { const x = versionKey(a), y = versionKey(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+
+/** A small JSON document, read WHOLE and parsed, or a thrown reason. Never a status code taken for content. */
+async function readJson(url, what) {
+  let bytes;
+  try { bytes = await download(url, { timeoutMs: 30000 }); } catch (e) { throw new Error(`${what}: ${String(e && e.message || e)}`); }
+  try { return JSON.parse(bytes.toString('utf8')); } catch { throw new Error(`${what}: ${url} did not answer with JSON (${bytes.length} bytes)`); }
+}
+
+/** What production serves now: { version, artifact, sha256, builtAt }. builtAt (ms) comes from the release's own
+ *  manifest, the only date a release carries; null when the manifest cannot be read or does not match the pointer. */
+async function production(base) {
+  const root = base.replace(/\/+$/, '') + '/';
+  const p = await readJson(root + POINTER, 'the production pointer');
+  const why = pinProblem({ version: p && p.version, artifact: p && p.artifact, sha256: p && p.sha256 }, { tree: false });
+  if (why) throw new Error('the production pointer is not one this check can read: ' + why);
+  let builtAt = null;
+  if (typeof p.manifest === 'string' && /^[A-Za-z0-9._-]+\.json$/.test(p.manifest)) {
+    try {
+      const m = await readJson(root + p.manifest, 'the release manifest');
+      const at = m && m.built && Date.parse(m.built.at);
+      if (m && m.version === p.version && m.sha256 === p.sha256 && Number.isFinite(at)) builtAt = at;
+    } catch { /* the date stays unknown, which is a warning and never a red */ }
+  }
+  return { version: p.version, artifact: p.artifact, sha256: p.sha256, builtAt };
+}
+
+/** The verdict on the pins, as { level: 'ok' | 'warning' | 'red', lines }. Pure: prod is production()'s answer, or
+ *  { unreadable: reason }.
+ *  - production not newer than the newest pin: ok.
+ *  - newer, and built less than GRACE_DAYS ago, or with no date this check can trust: a warning with the command.
+ *  - newer for longer than that: red, with the command.
+ *  - the pointer could not be read: a warning that says the pins were NOT checked. Never ok, never red. */
+function pinVerdict(p, prod, now = Date.now()) {
+  const newest = p.engines.map((e) => e.version).reduce((a, b) => (newer(b, a) ? b : a));
+  if (prod.unreadable) return { level: 'warning', lines: [`old-board pins NOT CHECKED: ${prod.unreadable}`, `The newest pin is ${newest}; whether production has moved past it is unknown.`] };
+  if (!newer(prod.version, newest)) return { level: 'ok', lines: [`old-board pins are current: production serves ${prod.version}, the newest pin is ${newest}`] };
+  const says = `Production serves ${prod.version} and the newest pinned engine is ${newest}, so the boards most people run are not asked.`;
+  const fix = `Add the pin with one command, then commit old-boards.json and old-board/: ${ADD_PIN}`;
+  if (prod.builtAt === null) return { level: 'warning', lines: [says, 'When that release was built could not be read, so this stays a warning.', fix] };
+  const days = (now - prod.builtAt) / 86400000;
+  const age = `${prod.version} was built ${days < 1 ? 'less than a day' : Math.floor(days) + (Math.floor(days) === 1 ? ' day' : ' days')} ago`;
+  if (days < GRACE_DAYS) return { level: 'warning', lines: [says, `${age}; this turns red ${GRACE_DAYS} days after its build.`, fix] };
+  return { level: 'red', lines: [says, `${age}, past the ${GRACE_DAYS} days allowed.`, fix] };
+}
+
+/** Reads production and gives the verdict; a pointer that cannot be read is a warning, never a throw. */
+async function pinCheck({ from = pins(), now = Date.now() } = {}) {
+  let prod;
+  try { prod = await production(from.base); } catch (e) { prod = { unreadable: String(e && e.message || e) }; }
+  return pinVerdict(from, prod, now);
+}
+
+/** Pins the release production serves now: its archive is downloaded and verified against the pointer's sha256,
+ *  the tree hash measured, the pin appended to old-boards.json, and every shown file rewritten (the new engine's
+ *  is the new one). Returns the lines to print. Refuses when production is not newer than the newest pin. */
+async function addPin({ from = pins(), file = PINS_FILE, shownDir = SHOWN_DIR, text, cache } = {}) {
+  const prod = await production(from.base);
+  if (from.engines.some((e) => e.version === prod.version)) return [`${prod.version} is already pinned; nothing to add`];
+  const newest = from.engines.map((e) => e.version).reduce((a, b) => (newer(b, a) ? b : a));
+  if (!newer(prod.version, newest)) throw new Error(`production serves ${prod.version}, which is not newer than the newest pin ${newest}`);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'old-board-pin-'));
+  let tree;
+  try { tree = await fetchInto(prod, from.base, tmp); } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  const pin = { version: prod.version, artifact: prod.artifact, sha256: prod.sha256, tree, why: `production served it when it was pinned (${new Date().toISOString().slice(0, 10)})` };
+  const next = pins({ ...from, engines: [...from.engines, pin] });
+  // The shown files first, from the pins as they will be: if the new engine cannot run, old-boards.json is untouched.
+  const { report } = await check({ ...(text === undefined ? {} : { text }), ...(cache === undefined ? {} : { cache }), write: true, shownDir, from: next });
+  fs.writeFileSync(file, JSON.stringify(next, null, 2) + '\n');
+  return [`pinned ${pin.version} (${pin.artifact})`, ...report, 'Commit old-boards.json and old-board/. Read the new shown file: it is what that release lists today.'];
+}
+
+const say = (level, lines) => {
+  // In GitHub Actions a warning is an annotation on the run, so it is seen without opening the log.
+  if (process.env.GITHUB_ACTIONS && level !== 'ok') process.stdout.write(`::${level === 'red' ? 'error' : 'warning'} title=old-board pins::${lines.join(' ')}\n`);
+  process.stdout.write(lines.join('\n') + '\n');
+};
+
+if (require.main === module && process.argv.length === 3 && process.argv[2] === '--pins') {
+  pinCheck().then(({ level, lines }) => { say(level, lines); process.exitCode = level === 'red' ? 1 : 0; },
+    (e) => { say('warning', ['old-board pins NOT CHECKED: ' + String(e && e.message || e)]); });
+} else if (require.main === module && process.argv.length === 3 && process.argv[2] === '--add-pin') {
+  addPin().then((lines) => { process.stdout.write(lines.join('\n') + '\n'); },
+    (e) => { process.stderr.write('no pin added: ' + String(e && e.message || e) + '\n'); process.exitCode = 1; });
+} else if (require.main === module && process.argv[2] === '--tree') {
   // For a new pin: node tools/old-board.js --tree <version> <artifact> <sha256 from the release's pointer>
   const [version, artifact, sha256] = process.argv.slice(3);
   const why = pinProblem({ version, artifact, sha256 }, { tree: false });
@@ -273,7 +367,7 @@ if (require.main === module && process.argv[2] === '--tree') {
     .finally(() => fs.rmSync(tmp, { recursive: true, force: true }));
 } else if (require.main === module && process.argv.slice(2).some((a) => a !== '--write')) {
   // A mistyped flag must not quietly run something else.
-  process.stderr.write('usage: node tools/old-board.js [--write] | --tree <version> <artifact> <sha256>\n');
+  process.stderr.write('usage: node tools/old-board.js [--write] | --pins | --add-pin | --tree <version> <artifact> <sha256>\n');
   process.exit(2);
 } else if (require.main === module) {
   check({ write: process.argv.includes('--write') }).then(({ ok, report }) => {
@@ -285,4 +379,5 @@ if (require.main === module && process.argv[2] === '--tree') {
   });
 }
 
-module.exports = { pins, pinProblem, cacheDir, verify, treeHash, cachedIsGood, download, fetchInto, ensureEngine, shownBy, format, differences, shownFile, builtText, check };
+module.exports = { pins, pinProblem, cacheDir, verify, treeHash, cachedIsGood, download, fetchInto, ensureEngine, shownBy, format, differences, shownFile, builtText, check,
+  GRACE_DAYS, production, pinVerdict, pinCheck, addPin };

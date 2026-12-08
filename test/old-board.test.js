@@ -412,6 +412,139 @@ test('the command line: green exits 0, a mistyped flag runs nothing and exits 2,
   assert.match(tree.stderr, /a pin needs/);
 });
 
+/* ---- the pin watch: production moving past the newest pin ---- */
+
+const DAY = 86400000;
+const NOW = Date.parse('2026-12-10T00:00:00Z');
+const P2 = { base: 'https://example.invalid', engines: [{ version: '0.7.16' }, { version: '0.8.51' }] };
+
+test('pin watch: current is ok; newer is a warning for 3 days from the release\'s build, then red; each names the one command', () => {
+  assert.equal(ob.GRACE_DAYS, 3);
+  const v = (prod) => ob.pinVerdict(P2, prod, NOW);
+  assert.equal(v({ version: '0.8.51', builtAt: NOW - 30 * DAY }).level, 'ok');
+  // Older than the newest pin (a rollback) is not this check's business.
+  assert.equal(v({ version: '0.8.50', builtAt: NOW - 30 * DAY }).level, 'ok');
+  const fresh = v({ version: '0.8.52', builtAt: NOW - 1 * DAY });
+  assert.equal(fresh.level, 'warning');
+  assert.ok(fresh.lines.some((l) => l.includes('node tools/old-board.js --add-pin')) && fresh.lines.some((l) => /0\.8\.52 was built 1 day ago; this turns red 3 days after its build/.test(l)), fresh.lines.join('\n'));
+  // The edge, both sides.
+  assert.equal(v({ version: '0.8.52', builtAt: NOW - 3 * DAY + 1000 }).level, 'warning');
+  const late = v({ version: '0.8.52', builtAt: NOW - 3 * DAY });
+  assert.equal(late.level, 'red');
+  assert.ok(late.lines.some((l) => l.includes('node tools/old-board.js --add-pin')) && late.lines[0].includes('Production serves 0.8.52 and the newest pinned engine is 0.8.51'), late.lines.join('\n'));
+  // Versions compare as numbers, not as text: 0.8.100 is newer than 0.8.51, 0.10.0 newer than 0.9.9.
+  assert.equal(v({ version: '0.8.100', builtAt: NOW - 9 * DAY }).level, 'red');
+  assert.equal(ob.pinVerdict({ engines: [{ version: '0.9.9' }, { version: '0.7.16' }] }, { version: '0.10.0', builtAt: NOW - 9 * DAY }, NOW).level, 'red');
+  // The newest pin is the highest version, wherever it sits in the list.
+  assert.equal(ob.pinVerdict({ engines: [{ version: '0.8.52' }, { version: '0.7.16' }] }, { version: '0.8.52', builtAt: NOW - 9 * DAY }, NOW).level, 'ok');
+});
+
+test('pin watch: what cannot be read is a warning that says so, never ok and never red', () => {
+  const noDate = ob.pinVerdict(P2, { version: '0.8.52', builtAt: null }, NOW);
+  assert.equal(noDate.level, 'warning');
+  assert.ok(noDate.lines.some((l) => l.includes('could not be read')) && noDate.lines.some((l) => l.includes('--add-pin')), noDate.lines.join('\n'));
+  const unread = ob.pinVerdict(P2, { unreadable: 'the production pointer: answered 503' }, NOW);
+  assert.equal(unread.level, 'warning');
+  assert.match(unread.lines[0], /^old-board pins NOT CHECKED: the production pointer: answered 503$/);
+  assert.ok(!unread.lines.some((l) => /current/.test(l)), unread.lines.join('\n'));
+});
+
+/** A stand-in release host: latest.json, the manifest it names, and archives by name. */
+async function releaseHost(files) {
+  return host((req, res) => {
+    const name = req.url.split('?')[0].replace(/^\//, '');
+    if (!(name in files)) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200); res.end(files[name]);
+  });
+}
+
+test('pin watch: the served pointer and its manifest are read whole; a pointer that is not a pointer is a warning', async () => {
+  const pointer = { version: '0.8.52', artifact: 'kosmos-0.8.52-arm64.tar.gz', sha256: 'a'.repeat(64), manifest: 'kosmos-0.8.52-arm64.manifest.json' };
+  const manifest = { version: '0.8.52', sha256: 'a'.repeat(64), built: { at: new Date(NOW - 5 * DAY).toISOString() } };
+  const cases = [
+    ['a good pointer and manifest, built five days ago', { 'latest.json': JSON.stringify(pointer), [pointer.manifest]: JSON.stringify(manifest) }, 'red'],
+    ['the manifest is for other bytes: its date is not trusted', { 'latest.json': JSON.stringify(pointer), [pointer.manifest]: JSON.stringify({ ...manifest, sha256: 'b'.repeat(64) }) }, 'warning'],
+    ['no manifest served', { 'latest.json': JSON.stringify(pointer) }, 'warning'],
+    ['a page where the pointer should be', { 'latest.json': '<html>not found</html>' }, 'warning'],
+    ['JSON that is not a pointer', { 'latest.json': '{"hello":1}' }, 'warning'],
+    ['a pointer cut short', { 'latest.json': JSON.stringify(pointer).slice(0, 40) }, 'warning'],
+    ['nothing served at all', {}, 'warning'],
+  ];
+  for (const [name, files, want] of cases) {
+    const h = await releaseHost(files);
+    try {
+      const got = await ob.pinCheck({ from: { base: h.base, engines: P2.engines }, now: NOW });
+      assert.equal(got.level, want, name + ': ' + got.lines.join(' | '));
+      if (want === 'warning' && !('latest.json' in files && files['latest.json'] === JSON.stringify(pointer))) assert.match(got.lines[0], /^old-board pins NOT CHECKED: /, name);
+    } finally { h.close(); }
+  }
+});
+
+test('--add-pin pins what production serves, measured from its own bytes, and writes its shown file; a bad release adds nothing', async () => {
+  const { spawnSync } = require('node:child_process');
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'old-board-addpin-'));
+  try {
+    // Three stand-in releases whose engine lists one team named after its version.
+    const files = {}; const made = {};
+    for (const version of ['1.0.0', '2.0.0', '3.0.0']) {
+      const src = path.join(work, 'src-' + version);
+      fs.mkdirSync(path.join(src, 'app', 'engine'), { recursive: true });
+      fs.writeFileSync(path.join(src, 'app', 'package.json'), JSON.stringify({ version }));
+      fs.writeFileSync(path.join(src, 'app', 'engine', 'catalogue.js'), "const path = require('node:path');\n"
+        + "module.exports = { useKeyForTest() {}, cacheFile: () => path.join(process.env.AGENT_WORKFORCE_DATA, 'catalogue', 'c.json'), memberProblem: () => null, rawRoles: () => [{ key: 'r', group: 'G' }], groupOrder: () => ['G'] };\n");
+      fs.writeFileSync(path.join(src, 'app', 'engine', 'teamseed.js'), "module.exports = { list: () => ({ ok: true, teams: [{ key: 'team-of-" + version + "', kind: 'business' }] }), detail: () => ({ ok: true, members: [] }) };\n");
+      const name = `kosmos-${version}-arm64.tar.gz`;
+      const tgz = path.join(work, name);
+      assert.equal(spawnSync('tar', ['-czf', tgz, '-C', src, 'app']).status, 0);
+      files[name] = fs.readFileSync(tgz);
+      made[version] = { version, artifact: name, sha256: sha(files[name]), tree: ob.treeHash(path.join(src, 'app')) };
+    }
+    files['latest.json'] = JSON.stringify({ version: '3.0.0', artifact: made['3.0.0'].artifact, sha256: made['3.0.0'].sha256 });
+    const h = await releaseHost(files);
+    try {
+      const pinsFile = path.join(work, 'old-boards.json'), shownDir = path.join(work, 'shown'), cache = path.join(work, 'cache');
+      const from = { about: 'x', base: h.base, engines: [made['1.0.0'], made['2.0.0']] };
+      fs.writeFileSync(pinsFile, JSON.stringify(from));
+      const lines = await ob.addPin({ from, file: pinsFile, shownDir, cache, text: TEXT });
+      assert.equal(lines[0], 'pinned 3.0.0 (kosmos-3.0.0-arm64.tar.gz)');
+      const after = ob.pins(JSON.parse(fs.readFileSync(pinsFile, 'utf8')));
+      assert.deepEqual(after.engines.map((e) => e.version), ['1.0.0', '2.0.0', '3.0.0']);
+      assert.deepEqual({ ...after.engines[2], why: '' }, { ...made['3.0.0'], why: '' });
+      assert.deepEqual(fs.readdirSync(shownDir).sort(), ['shown-1.0.0.json', 'shown-2.0.0.json', 'shown-3.0.0.json']);
+      assert.deepEqual(JSON.parse(fs.readFileSync(path.join(shownDir, 'shown-3.0.0.json'), 'utf8')).teams, [{ key: 'team-of-3.0.0', kind: 'business', group: null }]);
+      // With the pin added the watch is ok, and the check is green against what was written.
+      assert.equal((await ob.pinCheck({ from: after, now: NOW })).level, 'ok');
+      assert.ok((await ob.check({ text: TEXT, shownDir, cache, from: after })).ok);
+      // Asked again: nothing to add, and the file is not rewritten.
+      const bytes = fs.readFileSync(pinsFile, 'utf8');
+      assert.deepEqual(await ob.addPin({ from: after, file: pinsFile, shownDir, cache, text: TEXT }), ['3.0.0 is already pinned; nothing to add']);
+      assert.equal(fs.readFileSync(pinsFile, 'utf8'), bytes);
+    } finally { h.close(); }
+    // A pointer whose sha256 is not the archive's: no pin, no shown file, the pins file untouched.
+    const bad = await releaseHost({ ...files, 'latest.json': JSON.stringify({ version: '3.0.0', artifact: made['3.0.0'].artifact, sha256: 'c'.repeat(64) }) });
+    try {
+      const pinsFile = path.join(work, 'old-boards-2.json'), shownDir = path.join(work, 'shown-2');
+      const from = { about: 'x', base: bad.base, engines: [made['1.0.0'], made['2.0.0']] };
+      fs.writeFileSync(pinsFile, JSON.stringify(from));
+      await assert.rejects(ob.addPin({ from, file: pinsFile, shownDir, cache: path.join(work, 'cache-2'), text: TEXT }), /the download's sha256 is .* the pin says c{64}/);
+      assert.equal(fs.readFileSync(pinsFile, 'utf8'), JSON.stringify(from));
+      assert.equal(fs.existsSync(shownDir), false);
+    } finally { bad.close(); }
+  } finally { fs.rmSync(work, { recursive: true, force: true }); }
+});
+
+test('the command line: --pins against production exits 0 or 1 and always says which; it takes no other argument', () => {
+  const { spawnSync } = require('node:child_process');
+  const tool = path.join(__dirname, '..', 'tools', 'old-board.js');
+  const r = spawnSync(process.execPath, [tool, '--pins'], { encoding: 'utf8', timeout: 120000, env: { PATH: process.env.PATH, HOME: process.env.HOME } });
+  assert.ok(r.status === 0 || r.status === 1, r.stderr);
+  assert.match(r.stdout, /old-board pins are current|old-board pins NOT CHECKED|Production serves \S+ and the newest pinned engine is/);
+  // Red only ever with the command to run.
+  if (r.status === 1) assert.match(r.stdout, /node tools\/old-board\.js --add-pin/);
+  const extra = spawnSync(process.execPath, [tool, '--pins', '--write'], { encoding: 'utf8', timeout: 120000 });
+  assert.equal(extra.status, 2);
+});
+
 test('the pins name two different released versions, oldest first', () => {
   const v = PINS.engines.map((e) => e.version.split('.').map(Number));
   const less = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
