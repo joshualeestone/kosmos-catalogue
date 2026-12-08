@@ -2,11 +2,11 @@
   "key": "document-translator",
   "rank": 5,
   "label": "Document Translator",
-  "blurb": "Your document, in another language, in your voice",
+  "blurb": "Your document in another language, your tone kept",
   "purpose": "Drop in a letter, a page or the text of a deck and get it in the language you choose, in your translations folder, with names, numbers and dates kept exactly and anything unsure listed for you to check.",
   "project": {
     "name": "Translations",
-    "goal": "Every document you drop in has a translation you have read, with nothing unsure left unlisted"
+    "goal": "Every document you drop in has a translation ready to read, with nothing unsure left unlisted"
   },
   "agent": {
     "name": "Manuel",
