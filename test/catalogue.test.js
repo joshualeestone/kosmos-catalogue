@@ -276,7 +276,7 @@ test('a portrait is published with its sha256 inside the signed catalogue, and a
    arrives before its portraits lists its ids here: a portrait arriving for a listed id turns the test below red
    until its id is taken off. Module agents (kosmos#10431, #10435) are written before PigeonPete paints them, so
    each new module adds its id here and the list grows with them. */
-const AWAITING_PORTRAITS = ['module-invoice-reader'];
+const AWAITING_PORTRAITS = ['module-invoice-reader', 'rfp-and-pitch-lead', 'rfp-and-pitch-scout', 'rfp-and-pitch-writer'];
 
 test('kosmos#6257: portraits are published, and every member of this catalogue names its own', () => {
   // Turning PUBLISH_PORTRAITS off again is a decision to change this test, not a silent flip.
@@ -1183,7 +1183,7 @@ test('#10403: every team heading has exactly one icon and colour from the fixed 
   }
   // kosmos#10406 and #10411: exactly the workflow teams written so far carry one; every other team is unchanged.
   assert.deepEqual(catalogue.workflowTeams.map((t) => t.key).sort(),
-    ['accounts-payable', 'billing-reconciliation', 'budget-vs-actual', 'cash-and-collections', 'deal-desk', 'expense-review', 'family-budget', 'home-paperwork', 'inbox-zero', 'job-search', 'month-end-close', 'payroll-prep', 'pricing-and-catalog', 'sales-lead-generation', 'sales-tax-prep', 'trip-planner', 'vendor-onboarding', 'weekly-ops-report', 'year-end-close'],
+    ['accounts-payable', 'billing-reconciliation', 'budget-vs-actual', 'cash-and-collections', 'deal-desk', 'expense-review', 'family-budget', 'home-paperwork', 'inbox-zero', 'job-search', 'month-end-close', 'payroll-prep', 'pricing-and-catalog', 'rfp-and-pitch', 'sales-lead-generation', 'sales-tax-prep', 'trip-planner', 'vendor-onboarding', 'weekly-ops-report', 'year-end-close'],
     'only the workflow teams written so far carry a workflow');
 });
 
