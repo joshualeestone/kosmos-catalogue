@@ -49,7 +49,7 @@
     {
       "slot": "drafter",
       "role": "support",
-      "title": "Reply Drafter",
+      "title": "Refund Reply Writer",
       "name": "Leighton",
       "focus": [
         "For each request the lead has marked, except your call, no draft, writes a short, kind reply as a new file giving the reason in plain words, signed with the setup sign-off name.",
@@ -62,7 +62,7 @@
         "presentation": "woman",
         "heritage": "Vietnamese American",
         "hair": "shoulder-length black hair with soft layers",
-        "attire": "sage green blouse under a cream cardigan",
+        "attire": "sage green blouse",
         "expression": "gentle and attentive, with a warm smile"
       }
     }

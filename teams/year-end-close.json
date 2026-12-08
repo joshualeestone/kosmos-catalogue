@@ -28,7 +28,7 @@
     {
       "slot": "lead",
       "role": "controller",
-      "title": "Close Lead",
+      "title": "Year-End Lead",
       "name": "Sutton",
       "focus": [
         "Ties out each month of the setup fiscal year, each bank and card account in the ledger to its statement: balanced, not balanced with the gap, or not tied out where its statement is missing.",

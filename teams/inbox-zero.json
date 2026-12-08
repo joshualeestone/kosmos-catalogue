@@ -48,7 +48,7 @@
     {
       "slot": "drafter",
       "role": "email",
-      "title": "Reply Drafter",
+      "title": "Email Reply Writer",
       "name": "Kinley",
       "focus": [
         "Drafts a short reply signed with the setup name, in the voice of the setup voice file when there is one, for each message the lead marks needs you that asks something answerable.",

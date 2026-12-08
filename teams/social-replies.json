@@ -47,7 +47,7 @@
     {
       "slot": "drafter",
       "role": "social",
-      "title": "Reply Drafter",
+      "title": "Comment Reply Writer",
       "name": "Raven",
       "focus": [
         "For each comment the lead marks draft ready, writes a reply of one to three sentences as a new file, in the voice of the setup past replies (else short, warm and plain); answers first.",
@@ -61,7 +61,7 @@
         "presentation": "woman",
         "heritage": "Nigerian American",
         "hair": "shoulder-length box braids with a few gold cuffs",
-        "attire": "coral knit cardigan over a black top",
+        "attire": "coral wrap dress",
         "expression": "warm and quick, with a bright smile"
       }
     }
