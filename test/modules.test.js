@@ -163,8 +163,10 @@ test('kosmos#10432: a module agent is introduced by its job title, which is neve
   }
   // The build refuses a title that repeats the module's name (finding 8), and accepts the job title (control).
   assert.equal(problemsAfter(() => {}), '', 'control: the shipped modules build clean');
-  for (const pick of [(m) => m.label, (m) => 'CSV Cleaner']) {
-    const p = problemsAfter((dir) => { const m = readMod(dir); m.agent.title = pick(m); writeMod(dir, m); });
-    assert.match(p, /modules\/csv-cleaner: the agent's title .* is the module's own name/);
+  // Each comparison alone: the module's label (renamed so the skill's no longer matches), then the skill's name
+  // (the module relabelled so only skill.md's "CSV Cleaner" matches).
+  for (const edit of [(m) => { m.label = 'Tidy Exports'; m.agent.title = 'tidy exports'; }, (m) => { m.label = 'Tidy Exports'; m.agent.title = 'CSV Cleaner'; }]) {
+    const p = problemsAfter((dir) => { const m = readMod(dir); edit(m); writeMod(dir, m); });
+    assert.equal((p.match(/modules\/csv-cleaner: the agent's title .* is the module's own name/g) || []).length, 1, p);
   }
 });

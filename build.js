@@ -474,9 +474,8 @@ function build(src = {}) {
     if (!wp.length && m.workflow.featured !== undefined) wp.push('featured is for teams; a module takes none');
     for (const x of wp) problems.push(`modules/${k}: workflow ${x}`);
     // kosmos#10432 (April's finding 8): the agent's title is a job title, never the module's or its skill's name.
-    for (const n of [m.label, m.skill && m.skill.label]) {
-      if (isText(a.title) && isText(n) && a.title.trim().toLowerCase() === n.trim().toLowerCase()) problems.push(`modules/${k}: the agent's title ${JSON.stringify(a.title)} is the module's own name; give it a job title`);
-    }
+    const sameName = (n) => isText(a.title) && isText(n) && a.title.trim().toLowerCase() === n.trim().toLowerCase();
+    if (sameName(m.label) || sameName(m.skill && m.skill.label)) problems.push(`modules/${k}: the agent's title ${JSON.stringify(a.title)} is the module's own name; give it a job title`);
     const skill = m.skill && typeof m.skill === 'object' ? compileRole(m.skill, true, `modules/${k}/skill`, a.title) : null;
     // Reached only by an in-memory modulesSource: from disk, lib/source.js leaves out a module whose skill.md is missing or unreadable.
     if (!skill) { problems.push(`modules/${k}: skill.md is missing or unreadable`); continue; }
