@@ -27,13 +27,15 @@ jobs:
           path: ~/.cache/kosmos-catalogue-old-boards
           key: old-boards-${{ hashFiles('old-boards.json') }}
       - run: node --test test/
-      # kosmos#10418: has production moved past the newest pinned engine? A warning for 3 days after that release was
-      # built, red after; a pointer that cannot be read is a warning. Not in publish.yml: a stale pin must never hold
-      # back a publish.
-      - run: node tools/old-board.js --pins
       - run: node build.js
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           # UNSIGNED: for looking at, never for publishing (publish.yml signs what it deploys).
           name: catalogue-unsigned
           path: dist/
+      # kosmos#10418: has production moved past the newest pinned engine? A warning for 3 days after that release was
+      # built, red after; a pointer that cannot be read is a warning. Last, and also after a failed step, so a red
+      # test never hides it and it never drops the artifact above. Not in publish.yml: a stale pin must never hold
+      # back a publish.
+      - if: ${{ !cancelled() }}
+        run: node tools/old-board.js --pins

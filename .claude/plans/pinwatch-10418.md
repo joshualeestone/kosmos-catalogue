@@ -9,9 +9,11 @@ a check and never a red on somebody else's pull request.
 
 - `node tools/old-board.js --pins`, a step of test.yml after the tests. In GitHub Actions a warning is an annotation
   on the run (`::warning`), so it is seen without opening the log; red is exit 1.
-- `node tools/old-board.js --add-pin`, the one command: it reads the pointer, downloads and verifies the release,
-  measures the tree hash, appends the pin and writes the shown files. The shown files are written first, from the
-  pins as they will be, so a release whose engine cannot run leaves old-boards.json untouched.
+- `node tools/old-board.js --add-pin`, the one command. It refuses a release that is not newer than the newest pin,
+  and refuses while the check is red for the engines already pinned (so the new listing is never taken from a
+  checkout with an undeclared change). Then it downloads and verifies the release, measures the tree hash, asks the
+  new engine, and writes that engine's shown file ONLY, then old-boards.json. An engine that cannot run, or lists a
+  team it cannot make, leaves both untouched.
 - **The grace: 3 days, counted from the release's own build time** (the manifest's built.at, accepted only when the
   manifest names the pointer's version and sha256). Measured: the host's Last-Modified on the pointer and on the
   archives is the cache's time, not the promote's (five archives uploaded months apart all read today's date), so
@@ -26,7 +28,21 @@ a check and never a red on somebody else's pull request.
   release already carries.
 - Putting the watch in publish.yml. A stale pin would then hold back an urgent catalogue fix.
 - Making the watch a test in test/. A test that reads a live pointer makes `node --test test/` change its answer with
-  no change to the branch; the step is separate and says which of three things happened.
+  no change to the branch, and publish.yml runs that folder. No test here reads the real pointer: they serve
+  stand-in pointers from a local port. (Round 1 found one that did; it is gone.)
+
+## Known, and left
+
+- `--add-pin` runs a release on the word of the served pointer, before a person has reviewed the pin. That is the
+  trust every installed board's updater places in the same pointer; the engine runs in a scratch folder with none
+  of this account's environment, as every pinned engine does.
+- `--add-pin` downloads the archive twice (once to measure the tree, once into the cache). A one-off command.
+- During the 3 warning days the signal is an annotation on a green run. The pin's owner (CI's lane) is the reader;
+  everybody else first meets it as the red on day 3, which names its command.
+- Red arrives on every open pull request with no commit of theirs. That is the ruling's "red after that"; the fix
+  is one small pull request, and the others then need a re-run.
+- If the new release cannot be asked at all (the runner cannot drive its engine), `--add-pin` fails and the red
+  stays until the check is changed. The red says so.
 
 ## Weakest premise
 

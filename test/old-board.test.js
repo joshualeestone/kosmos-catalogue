@@ -432,6 +432,11 @@ test('pin watch: current is ok; newer is a warning for 3 days from the release\'
   const late = v({ version: '0.8.52', builtAt: NOW - 3 * DAY });
   assert.equal(late.level, 'red');
   assert.ok(late.lines.some((l) => l.includes('node tools/old-board.js --add-pin')) && late.lines[0].includes('Production serves 0.8.52 and the newest pinned engine is 0.8.51'), late.lines.join('\n'));
+  // The warning says when it turns red; the red says what to do if the command fails.
+  assert.ok(fresh.lines.some((l) => l.includes('at 2026-12-12 00:00 UTC')), fresh.lines.join('\n'));
+  assert.ok(late.lines.some((l) => l.includes('If that command fails')) && !fresh.lines.some((l) => l.includes('If that command fails')));
+  // A build time in the future is no date at all.
+  assert.equal(v({ version: '0.8.52', builtAt: NOW + 1000 }).level, 'warning');
   // Versions compare as numbers, not as text: 0.8.100 is newer than 0.8.51, 0.10.0 newer than 0.9.9.
   assert.equal(v({ version: '0.8.100', builtAt: NOW - 9 * DAY }).level, 'red');
   assert.equal(ob.pinVerdict({ engines: [{ version: '0.9.9' }, { version: '0.7.16' }] }, { version: '0.10.0', builtAt: NOW - 9 * DAY }, NOW).level, 'red');
@@ -464,6 +469,10 @@ test('pin watch: the served pointer and its manifest are read whole; a pointer t
   const cases = [
     ['a good pointer and manifest, built five days ago', { 'latest.json': JSON.stringify(pointer), [pointer.manifest]: JSON.stringify(manifest) }, 'red'],
     ['the manifest is for other bytes: its date is not trusted', { 'latest.json': JSON.stringify(pointer), [pointer.manifest]: JSON.stringify({ ...manifest, sha256: 'b'.repeat(64) }) }, 'warning'],
+    ['the manifest is for another version: its date is not trusted', { 'latest.json': JSON.stringify(pointer), [pointer.manifest]: JSON.stringify({ ...manifest, version: '0.8.53' }) }, 'warning'],
+    ['a build time that is not a full UTC instant', { 'latest.json': JSON.stringify(pointer), [pointer.manifest]: JSON.stringify({ ...manifest, built: { at: '2026' } }) }, 'warning'],
+    ['a build time with no zone', { 'latest.json': JSON.stringify(pointer), [pointer.manifest]: JSON.stringify({ ...manifest, built: { at: '2026-12-01T00:00:00' } }) }, 'warning'],
+    ['a build time in the future', { 'latest.json': JSON.stringify(pointer), [pointer.manifest]: JSON.stringify({ ...manifest, built: { at: new Date(NOW + 30 * DAY).toISOString() } }) }, 'warning'],
     ['no manifest served', { 'latest.json': JSON.stringify(pointer) }, 'warning'],
     ['a page where the pointer should be', { 'latest.json': '<html>not found</html>' }, 'warning'],
     ['JSON that is not a pointer', { 'latest.json': '{"hello":1}' }, 'warning'],
@@ -480,69 +489,124 @@ test('pin watch: the served pointer and its manifest are read whole; a pointer t
   }
 });
 
-test('--add-pin pins what production serves, measured from its own bytes, and writes its shown file; a bad release adds nothing', async () => {
+test('--add-pin pins what production serves from its own bytes and writes only its shown file; every refusal writes nothing', async () => {
   const { spawnSync } = require('node:child_process');
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'old-board-addpin-'));
   try {
-    // Three stand-in releases whose engine lists one team named after its version.
+    // Stand-in releases whose engine lists one team named after its version; 4.0.0's engine cannot be asked, and
+    // 5.0.0's lists a team it cannot make.
     const files = {}; const made = {};
-    for (const version of ['1.0.0', '2.0.0', '3.0.0']) {
+    for (const version of ['1.0.0', '2.0.0', '3.0.0', '4.0.0', '5.0.0']) {
       const src = path.join(work, 'src-' + version);
       fs.mkdirSync(path.join(src, 'app', 'engine'), { recursive: true });
       fs.writeFileSync(path.join(src, 'app', 'package.json'), JSON.stringify({ version }));
+      const problem = version === '4.0.0' ? '' : version === '5.0.0' ? "memberProblem: () => 'no such role', " : 'memberProblem: () => null, ';
       fs.writeFileSync(path.join(src, 'app', 'engine', 'catalogue.js'), "const path = require('node:path');\n"
-        + "module.exports = { useKeyForTest() {}, cacheFile: () => path.join(process.env.AGENT_WORKFORCE_DATA, 'catalogue', 'c.json'), memberProblem: () => null, rawRoles: () => [{ key: 'r', group: 'G' }], groupOrder: () => ['G'] };\n");
-      fs.writeFileSync(path.join(src, 'app', 'engine', 'teamseed.js'), "module.exports = { list: () => ({ ok: true, teams: [{ key: 'team-of-" + version + "', kind: 'business' }] }), detail: () => ({ ok: true, members: [] }) };\n");
+        + "module.exports = { useKeyForTest() {}, cacheFile: () => path.join(process.env.AGENT_WORKFORCE_DATA, 'catalogue', 'c.json'), " + problem + "rawRoles: () => [{ key: 'r', group: 'G' }], groupOrder: () => ['G'] };\n");
+      fs.writeFileSync(path.join(src, 'app', 'engine', 'teamseed.js'), "module.exports = { list: () => ({ ok: true, teams: [{ key: 'team-of-" + version + "', kind: 'business' }] }), detail: () => ({ ok: true, members: [{ name: 'A', role: 'r' }] }) };\n");
       const name = `kosmos-${version}-arm64.tar.gz`;
       const tgz = path.join(work, name);
       assert.equal(spawnSync('tar', ['-czf', tgz, '-C', src, 'app']).status, 0);
       files[name] = fs.readFileSync(tgz);
       made[version] = { version, artifact: name, sha256: sha(files[name]), tree: ob.treeHash(path.join(src, 'app')) };
     }
-    files['latest.json'] = JSON.stringify({ version: '3.0.0', artifact: made['3.0.0'].artifact, sha256: made['3.0.0'].sha256 });
-    const h = await releaseHost(files);
-    try {
-      const pinsFile = path.join(work, 'old-boards.json'), shownDir = path.join(work, 'shown'), cache = path.join(work, 'cache');
-      const from = { about: 'x', base: h.base, engines: [made['1.0.0'], made['2.0.0']] };
-      fs.writeFileSync(pinsFile, JSON.stringify(from));
-      const lines = await ob.addPin({ from, file: pinsFile, shownDir, cache, text: TEXT });
-      assert.equal(lines[0], 'pinned 3.0.0 (kosmos-3.0.0-arm64.tar.gz)');
-      const after = ob.pins(JSON.parse(fs.readFileSync(pinsFile, 'utf8')));
-      assert.deepEqual(after.engines.map((e) => e.version), ['1.0.0', '2.0.0', '3.0.0']);
-      assert.deepEqual({ ...after.engines[2], why: '' }, { ...made['3.0.0'], why: '' });
-      assert.deepEqual(fs.readdirSync(shownDir).sort(), ['shown-1.0.0.json', 'shown-2.0.0.json', 'shown-3.0.0.json']);
-      assert.deepEqual(JSON.parse(fs.readFileSync(path.join(shownDir, 'shown-3.0.0.json'), 'utf8')).teams, [{ key: 'team-of-3.0.0', kind: 'business', group: null }]);
-      // With the pin added the watch is ok, and the check is green against what was written.
-      assert.equal((await ob.pinCheck({ from: after, now: NOW })).level, 'ok');
-      assert.ok((await ob.check({ text: TEXT, shownDir, cache, from: after })).ok);
-      // Asked again: nothing to add, and the file is not rewritten.
-      const bytes = fs.readFileSync(pinsFile, 'utf8');
-      assert.deepEqual(await ob.addPin({ from: after, file: pinsFile, shownDir, cache, text: TEXT }), ['3.0.0 is already pinned; nothing to add']);
-      assert.equal(fs.readFileSync(pinsFile, 'utf8'), bytes);
-    } finally { h.close(); }
-    // A pointer whose sha256 is not the archive's: no pin, no shown file, the pins file untouched.
-    const bad = await releaseHost({ ...files, 'latest.json': JSON.stringify({ version: '3.0.0', artifact: made['3.0.0'].artifact, sha256: 'c'.repeat(64) }) });
-    try {
-      const pinsFile = path.join(work, 'old-boards-2.json'), shownDir = path.join(work, 'shown-2');
-      const from = { about: 'x', base: bad.base, engines: [made['1.0.0'], made['2.0.0']] };
-      fs.writeFileSync(pinsFile, JSON.stringify(from));
-      await assert.rejects(ob.addPin({ from, file: pinsFile, shownDir, cache: path.join(work, 'cache-2'), text: TEXT }), /the download's sha256 is .* the pin says c{64}/);
-      assert.equal(fs.readFileSync(pinsFile, 'utf8'), JSON.stringify(from));
-      assert.equal(fs.existsSync(shownDir), false);
-    } finally { bad.close(); }
+    const pointerTo = (version, over = {}) => JSON.stringify({ version, artifact: made[version].artifact, sha256: made[version].sha256, ...over });
+    /** One try: a fresh pins file and shown folder holding 1.0.0 and 2.0.0 (plus `pinned`), production as given. */
+    const attempt = async (name, latest, { pinned = [], before = () => {} } = {}) => {
+      const h = await releaseHost({ ...files, 'latest.json': latest });
+      try {
+        const pinsFile = path.join(work, name + '.json'), shownDir = path.join(work, name + '-shown'), cache = path.join(work, 'cache');
+        const from = { about: 'x', base: h.base, engines: [made['1.0.0'], made['2.0.0'], ...pinned.map((v) => made[v])] };
+        fs.writeFileSync(pinsFile, JSON.stringify(from));
+        await ob.check({ text: TEXT, write: true, shownDir, cache, from });
+        before({ shownDir });
+        const snapshot = () => JSON.stringify([fs.readFileSync(pinsFile, 'utf8'), fs.readdirSync(shownDir).sort().map((f) => [f, fs.readFileSync(path.join(shownDir, f), 'utf8')])]);
+        const was = snapshot();
+        let lines, error;
+        try { lines = await ob.addPin({ from, file: pinsFile, shownDir, cache, text: TEXT }); } catch (e) { error = e; }
+        return { lines, error, untouched: snapshot() === was, pinsFile, shownDir, cache, from, base: h.base };
+      } finally { h.close(); }
+    };
+
+    // The good case. The two shown files already there are marked first: --add-pin must not rewrite them.
+    const good = await attempt('good', pointerTo('3.0.0'));
+    assert.ifError(good.error);
+    assert.equal(good.lines[0], 'pinned 3.0.0 (kosmos-3.0.0-arm64.tar.gz)');
+    const after = ob.pins(JSON.parse(fs.readFileSync(good.pinsFile, 'utf8')));
+    assert.deepEqual(after.engines.map((e) => e.version), ['1.0.0', '2.0.0', '3.0.0']);
+    assert.deepEqual({ ...after.engines[2], why: '' }, { ...made['3.0.0'], why: '' });
+    assert.deepEqual(fs.readdirSync(good.shownDir).sort(), ['shown-1.0.0.json', 'shown-2.0.0.json', 'shown-3.0.0.json']);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(good.shownDir, 'shown-3.0.0.json'), 'utf8')).teams, [{ key: 'team-of-3.0.0', kind: 'business', group: null }]);
+
+    // Only the new engine's shown file is written: an older one, changed by hand to something still green
+    // (a reordering is not a difference), keeps its bytes.
+    const kept = await attempt('kept', pointerTo('3.0.0'), { before: ({ shownDir }) => fs.appendFileSync(path.join(shownDir, 'shown-1.0.0.json'), '\n\n') });
+    assert.ifError(kept.error);
+    assert.ok(fs.readFileSync(path.join(kept.shownDir, 'shown-1.0.0.json'), 'utf8').endsWith('\n\n'), '--add-pin rewrote an older engine\'s shown file');
+
+    // Already pinned: nothing to add, nothing written.
+    const again = await attempt('again', pointerTo('3.0.0'), { pinned: ['3.0.0'] });
+    assert.deepEqual(again.lines, ['3.0.0 is already pinned; nothing to add']);
+    assert.ok(again.untouched);
+
+    const refused = [
+      ['a rollback: production older than the newest pin', await attempt('rollback', pointerTo('1.0.0').replace('1.0.0', '1.5.0')), /production serves 1\.5\.0, which is not newer than the newest pin 2\.0\.0/],
+      ['the pointer names other bytes', await attempt('badsha', pointerTo('3.0.0', { sha256: 'c'.repeat(64) })), /the download's sha256 is .* the pin says c{64}/],
+      ['the new engine cannot be asked', await attempt('cannotrun', pointerTo('4.0.0')), /the released engine could not be run/],
+      ['the new engine lists a team it cannot make', await attempt('cannotmake', pointerTo('5.0.0')), /5\.0\.0 lists a team it could not make/],
+      ['the check is red before any pin is added', await attempt('redfirst', pointerTo('3.0.0'), { before: ({ shownDir }) => {
+        const f = path.join(shownDir, 'shown-1.0.0.json'); const j = JSON.parse(fs.readFileSync(f, 'utf8')); j.teams = []; fs.writeFileSync(f, JSON.stringify(j));
+      } }), /the check is red for the engines already pinned/],
+    ];
+    for (const [name, got, want] of refused) {
+      assert.ok(got.error, name + ': it was not refused: ' + JSON.stringify(got.lines));
+      assert.match(String(got.error.message), want, name);
+      assert.ok(got.untouched, name + ': something was written');
+    }
   } finally { fs.rmSync(work, { recursive: true, force: true }); }
 });
 
-test('the command line: --pins against production exits 0 or 1 and always says which; it takes no other argument', () => {
+test('the --pins command: exit 1 only for red, an annotation in Actions, and a warning for anything it could not read', async () => {
+  const pointer = { version: '0.8.52', artifact: 'kosmos-0.8.52-arm64.tar.gz', sha256: 'a'.repeat(64), manifest: 'm.json' };
+  const built = (days) => JSON.stringify({ version: '0.8.52', sha256: 'a'.repeat(64), built: { at: new Date(NOW - days * DAY).toISOString() } });
+  const run = async (files, { actions = true, load } = {}) => {
+    const h = await releaseHost(files);
+    try {
+      let said = '';
+      const code = await ob.pinsCommand({ load: load || (() => ({ base: h.base, engines: P2.engines })), now: NOW, out: (t) => { said += t; }, actions });
+      return { code, said };
+    } finally { h.close(); }
+  };
+  const red = await run({ 'latest.json': JSON.stringify(pointer), 'm.json': built(5) });
+  assert.equal(red.code, 1);
+  assert.match(red.said, /^::error title=old-board pins::Production serves 0\.8\.52 .*node tools\/old-board\.js --add-pin.*\n/);
+  assert.equal(red.said.split('\n')[0].includes('\r'), false);
+  const warn = await run({ 'latest.json': JSON.stringify(pointer), 'm.json': built(1) });
+  assert.equal(warn.code, 0);
+  assert.match(warn.said, /^::warning title=old-board pins::Production serves 0\.8\.52 /);
+  const unread = await run({});
+  assert.equal(unread.code, 0);
+  assert.match(unread.said, /^::warning title=old-board pins::old-board pins NOT CHECKED: /);
+  const current = await run({ 'latest.json': JSON.stringify({ ...pointer, version: '0.8.51' }) });
+  assert.deepEqual(current, { code: 0, said: 'old-board pins are current: production serves 0.8.51, the newest pin is 0.8.51\n' });
+  // Outside Actions: the same verdict and exit code, no annotation line.
+  const plain = await run({ 'latest.json': JSON.stringify(pointer), 'm.json': built(5) }, { actions: false });
+  assert.equal(plain.code, 1);
+  assert.ok(!plain.said.includes('::error') && plain.said.startsWith('Production serves 0.8.52'), plain.said);
+  // old-boards.json itself unreadable: a warning, exit 0, never a throw.
+  const broken = await run({}, { load: () => { throw new Error('old-boards.json names one version twice'); } });
+  assert.equal(broken.code, 0);
+  assert.match(broken.said, /old-board pins NOT CHECKED: old-boards\.json names one version twice/);
+  // --pins takes no other argument (no network is touched to say so).
   const { spawnSync } = require('node:child_process');
-  const tool = path.join(__dirname, '..', 'tools', 'old-board.js');
-  const r = spawnSync(process.execPath, [tool, '--pins'], { encoding: 'utf8', timeout: 120000, env: { PATH: process.env.PATH, HOME: process.env.HOME } });
-  assert.ok(r.status === 0 || r.status === 1, r.stderr);
-  assert.match(r.stdout, /old-board pins are current|old-board pins NOT CHECKED|Production serves \S+ and the newest pinned engine is/);
-  // Red only ever with the command to run.
-  if (r.status === 1) assert.match(r.stdout, /node tools\/old-board\.js --add-pin/);
-  const extra = spawnSync(process.execPath, [tool, '--pins', '--write'], { encoding: 'utf8', timeout: 120000 });
-  assert.equal(extra.status, 2);
+  assert.equal(spawnSync(process.execPath, [path.join(__dirname, '..', 'tools', 'old-board.js'), '--pins', '--write'], { encoding: 'utf8', timeout: 60000 }).status, 2);
+});
+
+test('the release host must be https; only this computer, by address and port, may be plain http (the tests\' stand-in host)', () => {
+  const real = ob.pins();
+  for (const base of ['http://installkosmos.com/dist', 'http://127.0.0.1', 'http://127.0.0.1:80/dist', 'http://127.1.2.3:80', 'http://127.0.0.1:80.example.com', 'http://localhost:80', 'ftp://127.0.0.1:80'])
+    assert.throws(() => ob.pins({ ...real, base }), /base must be an https address/, base);
+  assert.doesNotThrow(() => ob.pins({ ...real, base: 'http://127.0.0.1:8123' }));
 });
 
 test('the pins name two different released versions, oldest first', () => {

@@ -129,21 +129,24 @@ production pointer and compares its version with the newest pin.
 
 - Production is newer: a warning for 3 days, then red. The 3 days count from the release's own build time (its
   manifest's `built.at`), the only date a release carries; the host does not say when it was promoted.
-- The pointer, or that date, cannot be read: a warning that says the pins were not checked. Never a pass, never red.
+- The pointer cannot be read: a warning that says the pins were not checked. Never a pass, never red.
+- Production is newer but its build time cannot be read (or is in the future): it stays a warning.
 - Either way it prints the one command that fixes it:
 
 ```
 node tools/old-board.js --add-pin   # pins what production serves now and writes its shown file; commit both
 ```
 
-`--add-pin` downloads that release, checks it against the pointer's sha256, measures its tree hash, appends the
-pin to `old-boards.json` and writes `old-board/shown-<version>.json`. Read that new file in review: it is what
-the release lists today. Never remove 0.8.51, the last release from before the marketplace. The watch is not part
+`--add-pin` refuses unless production is newer than the newest pin and the check is green for the engines already
+pinned, so run it on main. It downloads that release, checks it against the pointer's sha256, measures its tree
+hash, asks it what it lists, then writes `old-board/shown-<version>.json` for that release only and appends the pin
+to `old-boards.json`. Read the new file in review: it is what the release lists today. If `--add-pin` fails
+because the new release cannot be asked, the check needs a change, not a pin: say so on kosmos#10418. Never remove 0.8.51, the last release from before the marketplace. The watch is not part
 of `publish.yml`: a stale pin must never hold back a publish.
 
 The engines are kept under `~/.cache/kosmos-catalogue-old-boards` and re-hashed against the pinned tree hash on
-every use, so nothing in that folder can pass as an engine. The first run needs the network (two downloads of
-about 60 MB). The check fails, never skips, when an engine cannot be fetched or run: a red that says "answered 5xx"
+every use, so nothing in that folder can pass as an engine. The first run needs the network (one download of
+about 60 MB for each pinned engine). The check fails, never skips, when an engine cannot be fetched or run: a red that says "answered 5xx"
 or names a timeout is the release host, not your change, and a re-run is the answer.
 
 A promise and 1 to 60 setup questions are required, each question with a key (lowercase words and hyphens,
