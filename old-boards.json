@@ -1,5 +1,5 @@
 {
-  "about": "kosmos#10418: the released board engines that tools/old-board.js asks what they show. Each is the published Mac archive of that release, fetched from base and refused unless its sha256 is the one here (the release's own manifest names the same hash). tree is the hash of the files extracted from it (app/engine and app/package.json), which a cached copy must still have on every use; node tools/old-board.js --tree <version> <artifact> <sha256> prints it for a new pin.",
+  "about": "kosmos#10418: the released board engines that tools/old-board.js asks what they show. Each is the published Mac archive of that release, fetched from base and refused unless its sha256 is the one here (the release's own manifest names the same hash). tree is the hash of the files extracted from it (app/engine and app/package.json), which a cached copy must still have on every use; node tools/old-board.js --add-pin adds the pin for the release production serves (marked rolling: the two newest of those are kept), and --tree <version> <artifact> <sha256> prints the tree hash of any release. notAsked, when present, lists releases the check cannot ask yet, each with why (README).",
   "base": "https://installkosmos.com/dist",
   "engines": [
     {
