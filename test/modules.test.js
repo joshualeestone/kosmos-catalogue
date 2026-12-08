@@ -70,7 +70,7 @@ test('a module that breaks a rule is refused, each with its own message', () => 
     ['a link in the purpose', (d) => { const m = readMod(d); m.purpose = 'See https://example.com for more'; writeMod(d, m); }, /a web address, link/],
     ['an em dash in the skill', (d) => {
       const f = path.join(MOD(d), 'skill.md');
-      fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('Takes a messy', 'Takes a messy ' + String.fromCharCode(0x2014) + ' very messy'));
+      fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('You take a messy', 'You take a messy ' + String.fromCharCode(0x2014) + ' very messy'));
     }, /modules\/csv-cleaner\/skill: em dash/],
     ['a skill with two working rules', (d) => {
       const f = path.join(MOD(d), 'skill.md');
@@ -86,13 +86,13 @@ test('a module that breaks a rule is refused, each with its own message', () => 
     ['an em dash in the promise', (d) => { const m = readMod(d); m.workflow.promise += ' ' + String.fromCharCode(0x2014) + ' fast'; writeMod(d, m); }, /modules\/csv-cleaner: em dash/],
     ['a hidden character in the skill', (d) => {
       const f = path.join(MOD(d), 'skill.md');
-      fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('Takes a messy', 'Takes a ' + String.fromCharCode(0xfeff) + 'messy'));
+      fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('You take a messy', 'You take a ' + String.fromCharCode(0xfeff) + 'messy'));
     }, /modules\/csv-cleaner\/skill: an invisible or direction-changing character/],
     ['a skill field in module.json', (d) => { const m = readMod(d); m.skill = 'the real skill'; writeMod(d, m); }, /module\.json: has a "skill" field; the skill is skill\.md/],
     ['a marker in the skill', (d) => {
       const f = path.join(MOD(d), 'skill.md');
-      fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('Takes a messy', 'Takes a {{PROJECT}} messy'));
-    }, /template marker/],
+      fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('You take a messy', 'You take a {{PROJECT}} messy'));
+    }, /modules\/csv-cleaner\/skill: a template marker/],
   ];
   for (const [what, change, want] of cases) assert.match(problemsAfter(change), want, what);
   // Control: the unchanged copy builds with no problem, so each refusal above is the change's.

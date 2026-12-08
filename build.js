@@ -470,6 +470,7 @@ function build(src = {}) {
     if (!wp.length && m.workflow.setup.some((q) => q.asked === 'later')) wp.push('a module asks every question before Add: leave asked out, or say now (it has no lead to ask later)');
     for (const x of wp) problems.push(`modules/${k}: workflow ${x}`);
     const skill = m.skill && typeof m.skill === 'object' ? compileRole(m.skill, true, `modules/${k}/skill`) : null;
+    // Reached only by an in-memory modulesSource: from disk, lib/source.js leaves out a module whose skill.md is missing or unreadable.
     if (!skill) { problems.push(`modules/${k}: skill.md is missing or unreadable`); continue; }
     // No team caution: it is about a lead and the team it briefs, and a module is one agent with no lead.
     const entry = { key: k, rank: m.rank, label: m.label, blurb: m.blurb, purpose: m.purpose, project: m.project,

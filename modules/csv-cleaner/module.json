@@ -3,7 +3,7 @@
   "rank": 1,
   "label": "CSV Cleaner",
   "blurb": "Fixes messy exports in one pass",
-  "purpose": "Messy in, clean out: one date format, one money format, repeats removed, every change listed, and the original left as it was.",
+  "purpose": "Messy in, clean out: one date format, one way of writing amounts, every change listed, look-alike rows listed for you to decide, and the original left as it was.",
   "project": {
     "name": "Clean exports",
     "goal": "Messy exports in, tidy copies out, with every change listed and the originals untouched"
@@ -12,8 +12,8 @@
     "name": "Matilda",
     "title": "Data Tidier",
     "focus": [
-      "Cleans one export at a time and writes a tidy copy beside it",
-      "Lists every change in plain words and asks about anything that could mean two things"
+      "Cleans one export at a time and writes the tidy copy to its own folder",
+      "Lists every change in plain words and asks about anything that could be read two ways"
     ],
     "avatar": {
       "apparentAge": "early forties",
@@ -30,20 +30,28 @@
       {
         "key": "date-format",
         "ask": "Which date format should the clean file use?",
-        "choices": ["2026-03-12 (year first)", "03/12/2026 (month first)", "12/03/2026 (day first)"],
+        "choices": [
+          "2026-03-12 (year first)",
+          "03/12/2026 (month first)",
+          "12/03/2026 (day first)"
+        ],
         "default": "2026-03-12 (year first)"
       },
       {
         "key": "money-format",
         "ask": "How should amounts be written?",
-        "help": "Only the way an amount is written changes, never the amount or its currency.",
-        "choices": ["1200.00", "1,200.00", "1.200,00"],
+        "help": "Only the way an amount is written changes, never the amount, and any currency mark or column stays as it is.",
+        "choices": [
+          "1200.00",
+          "1,200.00",
+          "1.200,00"
+        ],
         "default": "1200.00"
       },
       {
         "key": "clean-folder",
         "ask": "Which folder should the clean copies go in?",
-        "help": "A folder in the project. The original file always stays where it is.",
+        "help": "Clean copies go here. The original file always stays where it is.",
         "optional": true,
         "default": "clean"
       }
