@@ -121,11 +121,25 @@ each removed line something it loses. Adding an ordinary team or role is one add
 team is in neither, unless it brings a new role: roles are one list that released boards do read.
 
 What this check cannot see: a part of the catalogue that no pinned engine reads (today `workflowTeams`,
-`groupLooks`, `teamGroups` and `avatarStyle`), and content (it is not looked at, on purpose). When a release that
-lists more is promoted, ADD a pin for it; never replace 0.8.51, the last release from before the marketplace. A new
-pin is a version, the archive's name, the sha256 the release's pointer names, and the tree hash printed by
-`node tools/old-board.js --tree <version> <artifact> <sha256>`; then run `--write`. Nothing tells this repository
-that a newer release exists: adding the pin is a step of promoting one.
+`groupLooks`, `teamGroups` and `avatarStyle`), and content (it is not looked at, on purpose).
+
+**When production moves past the newest pin**, the boards most people run are no longer asked. The check notices
+that itself: `node tools/old-board.js --pins` (a step of every pull request's test run) reads the served
+production pointer and compares its version with the newest pin.
+
+- Production is newer: a warning for 3 days, then red. The 3 days count from the release's own build time (its
+  manifest's `built.at`), the only date a release carries; the host does not say when it was promoted.
+- The pointer, or that date, cannot be read: a warning that says the pins were not checked. Never a pass, never red.
+- Either way it prints the one command that fixes it:
+
+```
+node tools/old-board.js --add-pin   # pins what production serves now and writes its shown file; commit both
+```
+
+`--add-pin` downloads that release, checks it against the pointer's sha256, measures its tree hash, appends the
+pin to `old-boards.json` and writes `old-board/shown-<version>.json`. Read that new file in review: it is what
+the release lists today. Never remove 0.8.51, the last release from before the marketplace. The watch is not part
+of `publish.yml`: a stale pin must never hold back a publish.
 
 The engines are kept under `~/.cache/kosmos-catalogue-old-boards` and re-hashed against the pinned tree hash on
 every use, so nothing in that folder can pass as an engine. The first run needs the network (two downloads of
