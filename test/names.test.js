@@ -14,10 +14,17 @@ const { soundKey, teamClash, catalogueClash, skipped, nameProblems } = require('
 const REPO = path.join(__dirname, '..');
 const POOL = JSON.parse(fs.readFileSync(path.join(REPO, 'names-us.json'), 'utf8'));
 const TEAMS = fs.readdirSync(path.join(REPO, 'teams')).filter((f) => f.endsWith('.json'))
-  .map((f) => JSON.parse(fs.readFileSync(path.join(REPO, 'teams', f), 'utf8')));
+  .map((f) => JSON.parse(fs.readFileSync(path.join(REPO, 'teams', f), 'utf8')))
+  /* kosmos#10431: a module's one agent keeps the same rules, as a team of one (its name is checked across the whole
+     catalogue, and against its own presentation). */
+  .concat(fs.readdirSync(path.join(REPO, 'modules')).filter((k) => !k.startsWith('.')).map((k) => {
+    const m = JSON.parse(fs.readFileSync(path.join(REPO, 'modules', k, 'module.json'), 'utf8'));
+    return { key: 'modules/' + k, members: [{ slot: 'module', name: m.agent.name, avatar: m.agent.avatar }] };
+  }));
 
 test('every member\'s name keeps the rules', () => {
   assert.ok(TEAMS.length > 0 && POOL.female.length === 500 && POOL.male.length === 500);
+  assert.ok(TEAMS.some((t) => t.key.startsWith('modules/')), 'no module agent was read, so modules are not checked');
   assert.deepEqual(nameProblems(TEAMS, POOL), []);
 });
 

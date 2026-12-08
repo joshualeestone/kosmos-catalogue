@@ -1,0 +1,115 @@
+'use strict';
+/**
+ * kosmos#10431: marketplace modules. A module is ONE new agent carrying ONE written skill, added to a project the
+ * person picks. modules/<key>/module.json holds its agent, project line and setup; modules/<key>/skill.md is the skill
+ * in the role.md format. The build publishes them under "modules", never in "roles" or "teams", so released boards
+ * (which read only those) list exactly what they listed before.
+ *
+ *   node --test test/
+ */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const build = require('../build');
+
+const REPO = path.join(__dirname, '..');
+delete process.env.CATALOGUE_PREVIOUS_SERIAL;
+
+/** A throwaway copy of the source files, for tests that break a module. */
+function copyRepo() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'catalogue-modules-'));
+  for (const f of ['groups.json', 'team-groups.json', 'group-looks.json', 'settings.json', 'kosmos-builtin-roles.json', 'roles', 'teams', 'modules']) {
+    fs.cpSync(path.join(REPO, f), path.join(dir, f), { recursive: true });
+  }
+  return dir;
+}
+const MOD = (dir) => path.join(dir, 'modules', 'csv-cleaner');
+const readMod = (dir) => JSON.parse(fs.readFileSync(path.join(MOD(dir), 'module.json'), 'utf8'));
+const writeMod = (dir, m) => fs.writeFileSync(path.join(MOD(dir), 'module.json'), JSON.stringify(m, null, 2) + '\n');
+/** The problems of building the copy after `change` edits it; the copy is removed afterwards. */
+function problemsAfter(change) {
+  const dir = copyRepo();
+  try { change(dir); return build.build({ root: dir, portraits: false }).problems.join('\n'); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
+test('the first module is built under "modules", and nowhere a released board reads', () => {
+  const c = build.build().catalogue;
+  assert.deepEqual(c.modules.map((m) => m.key), ['csv-cleaner']);
+  const m = c.modules[0];
+  assert.equal(m.agent.slot, 'module');
+  assert.equal(m.agent.name, 'Matilda');
+  assert.equal(m.agent.avatar.id, 'module-csv-cleaner');
+  assert.equal(m.skill.instructions[0], 'You are **{{NAME}}**, a CSV cleaner.');
+  assert.ok(m.skill.instructions.includes('## What you never do on your own'));
+  assert.ok(m.workflow.setup.length >= 1 && m.workflow.setup.length <= 3);
+  assert.equal('caution' in m, false, 'the team caution is about a lead; a module has none');
+  // Not a role, not a team, not a workflow team: a released board's role picker and Create a Team are unchanged.
+  const keys = new Set([...c.roles.map((r) => r.key), ...c.teams.map((t) => t.key), ...c.workflowTeams.map((t) => t.key)]);
+  assert.equal(keys.has('csv-cleaner'), false);
+  assert.equal(c.roles.some((r) => r.label === 'CSV Cleaner'), false);
+  assert.equal([...c.teams, ...c.workflowTeams].some((t) => t.members.some((x) => x.name === 'Matilda')), false);
+});
+
+test('a module that breaks a rule is refused, each with its own message', () => {
+  const cases = [
+    ['four setup questions', (d) => { const m = readMod(d); m.workflow.setup.push({ key: 'extra', ask: 'One more?' }); writeMod(d, m); }, /setup must be 1 to 3 questions for a module/],
+    ['a question asked later', (d) => { const m = readMod(d); m.workflow.setup[0].asked = 'later'; writeMod(d, m); }, /asks every question before Add/],
+    ['an unknown field', (d) => { const m = readMod(d); m.members = []; writeMod(d, m); }, /csv-cleaner: unknown fields members/],
+    ['no agent', (d) => { const m = readMod(d); delete m.agent; writeMod(d, m); }, /needs an agent with exactly a name, title, focus/],
+    ['an agent field too many', (d) => { const m = readMod(d); m.agent.role = 'x'; writeMod(d, m); }, /needs an agent with exactly/],
+    ['a name a team member has', (d) => { const m = readMod(d); m.agent.name = 'Tessa'; writeMod(d, m); }, /suggested name Tessa is used by .* and modules\/csv-cleaner/],
+    ['a label a team has', (d) => {
+      const t = JSON.parse(fs.readFileSync(path.join(d, 'teams', 'accounting.json'), 'utf8'));
+      const m = readMod(d); m.label = t.label; writeMod(d, m);
+    }, /is already the team accounting/],
+    ['a secret in a question', (d) => { const m = readMod(d); m.workflow.setup[0].ask = 'What is your bank login?'; writeMod(d, m); }, /asks for a secret/],
+    ['a link in the purpose', (d) => { const m = readMod(d); m.purpose = 'See https://example.com for more'; writeMod(d, m); }, /a web address, link/],
+    ['an em dash in the skill', (d) => {
+      const f = path.join(MOD(d), 'skill.md');
+      fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('Takes a messy', 'Takes a messy ' + String.fromCharCode(0x2014) + ' very messy'));
+    }, /modules\/csv-cleaner\/skill: em dash|modules\/csv-cleaner: em dash/],
+    ['a skill with two working rules', (d) => {
+      const f = path.join(MOD(d), 'skill.md');
+      fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/\n- You list every change[^\n]*/, ''));
+    }, /modules\/csv-cleaner\/skill: How you work needs exactly three bullets/],
+    ['a skill.md with no front matter', (d) => fs.writeFileSync(path.join(MOD(d), 'skill.md'), 'just text\n'), /modules\/csv-cleaner\/skill\.md: must start with a --- front-matter block/],
+    ['a third file in the folder', (d) => fs.writeFileSync(path.join(MOD(d), 'notes.txt'), 'x'), /must hold exactly module\.json and skill\.md/],
+    ['a folder not named after the key', (d) => { const m = readMod(d); m.key = 'csv-tidier'; writeMod(d, m); }, /its key is "csv-tidier"; the folder must be named after it/],
+    ['a marker in the skill', (d) => {
+      const f = path.join(MOD(d), 'skill.md');
+      fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('Takes a messy', 'Takes a {{PROJECT}} messy'));
+    }, /template marker/],
+  ];
+  for (const [what, change, want] of cases) assert.match(problemsAfter(change), want, what);
+  // Control: the unchanged copy builds with no problem, so each refusal above is the change's.
+  assert.equal(problemsAfter(() => {}), '');
+});
+
+test('two modules may not share a rank or a name', () => {
+  const p = problemsAfter((d) => {
+    fs.cpSync(MOD(d), path.join(d, 'modules', 'csv-tidier'), { recursive: true });
+    const f = path.join(d, 'modules', 'csv-tidier', 'module.json');
+    const m = JSON.parse(fs.readFileSync(f, 'utf8'));
+    m.key = 'csv-tidier';
+    fs.writeFileSync(f, JSON.stringify(m));
+  });
+  assert.match(p, /share rank 1/);
+  assert.match(p, /the name "CSV Cleaner" is already the module csv-cleaner/);
+  assert.match(p, /suggested name Matilda is used by modules\/csv-cleaner and modules\/csv-tidier/);
+});
+
+test('with no modules folder the build is the same catalogue with an empty list', () => {
+  const dir = copyRepo();
+  try {
+    fs.rmSync(path.join(dir, 'modules'), { recursive: true });
+    const r = build.build({ root: dir, portraits: false });
+    assert.deepEqual(r.problems, []);
+    assert.deepEqual(r.catalogue.modules, []);
+    const withM = build.build({ portraits: false }).catalogue;
+    assert.deepEqual(r.catalogue.teams.map((t) => t.key), withM.teams.map((t) => t.key));
+    assert.deepEqual(r.catalogue.roles.map((x) => x.key), withM.roles.map((x) => x.key));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

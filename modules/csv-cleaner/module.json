@@ -1,0 +1,52 @@
+{
+  "key": "csv-cleaner",
+  "rank": 1,
+  "label": "CSV Cleaner",
+  "blurb": "Fixes messy exports in one pass",
+  "purpose": "Messy in, clean out: one date format, one money format, repeats removed, every change listed, and the original left as it was.",
+  "project": {
+    "name": "Clean exports",
+    "goal": "Messy exports in, tidy copies out, with every change listed and the originals untouched"
+  },
+  "agent": {
+    "name": "Matilda",
+    "title": "Data Tidier",
+    "focus": [
+      "Cleans one export at a time and writes a tidy copy beside it",
+      "Lists every change in plain words and asks about anything that could mean two things"
+    ],
+    "avatar": {
+      "apparentAge": "early forties",
+      "presentation": "woman",
+      "heritage": "Scottish",
+      "hair": "short auburn hair, neatly cut",
+      "attire": "a navy cardigan over a striped shirt",
+      "expression": "calm, attentive half smile"
+    }
+  },
+  "workflow": {
+    "promise": "Drop in a messy export and get back a tidy copy, with every change listed and the original untouched.",
+    "setup": [
+      {
+        "key": "date-format",
+        "ask": "Which date format should the clean file use?",
+        "choices": ["2026-03-12 (year first)", "03/12/2026 (month first)", "12/03/2026 (day first)"],
+        "default": "2026-03-12 (year first)"
+      },
+      {
+        "key": "money-format",
+        "ask": "How should amounts be written?",
+        "help": "Only the way an amount is written changes, never the amount or its currency.",
+        "choices": ["1200.00", "1,200.00", "1.200,00"],
+        "default": "1200.00"
+      },
+      {
+        "key": "clean-folder",
+        "ask": "Which folder should the clean copies go in?",
+        "help": "A folder in the project. The original file always stays where it is.",
+        "optional": true,
+        "default": "clean"
+      }
+    ]
+  }
+}

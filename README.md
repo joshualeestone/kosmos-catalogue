@@ -14,6 +14,7 @@ Team screen, so someone who only makes their own agents never downloads any of i
 |---|---|
 | `roles/<key>/role.md` | One role: its job description and working rules |
 | `teams/<key>.json` | One team: a lead and 1 to 5 people who report to the lead (2 to 6 people) |
+| `modules/<key>/module.json`, `modules/<key>/skill.md` | One module: one agent with one written skill (see A module) |
 | `groups.json` | The groups the role picker shows, in order, and the roles in each |
 | `team-groups.json` | The headings the team picker shows, in order, for `business` and for `personal` (kosmos#5021) |
 | `group-looks.json` | Each team heading's icon and colour on the marketplace, each a name from the builder's fixed lists (kosmos#10403) |
@@ -94,6 +95,39 @@ before the marketplace list `teams` as their Create a Team menu and ignore any o
 show a workflow team; a marketplace board reads both, and shows workflow teams only while the person's
 marketplace switch (`kosmos marketplace on`) is on. `test/catalogue.test.js` holds a workflow team out of `teams`.
 
+### A module
+
+A module (kosmos#10431) is the small version of a team: **one new agent carrying one written skill**, added to a project
+the person picks as an ordinary member (never its lead). A person with no project gets one, from the module's
+`project` line. It works on what it is given and reports back; it has no schedule of its own, and anything that
+would leave the computer is a draft for the person, as with the teams. Modules come with Kosmos+ (kosmos#10414).
+
+Each module is a folder holding exactly two files:
+
+- `modules/<key>/skill.md`: the skill, in the role.md format above and checked by the same rules (three working rules,
+  an archetype or a Who you are paragraph, the optional ask and never lists). Its `name` is the skill's name, and it is
+  never a role: the role picker does not list it.
+- `modules/<key>/module.json`:
+
+```json
+{
+  "key": "csv-cleaner", "rank": 1, "label": "CSV Cleaner", "blurb": "One line for the tile",
+  "purpose": "One line: what it does for the person.",
+  "project": { "name": "Clean exports", "goal": "What the project is for, when Kosmos makes one" },
+  "agent": { "name": "Matilda", "title": "Data Tidier", "focus": ["one line", "another"],
+             "avatar": { "apparentAge": "...", "presentation": "...", "heritage": "...", "hair": "...", "attire": "...", "expression": "..." } },
+  "workflow": { "promise": "One line.", "setup": [ { "key": "date-format", "ask": "Which date format?", "choices": ["...", "..."] } ] }
+}
+```
+
+`workflow` is the team workflow block (see A team) with two limits: 1 to 3 setup questions, and every one asked
+before Add (`asked` left out or `now`), since a module has no lead to ask later. The agent's name keeps the same name
+rules as a team member's, across the whole catalogue, and its portrait is `avatars/module-<key>.webp`.
+
+Modules are published under their own top-level key, `modules`, never in `roles` or `teams`. Released boards read only
+those two, so their role picker and Create a Team list exactly what they listed before, and the old-board check
+needs no declaration for a module.
+
 ### What released boards show (the old-board check)
 
 The checks above read the catalogue themselves. `test/old-board.test.js` asks released copies of Kosmos instead:
@@ -120,7 +154,7 @@ A change to `old-board/` is rare, so read it in review: each added line is somet
 each removed line something it loses. Adding an ordinary team or role is one added line in each file. A workflow
 team is in neither, unless it brings a new role: roles are one list that released boards do read.
 
-What this check cannot see: a part of the catalogue that no pinned engine reads (today `workflowTeams`,
+What this check cannot see: a part of the catalogue that no pinned engine reads (today `workflowTeams`, `modules`,
 `groupLooks`, `teamGroups` and `avatarStyle`), and content (it is not looked at, on purpose).
 
 **When production moves past the newest pin**, the boards most people run are no longer asked. The check notices
