@@ -3,7 +3,7 @@
   "rank": 2,
   "label": "Invoice Reader",
   "blurb": "Reads invoices into fields you can check",
-  "purpose": "Drop in a photo, scan or PDF of an invoice and get its fields on two spreadsheets, as printed, with the math checked and anything uncertain listed for you, payment details that changed first.",
+  "purpose": "Drop in a photo, scan or PDF of an invoice and get its fields on spreadsheets, as printed, with the math checked and anything uncertain listed for you, changed payment details first.",
   "project": {
     "name": "Invoices",
     "goal": "Every invoice read into clean fields, with its math checked and anything uncertain marked for a person"
@@ -30,7 +30,7 @@
       {
         "key": "fields-folder",
         "ask": "Which folder should the invoice fields go in?",
-        "help": "A folder inside the project, fields if you leave it blank. Two spreadsheets go there, with a list of things to look at. Your invoices stay where they are.",
+        "help": "A folder inside the project, fields if you leave it blank. Three spreadsheets go there, with a list of things to look at. Your invoices stay where they are.",
         "optional": true,
         "default": "fields"
       }
