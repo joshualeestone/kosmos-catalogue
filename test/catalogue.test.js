@@ -271,11 +271,12 @@ test('a portrait is published with its sha256 inside the signed catalogue, and a
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-/* kosmos#10406: members of this catalogue that have no portrait yet. EMPTY since kosmos#10407 (the 15 of the
+/* kosmos#10406: agents of this catalogue that have no portrait yet. No team member since kosmos#10407 (the 15 of the
    slice D workflow teams were made with an image tool to the published set's size and look). A team that
-   arrives before its portraits lists its ids here, and the list may only shrink: a portrait arriving for a
-   listed id turns the test below red until its id is taken off. */
-const AWAITING_PORTRAITS = ['module-invoice-reader'];   // kosmos#10435: the second module's agent, portrait made, added after this merges
+   arrives before its portraits lists its ids here: a portrait arriving for a listed id turns the test below red
+   until its id is taken off. Module agents (kosmos#10431, #10435) are written before PigeonPete paints them, so
+   each new module adds its id here and the list grows with them. */
+const AWAITING_PORTRAITS = ['module-invoice-reader'];
 
 test('kosmos#6257: portraits are published, and every member of this catalogue names its own', () => {
   // Turning PUBLISH_PORTRAITS off again is a decision to change this test, not a silent flip.
