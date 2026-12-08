@@ -49,10 +49,20 @@ a check and never a red on somebody else's pull request.
   turns red. That is the ruling's "cannot be read is a warning", applied to the date as well as the pointer. It
   means a change in the manifest's shape brings back the unseen stale pin, with only an annotation to show it.
 
+- A notAsked entry has no clock: it is a warning for as long as production stays on that release. Its warning
+  names the command, and the entry only validates while it names a release newer than every pin, so it cannot
+  outlive the pin that replaces it. Round 3 asked for an expiry; a date in a committed file would need the same
+  hand upkeep this change exists to remove.
+- A release re-cut under a version already pinned (same number, other bytes) reads "current". Releases are not
+  re-cut under a number; the pinned sha256 would refuse the download on a cold cache.
+- The command line's last hop (verdict to exit code) and the workflow step are held by tests that read the source
+  and the workflow file, since a spawned --pins would read the live pointer.
+
 ## Weakest premise
 
 That the release manifest keeps giving a build time this check can read (see the last line above): with none, the
-watch can never go red. Second: that built.at is close enough to the promote. A release cut and then held for more than 3 days before promote goes
+watch can never go red. Second: that built.at is close enough to the promote. A release cut and then held for more
+than 3 days before promote goes
 straight to red on the day it is promoted. The red names its one command, and that case is rare; if it bites, the
 grace should count from the first run that saw it, which needs somewhere to remember.
 
