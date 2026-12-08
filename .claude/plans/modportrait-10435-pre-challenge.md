@@ -2,7 +2,7 @@
 pre_challenge: true
 method: challenge-loop
 branch: modportrait-10435
-diff_hash: PENDING
+diff_hash: 63964716b0e2018cb8257c0729a1a9714891779a5a8d4cdab9690c28d69f86b3
 validation: focused (node --test test/: 165 pass 0 fail at 53a8db718d; node build.js --check ok, 1 module; node tools/old-board.js green on both engines)
 subdir_audit: n/a
 timestamp: 2026-12-08T01:44:30Z
