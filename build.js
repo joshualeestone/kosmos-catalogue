@@ -174,6 +174,14 @@ const PUBLISH_PORTRAITS = true;
  *   portraits overrides PUBLISH_PORTRAITS; teamGroups replaces team-groups.json (a test passes an edited copy)
  * @returns {{catalogue: object, text: string, problems: string[]}}
  */
+/** Every portrait a catalogue names: its team and workflow-team members' and its module agents' (kosmos#10431).
+ *  main() copies exactly these beside catalogue.json; check-deploy.js expects exactly these. */
+function portraitImages(catalogue) {
+  const agents = [...catalogue.teams, ...(catalogue.workflowTeams || [])].flatMap((t) => t.members || [])
+    .concat((catalogue.modules || []).map((m) => m.agent).filter(Boolean));
+  return agents.map((a) => a && a.avatar && a.avatar.image).filter(Boolean);
+}
+
 function build(src = {}) {
   const root = src.root || source.ROOT;
   const publishPortraits = src.portraits === undefined ? PUBLISH_PORTRAITS : Boolean(src.portraits);
@@ -428,6 +436,8 @@ function build(src = {}) {
       const ml = m.label.trim().toLowerCase();
       if (moduleLabels.has(ml)) problems.push(`modules/${k}: the name ${JSON.stringify(m.label)} is already the module ${moduleLabels.get(ml)}`);
       else if (teamLabels.has(ml)) problems.push(`modules/${k}: the name ${JSON.stringify(m.label)} is already the team ${teamLabels.get(ml)}`);
+      // A role's name too (or one built into Kosmos): the marketplace lists modules beside the roles' names.
+      else if (labels.has(ml)) problems.push(`modules/${k}: the name ${JSON.stringify(m.label)} is already the role ${labels.get(ml)}`);
       else moduleLabels.set(ml, k);
     }
     const a = m.agent;
@@ -465,10 +475,14 @@ function build(src = {}) {
     const entry = { key: k, rank: m.rank, label: m.label, blurb: m.blurb, purpose: m.purpose, project: m.project,
       agent: { slot: 'module', title: a.title, name: a.name, focus: a.focus, avatar: av }, skill };
     if (!wp.length) entry.workflow = structuredClone(m.workflow);
-    if (emDashIn([m, entry])) problems.push(`modules/${k}: em dash`);
-    if (markerIn({ ...entry, skill: { ...skill, instructions: [] } }, false) || markerIn(skill.instructions)) problems.push(`modules/${k}: a template marker (other than {{NAME}} in the skill's instructions) or an HTML comment`);
-    if (hiddenIn([m, entry])) problems.push(`modules/${k}: an invisible or direction-changing character`);
-    { const hit = outwardIn([m, entry]); if (hit) problems.push(`modules/${k}: a web address, link, HTML, angle bracket or download command (${JSON.stringify(hit)})`); }
+    /* The module's own fields. Its skill was checked in compileRole (named modules/<key>/skill), so it is left out
+       here and a fault in it is reported once. */
+    const own = { ...m, skill: undefined };
+    const shownEntry = { ...entry, skill: undefined };
+    if (markerIn([own, shownEntry], false)) problems.push(`modules/${k}: a template marker or an HTML comment`);
+    if (emDashIn([own, shownEntry])) problems.push(`modules/${k}: em dash`);
+    if (hiddenIn([own, shownEntry])) problems.push(`modules/${k}: an invisible or direction-changing character`);
+    { const hit = outwardIn([own, shownEntry]); if (hit) problems.push(`modules/${k}: a web address, link, HTML, angle bracket or download command (${JSON.stringify(hit)})`); }
     modules.push(entry);
   }
   if (teamGroupsOk) for (const k of KINDS) for (const g of teamGroups[k]) if (!teamGroupUsed.has(g)) problems.push(`team-groups.json: no team is in the ${k} group ${JSON.stringify(g)}, so the menu would show an empty heading`);
@@ -480,7 +494,7 @@ function build(src = {}) {
       for (const f of fs.readdirSync(path.join(root, 'avatars'))) {
         if (f === 'README.md' || f.startsWith('.')) continue;
         if (!f.endsWith('.webp')) problems.push(`avatars/${f}: only <member id>.webp portraits belong here`);
-        else if (!avatarIds.has(f.slice(0, -5))) problems.push(`avatars/${f}: no team member has the id ${f.slice(0, -5)}`);
+        else if (!avatarIds.has(f.slice(0, -5))) problems.push(`avatars/${f}: no member or module agent has the id ${f.slice(0, -5)}`);
       }
     }
   } catch { /* no avatars folder: nothing to match */ }
@@ -707,7 +721,7 @@ function main(argv, opts = {}) {
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'catalogue.json'), text);
   // The portraits the catalogue names, published beside it under the same relative paths.
-  const images = allTeams.flatMap((t) => t.members.map((m) => m.avatar.image)).filter(Boolean);
+  const images = portraitImages(catalogue);
   for (const rel of images) {
     fs.mkdirSync(path.dirname(path.join(out, rel)), { recursive: true });
     fs.copyFileSync(path.join(root, rel), path.join(out, rel));
@@ -716,5 +730,5 @@ function main(argv, opts = {}) {
   return 0;
 }
 
-module.exports = { PUBLISH_PORTRAITS, GROUP_ICONS, GROUP_COLOURS, workflowProblems, build, main, withoutGitDir, sha256, serialProblem, nameProblem, slugFor, EM_DASHES };
+module.exports = { portraitImages, PUBLISH_PORTRAITS, GROUP_ICONS, GROUP_COLOURS, workflowProblems, build, main, withoutGitDir, sha256, serialProblem, nameProblem, slugFor, EM_DASHES };
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
