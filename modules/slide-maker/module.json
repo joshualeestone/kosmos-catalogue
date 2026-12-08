@@ -48,7 +48,7 @@
       {
         "key": "decks-folder",
         "ask": "Which folder should the decks go in?",
-        "help": "A folder inside the project, decks if you leave it blank. Each deck, its slide outline for PowerPoint or Keynote, notes you paste and Sylvia's records go there. Your files stay put.",
+        "help": "A folder inside the project, decks if you leave it blank. Each deck, its slide outline for PowerPoint or Keynote, outlines you paste and Sylvia's records go there. Your files stay put.",
         "optional": true,
         "default": "decks"
       }
