@@ -48,7 +48,7 @@
       "slot": "reader",
       "role": "control-review-analyst",
       "title": "Rule Reader",
-      "name": "Manuel",
+      "name": "Sergio",
       "focus": [
         "Reads each item the lead gives against the setup rules file only, quoting its words per rule; a rule applies to every item unless its own words name the kinds it covers. No unstated rule.",
         "Marks clear only when each rule that applies is met in its own words or by absence, naming each line met; if none applies, a hold, gap no rule covers it. A rule it cannot judge is a hold.",
