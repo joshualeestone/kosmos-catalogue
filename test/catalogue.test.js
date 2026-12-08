@@ -32,7 +32,7 @@ delete process.env.CATALOGUE_PREVIOUS_SERIAL;
 /** A throwaway copy of the source files, for tests that break one. */
 function copyRepo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'catalogue-copy-'));
-  for (const f of ['groups.json', 'team-groups.json', 'group-looks.json', 'settings.json', 'kosmos-builtin-roles.json', 'roles', 'teams']) fs.cpSync(path.join(REPO, f), path.join(dir, f), { recursive: true });
+  for (const f of ['groups.json', 'team-groups.json', 'group-looks.json', 'settings.json', 'kosmos-builtin-roles.json', 'roles', 'teams', 'modules']) fs.cpSync(path.join(REPO, f), path.join(dir, f), { recursive: true });
   return dir;
 }
 
@@ -275,13 +275,13 @@ test('a portrait is published with its sha256 inside the signed catalogue, and a
    slice D workflow teams were made with an image tool to the published set's size and look). A team that
    arrives before its portraits lists its ids here, and the list may only shrink: a portrait arriving for a
    listed id turns the test below red until its id is taken off. */
-const AWAITING_PORTRAITS = [];
+const AWAITING_PORTRAITS = ['module-csv-cleaner'];   // kosmos#10431: the first module's agent, portrait to come
 
 test('kosmos#6257: portraits are published, and every member of this catalogue names its own', () => {
   // Turning PUBLISH_PORTRAITS off again is a decision to change this test, not a silent flip.
   assert.equal(build.PUBLISH_PORTRAITS, true);
   const crypto = require('node:crypto');
-  const members = [...built().teams, ...built().workflowTeams].flatMap((t) => t.members);
+  const members = [...built().teams, ...built().workflowTeams].flatMap((t) => t.members).concat(built().modules.map((x) => x.agent));   // kosmos#10431: a module's agent too
   assert.ok(members.length > 0);
   for (const m of members) {
     const a = m.avatar;
@@ -305,7 +305,7 @@ test('kosmos#10407: every portrait is a 512 by 512 lossy WebP, so a new one matc
 });
 
 test('kosmos#10406: every id awaiting a portrait is a real member and still has none (the list only shrinks)', () => {
-  const ids = new Set([...built().teams, ...built().workflowTeams].flatMap((t) => t.members.map((m) => m.avatar.id)));
+  const ids = new Set([...built().teams, ...built().workflowTeams].flatMap((t) => t.members.map((m) => m.avatar.id)).concat(built().modules.map((x) => x.agent.avatar.id)));
   for (const id of AWAITING_PORTRAITS) {
     assert.ok(ids.has(id), `${id} is not a member: take it off AWAITING_PORTRAITS`);
     assert.equal(fs.existsSync(path.join(REPO, 'avatars', `${id}.webp`)), false, `${id} now has a portrait: take it off AWAITING_PORTRAITS`);
