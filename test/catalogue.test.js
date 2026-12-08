@@ -275,7 +275,7 @@ test('a portrait is published with its sha256 inside the signed catalogue, and a
    slice D workflow teams were made with an image tool to the published set's size and look). A team that
    arrives before its portraits lists its ids here, and the list may only shrink: a portrait arriving for a
    listed id turns the test below red until its id is taken off. */
-const AWAITING_PORTRAITS = ['module-csv-cleaner', 'pricing-and-catalog-lead', 'pricing-and-catalog-checker', 'pricing-and-catalog-keeper'];   // kosmos#10431: the first module's agent, portrait to come
+const AWAITING_PORTRAITS = ['module-csv-cleaner'];   // kosmos#10431: the first module's agent, portrait to come
 
 test('kosmos#6257: portraits are published, and every member of this catalogue names its own', () => {
   // Turning PUBLISH_PORTRAITS off again is a decision to change this test, not a silent flip.
