@@ -14,7 +14,7 @@
     "promise": "A draft order for each ask you save, each line priced from deals you already closed or marked unknown, those deals beside the price, and the send left to you.",
     "setup": [
       { "key": "work-folder", "ask": "Which folder on this computer will you save your closed deals and each new ask into?", "help": "The team reads only what you save there. It does not sign in to your CRM, email or accounting system, so it cannot send or change anything." },
-      { "key": "deals-file", "ask": "Which file in the folder lists your closed deals, for example a spreadsheet or a CRM export, with each deal's items and prices?" },
+      { "key": "deals-file", "ask": "Which CSV file in the folder lists your closed deals, with each deal's stage, items and prices, for example a CRM export?", "help": "The team reads CSV and text files. An Excel or Numbers file must be saved as CSV first; a file it cannot open is named in its summary, and nothing is priced from it." },
       { "key": "sender", "ask": "Who reads and sends each finished order to the customer?" },
       { "key": "price-rule", "ask": "How should a price be set from past deals, for example the average of the closest three, or never below a set floor?", "help": "With no answer, each line is priced at the average unit price of that item in the closest closed deals, with those deals shown.", "optional": true },
       { "key": "standard-terms", "ask": "What payment terms do your orders usually carry, for example payment in 30 days?", "help": "With no answer, the order uses terms its closest deals all share, or leaves the terms for you to fill in.", "optional": true },
