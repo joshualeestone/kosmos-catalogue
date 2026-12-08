@@ -516,7 +516,7 @@ test('--add-pin pins what production serves from its own bytes and writes only i
     // Stand-in releases whose engine lists one team named after its version; 4.0.0's engine cannot be asked, and
     // 5.0.0's lists a team it cannot make.
     const files = {}; const made = {};
-    for (const version of ['1.0.0', '2.0.0', '3.0.0', '4.0.0', '5.0.0', '6.0.0']) {
+    for (const version of ['1.0.0', '2.0.0', '3.0.0', '4.0.0', '5.0.0', '6.0.0', '2.0.9', '2.0.10']) {
       const src = path.join(work, 'src-' + version);
       fs.mkdirSync(path.join(src, 'app', 'engine'), { recursive: true });
       fs.writeFileSync(path.join(src, 'app', 'package.json'), JSON.stringify({ version }));
@@ -582,6 +582,53 @@ test('--add-pin pins what production serves from its own bytes and writes only i
       } finally { h.close(); }
     }
     assert.equal(ob.ROLLING_KEPT, 2);
+    // Round 7 of pinwatch-10418, deferred there. A setup with three pins added this way and production at 6.0.0.
+    const rolling3 = async (name, during) => {
+      const roll = (v) => ({ ...made[v], rolling: true });
+      const h = await releaseHost({ ...files, 'latest.json': pointerTo('6.0.0') });
+      try {
+        const pinsFile = path.join(work, name + '.json'), shownDir = path.join(work, name + '-shown'), cache = path.join(work, 'cache');
+        const from = { about: 'x', base: h.base, engines: [made['1.0.0'], roll('2.0.0'), roll('3.0.0')] };
+        fs.writeFileSync(pinsFile, JSON.stringify(from));
+        await ob.check({ text: TEXT, write: true, shownDir, cache, from });
+        let lines, error;
+        try { lines = await during({ pinsFile, shownDir }, () => ob.addPin({ from, file: pinsFile, shownDir, cache, text: TEXT })); } catch (e) { error = e; }
+        return { lines, error, pinsFile, shownDir, from };
+      } finally { h.close(); }
+    };
+    // (a) The shown file of a pin that went cannot be deleted. The pin IS added by then, so it is said, with what
+    //     to do, and never thrown as "no pin added".
+    {
+      const realRm = fs.rmSync;
+      const got = await rolling3('stray', async (at, run) => {
+        fs.rmSync = (p, o) => { if (String(p).endsWith('shown-2.0.0.json')) throw new Error('EPERM: stand-in'); return realRm(p, o); };
+        try { return await run(); } finally { fs.rmSync = realRm; }
+      });
+      assert.ifError(got.error);
+      assert.deepEqual(JSON.parse(fs.readFileSync(got.pinsFile, 'utf8')).engines.map((e) => e.version), ['1.0.0', '3.0.0', '6.0.0']);
+      assert.ok(fs.existsSync(path.join(got.shownDir, 'shown-2.0.0.json')), 'the stand-in refusal did not hold');
+      const line = got.lines.find((l) => l.startsWith('2.0.0: no longer pinned'));
+      assert.ok(line && line.includes('could NOT remove') && line.endsWith(', delete it by hand') && !/; removed /.test(line), String(line));
+    }
+    // (b) old-boards.json cannot be written: the shown file of the pin that WOULD have gone is still there, so the
+    //     pins file that still names it has its listing (the deletions come after the pins file, never before).
+    {
+      const got = await rolling3('rmorder', async (at, run) => { fs.mkdirSync(at.pinsFile + '.new'); return run(); });
+      assert.ok(got.error, 'a pins file that cannot be written was not an error');
+      assert.equal(fs.readFileSync(got.pinsFile, 'utf8'), JSON.stringify(got.from));
+      assert.deepEqual(fs.readdirSync(got.shownDir).sort(), ['shown-1.0.0.json', 'shown-2.0.0.json', 'shown-3.0.0.json']);
+    }
+    // (c) Versions compare as numbers in --add-pin too: 2.0.10 is newer than a 2.0.9 pin (as text it is not).
+    {
+      const h = await releaseHost({ ...files, 'latest.json': pointerTo('2.0.10') });
+      try {
+        const pinsFile = path.join(work, 'num.json'), shownDir = path.join(work, 'num-shown'), cache = path.join(work, 'cache');
+        const from = { about: 'x', base: h.base, engines: [made['1.0.0'], made['2.0.9']] };
+        await ob.check({ text: TEXT, write: true, shownDir, cache, from });
+        const lines = await ob.addPin({ from, file: pinsFile, shownDir, cache, text: TEXT });
+        assert.equal(lines[0], 'pinned 2.0.10 (kosmos-2.0.10-arm64.tar.gz)');
+      } finally { h.close(); }
+    }
     // With one pin added this way already there, or none, nothing goes.
     for (const [name, earlier, want] of [['roll1', ['3.0.0'], ['1.0.0', '2.0.0', '3.0.0', '6.0.0']], ['roll0', [], ['1.0.0', '2.0.0', '6.0.0']]]) {
       const h = await releaseHost({ ...files, 'latest.json': pointerTo('6.0.0') });
@@ -724,6 +771,8 @@ test('the release host must be https; only this computer, by address and port, m
   // notAsked: a list of { version, why }, the why a real sentence, and never a version that is pinned.
   const why = 'its engine cannot be driven by the runner';
   assert.doesNotThrow(() => ob.pins({ ...real, notAsked: [{ version: '9.9.9', why }] }));
+  // Compared as numbers: 0.8.100 is newer than the 0.8.51 pin, though as text it sorts before it.
+  assert.doesNotThrow(() => ob.pins({ ...real, engines: real.engines.filter((e) => ['0.7.16', '0.8.51'].includes(e.version)), notAsked: [{ version: '0.8.100', why }] }));
   const newestPin = real.engines.map((e) => e.version).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).pop();
   for (const notAsked of [{}, [{ version: '9.9.9' }], [{ version: '9.9.9', why: 'short' }], [{ version: 'next', why }], [{ version: ['9.9.9'], why }],
     [{ version: '9.9.9', why: why + '\n::error::x' }], [{ version: '9.9.9', why }, { version: '9.9.9', why }],

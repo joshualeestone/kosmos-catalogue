@@ -323,6 +323,8 @@ async function production(base) {
  *  - production not newer than the newest pin: ok.
  *  - newer, and built less than GRACE_DAYS ago, or with no date this check can trust: a warning with the command.
  *  - newer for longer than that: red, with the command.
+ *  - newer, and recorded under notAsked in old-boards.json: a warning with no clock, which says boards on that
+ *    release are not covered.
  *  - the pointer could not be read: a warning that says the pins were NOT checked. Never ok, never red. */
 function pinVerdict(p, prod, now = Date.now()) {
   const newest = p.engines.map((e) => e.version).reduce((a, b) => (newer(b, a) ? b : a));
@@ -353,7 +355,8 @@ async function pinCheck({ from = pins(), now = Date.now() } = {}) {
 }
 
 /** Pins the release production serves now, and writes THAT engine's shown file and no other.
- *  In order, and each step refuses before anything is written:
+ *  In order, and each step refuses before anything in the repository is written (the engine cache may gain the
+ *  new release, verified, before step 4 can refuse):
  *  1. production must be newer than the newest pin (a rollback is never pinned);
  *  2. the check must be green for the pins already there. That is all it can know about the checkout: a change
  *     that only the NEW release would list is not seen, which is why the command is run on main;
@@ -424,7 +427,8 @@ async function pinsCommand({ load = pins, now = Date.now(), out = (t) => process
 }
 
 if (require.main === module && process.argv.length === 3 && process.argv[2] === '--pins') {
-  // A failure to PRINT (a closed pipe) is not a stale pin: it must not turn somebody's run red.
+  // A throw while printing is not a stale pin and sets no exit code. (A pipe closed under the write still ends
+  // the process by itself; the workflow step writes to the run's log, where that does not happen.)
   pinsCommand().then((code) => { process.exitCode = code; }, () => {});
 } else if (require.main === module && process.argv.length === 3 && process.argv[2] === '--add-pin') {
   addPin().then((lines) => { process.stdout.write(lines.join('\n') + '\n'); },
