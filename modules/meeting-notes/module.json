@@ -3,7 +3,7 @@
   "rank": 4,
   "label": "Meeting Notes",
   "blurb": "Notes and to-dos from a call's transcript",
-  "purpose": "Drop in a call's transcript, captions or your own rough notes and get one short note: what was decided, who owes what by when, and what is still open, every line traceable to what was said.",
+  "purpose": "Drop in a call's transcript, captions or your own rough notes and get one note: what was decided, who owes what by when, and what is still open, every line traceable to what was said.",
   "project": {
     "name": "Meeting notes",
     "goal": "Every call you drop in has one note, and every to-do an owner and a due day or a question for you"
@@ -30,7 +30,7 @@
       {
         "key": "note-style",
         "ask": "How should each note read?",
-        "help": "Short bullets: decisions, to-dos and open questions, one line each. Full recap also keeps the discussion. Action-only: just decisions and to-dos.",
+        "help": "Short bullets: decisions, to-dos and open questions, one line each. Full recap also keeps the discussion. Action-only: decisions and to-dos, the rest listed for you.",
         "choices": [
           "Short bullets",
           "Full recap",
@@ -41,9 +41,9 @@
       {
         "key": "notes-folder",
         "ask": "Which folder should the notes go in?",
-        "help": "A folder inside the project, notes if you leave it blank. One note per call and a running to-do list go there. Your transcripts stay where they are.",
+        "help": "A folder inside the project, meeting-notes if you leave it blank. One note per call, a running to-do list and a list of questions for you go there. Your files stay where they are.",
         "optional": true,
-        "default": "notes"
+        "default": "meeting-notes"
       }
     ]
   }
