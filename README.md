@@ -105,8 +105,8 @@ would leave the computer is a draft for the person, as with the teams. Modules c
 Each module is a folder holding exactly two files:
 
 - `modules/<key>/skill.md`: the skill, in the role.md format above and checked by the same rules (three working rules,
-  an archetype or a Who you are paragraph, the optional ask and never lists). Its `name` is the skill's name, and it is
-  never a role: the role picker does not list it.
+  an archetype or a Who you are paragraph, the optional ask and never lists), except that it takes no `caution:` line.
+  Its `name` is the skill's name, and it is never a role: the role picker does not list it.
 - `modules/<key>/module.json`:
 
 ```json
@@ -121,11 +121,11 @@ Each module is a folder holding exactly two files:
 ```
 
 `workflow` is the team workflow block (see A team) with two limits: 1 to 3 setup questions, and every one asked
-before Add (`asked` left out or `now`), since a module has no lead to ask later. The agent's name keeps the same name
+before Add (`asked` left out or `now`), since a module has no lead to ask later, and no `featured`. The agent's name keeps the same name
 rules as a team member's, across the whole catalogue, and its portrait is `avatars/module-<key>.webp`.
 
-Modules are published under their own top-level key, `modules`, never in `roles` or `teams`. Released boards read only
-those two, so their role picker and Create a Team list exactly what they listed before, and the old-board check
+Modules are published under their own top-level key, `modules`, never in `roles` or `teams`. Released boards read
+`roles`, `teams` and `groups` and never `modules`, so their role picker and Create a Team list exactly what they listed before, and the old-board check
 needs no declaration for a module.
 
 ### What released boards show (the old-board check)

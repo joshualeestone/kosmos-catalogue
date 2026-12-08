@@ -51,7 +51,7 @@
       {
         "key": "clean-folder",
         "ask": "Which folder should the clean copies go in?",
-        "help": "A folder inside the project. Clean copies go there under a new name, and the original file always stays where it is.",
+        "help": "A folder inside the project, clean if you leave it blank. Clean copies go there under a new name, and the original file always stays where it is.",
         "optional": true,
         "default": "clean"
       }
