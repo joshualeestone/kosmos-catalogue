@@ -30,7 +30,7 @@
       {
         "key": "day-window",
         "ask": "How many days apart can a receipt and its card charge be?",
-        "help": "Charges often post a day or two after you pay. Hotels and car rentals can take longer.",
+        "help": "Card lines usually show the day you paid, give or take a day or two. A wider window pairs more, but may pair the wrong charge.",
         "choices": [
           "Same day only",
           "Up to 3 days",
