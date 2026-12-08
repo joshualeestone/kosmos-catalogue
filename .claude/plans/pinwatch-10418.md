@@ -31,6 +31,17 @@ a check and never a red on somebody else's pull request.
   no change to the branch, and publish.yml runs that folder. No test here reads the real pointer: they serve
   stand-in pointers from a local port. (Round 1 found one that did; it is gone.)
 
+## The pins do not grow (round 5)
+
+A pin within 3 days of every production release, appended forever, would add a 60 MB download and an engine run to
+every test and publish run, and a colder cache each time. The call: a pin added by --add-pin is marked rolling, and
+the command keeps the two newest rolling pins (production, and the release before it, which boards are still
+leaving) and removes older ones with their shown files. Hand-written pins (0.7.16, 0.8.51) have no mark and stay.
+Steady state: four engines. Rejected: keeping only production (boards do not all update the same day); keeping
+every release (the cost above). Weakest premise of this call: that a release between 0.8.51 and the one before
+production lists nothing in kind that those two do not. Measured for today's catalogue: ten releases from 0.7.16
+to 0.8.51 list the same keys.
+
 ## Known, and left
 
 - `--add-pin` runs a release on the word of the served pointer, before a person has reviewed the pin. That is the
@@ -40,7 +51,8 @@ a check and never a red on somebody else's pull request.
 - During the 3 warning days the signal is an annotation on a green run. The pin's owner (CI's lane) is the reader;
   everybody else first meets it as the red on day 3, which names its command.
 - Red arrives on every open pull request with no commit of theirs. That is the ruling's "red after that"; the fix
-  is one small pull request, and the others then need a re-run.
+  is one small pull request on main, and the others then bring main in (a re-run alone reads the old merge; the
+  red says so).
 - If the new release cannot be asked at all (the runner cannot drive its engine), `--add-pin` fails. Round 2 found
   the red could then be cleared by no pull request, the repair included. The way out is a reviewed entry under
   `notAsked` in old-boards.json (version and why): a warning for that version only, which says boards on it are
@@ -56,7 +68,10 @@ a check and never a red on somebody else's pull request.
 - A release re-cut under a version already pinned (same number, other bytes) reads "current". Releases are not
   re-cut under a number; the pinned sha256 would refuse the download on a cold cache.
 - The command line's last hop (verdict to exit code) and the workflow step are held by tests that read the source
-  and the workflow file, since a spawned --pins would read the live pointer.
+  and the workflow file, since a spawned --pins would read the live pointer. They catch a removed line, not an
+  edit made to defeat them (round 5 showed two).
+- --add-pin vouches only for the engines already pinned; a change only the new release would list is not seen.
+  So it is run on main, and its texts say so. Nothing enforces which checkout it runs in.
 
 ## Weakest premise
 
