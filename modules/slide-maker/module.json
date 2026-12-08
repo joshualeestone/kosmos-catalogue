@@ -6,7 +6,7 @@
   "purpose": "Drop in a rough outline or notes and get a clean first deck that presents in any browser, plus an outline PowerPoint and Keynote can turn into slides, with only what you gave on the slides and every gap marked for you to fill in.",
   "project": {
     "name": "Decks",
-    "goal": "Every outline you drop in has a first deck you can present or take into PowerPoint or Keynote, with nothing on a slide you did not give"
+    "goal": "Every outline you drop in has a first deck you can present or take into PowerPoint or Keynote, with no fact on a slide you did not give"
   },
   "agent": {
     "name": "Sylvia",
