@@ -24,6 +24,7 @@ const TEAMS = fs.readdirSync(path.join(REPO, 'teams')).filter((f) => f.endsWith(
 
 test('every member\'s name keeps the rules', () => {
   assert.ok(TEAMS.length > 0 && POOL.female.length === 500 && POOL.male.length === 500);
+  // Deliberately red with no module: it proves the line above checked a module agent, not nothing.
   assert.ok(TEAMS.some((t) => t.key.startsWith('modules/')), 'no module agent was read, so modules are not checked');
   assert.deepEqual(nameProblems(TEAMS, POOL), []);
 });
