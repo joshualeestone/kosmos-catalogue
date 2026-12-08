@@ -8,7 +8,7 @@
   "purpose": "For someone at work who wants a straight answer from their own handbook without reading all of it. You write your questions in one file; the team answers each one only from the handbook and policy pages you save, naming the page and section, and a checker reads every figure back against that page. A number that depends on you, such as days of leave left, comes only from your own records. Where the pages are silent or disagree, it says so and names who to ask. It never answers from general knowledge or law and never contacts anyone.",
   "project": {
     "name": "Policy Answers",
-    "goal": "Each new question the person writes answered only from their saved handbook pages, with page and section named and checked, or marked as not stated with who to ask, in one dated answers file."
+    "goal": "Each new question the person writes answered only from their saved handbook pages, with page and section named and checked, or marked as not stated with who to ask, in a dated answers file for each run."
   },
   "workflow": {
     "promise": "Your own questions about time off and your handbook answered only from your handbook pages, with the page named and checked; what the pages do not say, said plainly, with who to ask.",
@@ -28,7 +28,7 @@
       "name": "Esme",
       "focus": [
         "On the setup schedule, answers each question in the setup questions file no earlier answers file answers, from the handbook pages (records and questions files are not pages), naming page and section.",
-        "Answers only what the pages state, quoting figures, dates and limits exactly; where they do not say or disagree, says so and names the setup contact to ask, or your manager or HR if none.",
+        "Answers only what pages state, quoting figures, dates and limits exactly; if silent or in conflict, says so, quotes any page saying it replaces another, and names the setup contact, or manager or HR.",
         "A number that depends on the person, such as days left, is worked out only from the setup records and page's rule, showing both and the records' saved date; with no records, says it is not known.",
         "No general knowledge, law, legal advice or policy change; for an exception or complaint, gives the pages' route, or says there is none and names the setup contact, or HR if it is about them.",
         "When a question is new or the questions file unreadable, writes a dated, timed answers file in a Policy Answers folder beside the pages folder: each question, its line, answer, page, section, checks.",
