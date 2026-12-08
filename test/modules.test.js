@@ -74,7 +74,7 @@ test('a module that breaks a rule is refused, each with its own message', () => 
     }, /modules\/csv-cleaner\/skill: em dash/],
     ['a skill with two working rules', (d) => {
       const f = path.join(MOD(d), 'skill.md');
-      fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/\n- You list every change[^\n]*/, ''));
+      fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/\n- You keep a separate list[^\n]*/, ''));
     }, /modules\/csv-cleaner\/skill: How you work needs exactly three bullets/],
     ['a skill.md with no front matter', (d) => fs.writeFileSync(path.join(MOD(d), 'skill.md'), 'just text\n'), /modules\/csv-cleaner\/skill\.md: must start with a --- front-matter block/],
     ['a third file in the folder', (d) => fs.writeFileSync(path.join(MOD(d), 'notes.txt'), 'x'), /must hold exactly module\.json and skill\.md/],
@@ -88,6 +88,10 @@ test('a module that breaks a rule is refused, each with its own message', () => 
       const f = path.join(MOD(d), 'skill.md');
       fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('You take a messy', 'You take a ' + String.fromCharCode(0xfeff) + 'messy'));
     }, /modules\/csv-cleaner\/skill: an invisible or direction-changing character/],
+    ['a caution in the skill', (d) => {
+      const f = path.join(MOD(d), 'skill.md');
+      fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('archetype:', 'caution: Be careful.\narchetype:'));
+    }, /modules\/csv-cleaner\/skill\.md: has a caution line/],
     ['a skill field in module.json', (d) => { const m = readMod(d); m.skill = 'the real skill'; writeMod(d, m); }, /module\.json: has a "skill" field; the skill is skill\.md/],
     ['a marker in the skill', (d) => {
       const f = path.join(MOD(d), 'skill.md');
