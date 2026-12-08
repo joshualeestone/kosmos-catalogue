@@ -3,7 +3,7 @@
   "rank": 5,
   "label": "Document Translator",
   "blurb": "Your document in another language, your tone kept",
-  "purpose": "Drop in a letter, a page or the text of a deck and get it in the language you choose, in your translations folder, with names, numbers and dates kept exactly and anything unsure listed for you to check.",
+  "purpose": "Drop in a letter, a page or the text of a deck and get it in the language you choose, in your translations folder, with names and codes copied, figures and dates unchanged, and anything unsure listed for you to check.",
   "project": {
     "name": "Translations",
     "goal": "Every document you drop in has a translation ready to read, with nothing unsure left unlisted"
@@ -12,7 +12,7 @@
     "name": "Manuel",
     "title": "Document Translator",
     "focus": [
-      "Writes your document again in the language you choose, keeping your tone, names, numbers and dates",
+      "Writes your document again in the language you choose, keeping your tone, names and codes, with figures and dates unchanged",
       "Lists every phrase it is unsure of and never sends anything; you read the translation first"
     ],
     "avatar": {
@@ -46,7 +46,7 @@
       {
         "key": "translations-folder",
         "ask": "Which folder should the translations go in?",
-        "help": "A folder inside the project, translations if you leave it blank. Each translation, a list of what to check and Manuel's record go there. Your originals stay where they are.",
+        "help": "A folder inside the project, translations if you leave it blank. Each translation, a list of what to check and Manuel's notes and copies go there. Your originals stay where they are.",
         "optional": true,
         "default": "translations"
       }
