@@ -276,7 +276,7 @@ test('a portrait is published with its sha256 inside the signed catalogue, and a
    arrives before its portraits lists its ids here: a portrait arriving for a listed id turns the test below red
    until its id is taken off. Module agents (kosmos#10431, #10435) are written before PigeonPete paints them, so
    each new module adds its id here and the list grows with them. */
-const AWAITING_PORTRAITS = ['release-notes-lead', 'release-notes-reader', 'bug-triage-lead', 'bug-triage-reader'];   // batch 8 (kosmos#10444) members await PigeonPete's portraits
+const AWAITING_PORTRAITS = ['release-notes-lead', 'release-notes-reader', 'bug-triage-lead', 'bug-triage-reader', 'on-call-summary-lead', 'on-call-summary-reader'];   // batch 8 (kosmos#10444) members await PigeonPete's portraits
 
 test('kosmos#6257: portraits are published, and every member of this catalogue names its own', () => {
   // Turning PUBLISH_PORTRAITS off again is a decision to change this test, not a silent flip.
@@ -1183,7 +1183,7 @@ test('#10403: every team heading has exactly one icon and colour from the fixed 
   }
   // kosmos#10406 and #10411: exactly the workflow teams written so far carry one; every other team is unchanged.
   assert.deepEqual(catalogue.workflowTeams.map((t) => t.key).sort(),
-    ['accounts-payable', 'ad-campaign-ops', 'billing-reconciliation', 'budget-vs-actual', 'bug-triage', 'cash-and-collections', 'content-calendar', 'contract-redlines', 'deal-desk', 'expense-review', 'family-budget', 'help-desk', 'hiring-pipeline', 'home-paperwork', 'inbox-zero', 'job-search', 'lead-router', 'month-end-close', 'nda-desk', 'new-hire-onboarding', 'payroll-prep', 'pipeline-report', 'policy-answers', 'pricing-and-catalog', 'refund-desk', 'release-notes', 'rfp-and-pitch', 'risk-and-compliance-review', 'sales-lead-generation', 'sales-tax-prep', 'social-replies', 'support-inbox', 'trip-planner', 'vendor-onboarding', 'weekly-ops-report', 'year-end-close'],
+    ['accounts-payable', 'ad-campaign-ops', 'billing-reconciliation', 'budget-vs-actual', 'bug-triage', 'cash-and-collections', 'content-calendar', 'contract-redlines', 'deal-desk', 'expense-review', 'family-budget', 'help-desk', 'hiring-pipeline', 'home-paperwork', 'inbox-zero', 'job-search', 'lead-router', 'month-end-close', 'nda-desk', 'new-hire-onboarding', 'on-call-summary', 'payroll-prep', 'pipeline-report', 'policy-answers', 'pricing-and-catalog', 'refund-desk', 'release-notes', 'rfp-and-pitch', 'risk-and-compliance-review', 'sales-lead-generation', 'sales-tax-prep', 'social-replies', 'support-inbox', 'trip-planner', 'vendor-onboarding', 'weekly-ops-report', 'year-end-close'],
     'only the workflow teams written so far carry a workflow');
 });
 
