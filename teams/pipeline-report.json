@@ -5,13 +5,13 @@
   "rank": 65,
   "label": "Pipeline Report Team",
   "blurb": "Turns the deal exports you save into one page: what moved, slipped, closed or stalled since the last one, worst news first",
-  "purpose": "For a business that wants Monday's pipeline in plain sentences. From the deal exports or notes you save each week, the team compares this week's deals with the last, and writes one page: what moved, slipped, closed or stalled, worst news first, with each deal's owner as your file shows it. It never changes your CRM, never contacts anyone, and invents no amount, date or close chance; what your files do not show is marked unknown.",
+  "purpose": "For a business that wants Monday's pipeline in plain sentences. From the deal exports or notes you save each week, the team compares this week's deals with the last, and writes one page: what moved, slipped, closed or stalled, worst news first, with each deal's owner as your file shows it. It never changes your CRM, never contacts anyone but you, and invents no amount, date or close chance; what your files do not show is marked unknown.",
   "project": {
     "name": "Pipeline Report",
     "goal": "One page per run from the person's deal exports: each deal that moved, slipped, closed or stalled, worst news first, with what the files do not show marked unknown."
   },
   "workflow": {
-    "promise": "One page from the deal exports you save: what moved, slipped, closed or stalled, worst news first, with each deal's owner; who to call stays your choice.",
+    "promise": "One page from the deal exports you save: what moved, slipped, closed or stalled, worst news first, with each deal's owner where your file shows it; who to call stays your choice.",
     "setup": [
       { "key": "work-folder", "ask": "Which folder on this computer will you save each week's deal export or deal notes into?", "help": "The team reads only what you save there. A CSV export is the format it is sure to read. It does not open your CRM." },
       { "key": "stall-days", "ask": "After how many days in one stage does a deal count as stalled, for example 14?", "help": "With no answer, a deal counts as stalled after 14 days in one stage, where your export shows when it entered that stage.", "optional": true },
