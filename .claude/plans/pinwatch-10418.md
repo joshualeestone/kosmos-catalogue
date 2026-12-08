@@ -41,12 +41,18 @@ a check and never a red on somebody else's pull request.
   everybody else first meets it as the red on day 3, which names its command.
 - Red arrives on every open pull request with no commit of theirs. That is the ruling's "red after that"; the fix
   is one small pull request, and the others then need a re-run.
-- If the new release cannot be asked at all (the runner cannot drive its engine), `--add-pin` fails and the red
-  stays until the check is changed. The red says so.
+- If the new release cannot be asked at all (the runner cannot drive its engine), `--add-pin` fails. Round 2 found
+  the red could then be cleared by no pull request, the repair included. The way out is a reviewed entry under
+  `notAsked` in old-boards.json (version and why): a warning for that version only, which says boards on it are
+  not covered. It is a visible, committed admission, not a switch.
+- A release whose build time cannot be read is a warning for as long as that lasts; it says why, and it never
+  turns red. That is the ruling's "cannot be read is a warning", applied to the date as well as the pointer. It
+  means a change in the manifest's shape brings back the unseen stale pin, with only an annotation to show it.
 
 ## Weakest premise
 
-That built.at is close enough to the promote. A release cut and then held for more than 3 days before promote goes
+That the release manifest keeps giving a build time this check can read (see the last line above): with none, the
+watch can never go red. Second: that built.at is close enough to the promote. A release cut and then held for more than 3 days before promote goes
 straight to red on the day it is promoted. The red names its one command, and that case is rare; if it bites, the
 grace should count from the first run that saw it, which needs somewhere to remember.
 
