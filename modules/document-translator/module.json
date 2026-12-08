@@ -35,7 +35,7 @@
       {
         "key": "tone",
         "ask": "How formal should the translation be?",
-        "help": "As written keeps the tone of your original. Formal and informal matter most in languages that address people differently, like French vous and tu.",
+        "help": "As written keeps your original's tone, using the polite form when it has none. Formal and informal matter most where people are addressed differently, like French vous and tu.",
         "choices": [
           "As written",
           "Formal",
