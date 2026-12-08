@@ -152,7 +152,7 @@ does not hold every pull request meanwhile (the repair included), record the rel
 
 That makes the watch a warning for that version only; the warning says boards on it are not covered and still
 names `--add-pin`, which takes the entry out when the release is pinned. An entry must name a release newer than
-every pin, so it cannot be written ahead for a release that does not exist to be red about, or left behind.
+every pin, so one for a release that production has left behind cannot linger; `--add-pin` drops those too.
 
 Never remove 0.8.51, the last release from before the marketplace. The watch is not part of `publish.yml`: a
 stale pin must never hold back a publish.
