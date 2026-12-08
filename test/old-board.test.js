@@ -582,6 +582,19 @@ test('--add-pin pins what production serves from its own bytes and writes only i
       } finally { h.close(); }
     }
     assert.equal(ob.ROLLING_KEPT, 2);
+    // With one pin added this way already there, or none, nothing goes.
+    for (const [name, earlier, want] of [['roll1', ['3.0.0'], ['1.0.0', '2.0.0', '3.0.0', '6.0.0']], ['roll0', [], ['1.0.0', '2.0.0', '6.0.0']]]) {
+      const h = await releaseHost({ ...files, 'latest.json': pointerTo('6.0.0') });
+      try {
+        const pinsFile = path.join(work, name + '.json'), shownDir = path.join(work, name + '-shown'), cache = path.join(work, 'cache');
+        const from = { about: 'x', base: h.base, engines: [made['1.0.0'], made['2.0.0'], ...earlier.map((v) => ({ ...made[v], rolling: true }))] };
+        await ob.check({ text: TEXT, write: true, shownDir, cache, from });
+        const lines = await ob.addPin({ from, file: pinsFile, shownDir, cache, text: TEXT });
+        assert.deepEqual(JSON.parse(fs.readFileSync(pinsFile, 'utf8')).engines.map((e) => e.version), want, name);
+        assert.deepEqual(fs.readdirSync(shownDir).sort(), want.map((v) => 'shown-' + v + '.json'), name);
+        assert.ok(!lines.some((l) => l.includes('no longer pinned')), lines.join('\n'));
+      } finally { h.close(); }
+    }
 
     // Already pinned: nothing to add, nothing written.
     const again = await attempt('again', pointerTo('3.0.0'), { pinned: ['3.0.0'] });

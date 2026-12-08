@@ -361,7 +361,7 @@ async function pinCheck({ from = pins(), now = Date.now() } = {}) {
  *  4. the new engine must list this build and be able to make every team it lists.
  *  Then the shown file, then old-boards.json; if that last write fails the shown file is taken back.
  *  The pins do not grow without end: a pin this command adds is marked rolling, and it keeps the new one and the
- *  one before it (production, and the release most boards are still leaving). Older rolling pins go, with their
+ *  newest one added this way before it (as a rule the release boards are still leaving). Older rolling pins go, with their
  *  shown files. A pin written by hand (no rolling mark: the oldest askable release, the last before the
  *  marketplace) is never removed.
  *  What it trusts is the served pointer, as every installed board's updater does. The release's code is run here
@@ -399,10 +399,12 @@ async function addPin({ from = pins(), file = PINS_FILE, shownDir = SHOWN_DIR, t
   try { put(file, JSON.stringify(next, null, 2) + '\n'); }
   catch (e) { if (had === null) fs.rmSync(shown, { force: true }); else fs.writeFileSync(shown, had); throw e; }
   // Last, and only once the pins file no longer names them: the shown files of the pins that went.
-  for (const e of gone) fs.rmSync(shownFile(e.version, shownDir), { force: true });
+  // The pin IS added by now, so a file that will not go is said, never thrown as "no pin added".
+  const stray = [];
+  for (const e of gone) { try { fs.rmSync(shownFile(e.version, shownDir), { force: true }); } catch { stray.push(e.version); } }
   return [`pinned ${pin.version} (${pin.artifact})`,
     `${pin.version}: wrote ${path.relative(REPO, shown)} (${now.teams.length} teams, ${now.roles.length} roles)`,
-    ...gone.map((e) => `${e.version}: no longer pinned (the two newest pins added this way are kept); removed ${path.relative(REPO, shownFile(e.version, shownDir))}`),
+    ...gone.map((e) => `${e.version}: no longer pinned (the two newest pins added this way are kept); ${stray.includes(e.version) ? 'could NOT remove' : 'removed'} ${path.relative(REPO, shownFile(e.version, shownDir))}${stray.includes(e.version) ? ', delete it by hand' : ''}`),
     ...dropped.map((n) => `${n.version}: taken out of notAsked${n.version === pin.version ? '' : ' (production moved past it; it was never asked)'}`),
     'Commit old-boards.json and old-board/. Read the new file in review: it is what that release lists today.'];
 }
