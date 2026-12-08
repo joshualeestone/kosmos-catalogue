@@ -37,13 +37,13 @@
       {
         "key": "length",
         "ask": "How long should a deck be?",
-        "help": "The most slides a deck gets, never a target to pad to. A short outline gets a short deck, and Sylvia asks before leaving out anything that does not fit.",
+        "help": "The most slides a deck gets, the first included, never a target to pad to. Sylvia lists anything that did not fit and asks before making a longer deck.",
         "choices": [
-          "Short, about 5 slides",
-          "Standard, about 10 slides",
-          "Long, about 15 slides"
+          "Short, up to 5 slides",
+          "Standard, up to 10 slides",
+          "Long, up to 15 slides"
         ],
-        "default": "Standard, about 10 slides"
+        "default": "Standard, up to 10 slides"
       },
       {
         "key": "decks-folder",
