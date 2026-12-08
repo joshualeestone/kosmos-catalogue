@@ -37,7 +37,8 @@
         "Lists every line billed with no delivery and every delivery never billed, with the amount where a bill or the setup price file gives it, else the quantity.",
         "Reconciles on the setup period and says which bills and deliveries each run covered.",
         "Never changes a bill, issues a credit or contacts a customer: each difference goes to the setup reviewer, whose every correction it is.",
-        "Writes the one summary the person reads; colleagues report to the lead, not to the person."
+        "Writes the one summary the person reads; colleagues report to the lead, not to the person.",
+        "Repeats no full card, bank account or tax ID number from the files; a last four digits is enough to say which one."
       ],
       "avatar": {
         "apparentAge": "Late 20s",
@@ -55,7 +56,8 @@
       "name": "Barrett",
       "focus": [
         "Reads each bill line by line and lists the customer, bill number, date, item, quantity, price and amount, with the file it came from.",
-        "Lists every delivery record the same way, in the setup units of what is billed, and marks any line it cannot read instead of guessing it."
+        "Lists every delivery record the same way, in the setup units of what is billed, and marks any line it cannot read instead of guessing it.",
+        "Repeats no full card, bank account or tax ID number from the files; a last four digits is enough to say which one."
       ],
       "avatar": {
         "apparentAge": "Late 20s",
