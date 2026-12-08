@@ -166,14 +166,6 @@ function emDashIn(value) {
 // kosmos#6257 (.claude/plans/portraits-6257.md). The tests follow the switch.
 const PUBLISH_PORTRAITS = true;
 
-/**
- * Compose the catalogue from the sources.
- * @param {{root?: string, rolesSource?: object, teamsSource?: object, teamGroups?: object, serial?: number, portraits?: boolean}} [src] a
- *   repo copy to read, or source objects to use instead of reading one (a test passes an edited
- *   copy); serial is written into the catalogue (0 when not given; main() passes the commit time);
- *   portraits overrides PUBLISH_PORTRAITS; teamGroups replaces team-groups.json (a test passes an edited copy)
- * @returns {{catalogue: object, text: string, problems: string[]}}
- */
 /** Every portrait a catalogue names: its team and workflow-team members' and its module agents' (kosmos#10431).
  *  main() copies exactly these beside catalogue.json; check-deploy.js expects exactly these. */
 function portraitImages(catalogue) {
@@ -182,6 +174,14 @@ function portraitImages(catalogue) {
   return agents.map((a) => a && a.avatar && a.avatar.image).filter(Boolean);
 }
 
+/**
+ * Compose the catalogue from the sources.
+ * @param {{root?: string, rolesSource?: object, teamsSource?: object, modulesSource?: object, teamGroups?: object, serial?: number, portraits?: boolean}} [src] a
+ *   repo copy to read, or source objects to use instead of reading one (a test passes an edited
+ *   copy); serial is written into the catalogue (0 when not given; main() passes the commit time);
+ *   portraits overrides PUBLISH_PORTRAITS; teamGroups replaces team-groups.json (a test passes an edited copy)
+ * @returns {{catalogue: object, text: string, problems: string[]}}
+ */
 function build(src = {}) {
   const root = src.root || source.ROOT;
   const publishPortraits = src.portraits === undefined ? PUBLISH_PORTRAITS : Boolean(src.portraits);
