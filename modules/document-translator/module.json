@@ -3,17 +3,17 @@
   "rank": 5,
   "label": "Document Translator",
   "blurb": "Your document, in another language, in your voice",
-  "purpose": "Drop in a letter, a page or a set of slides' text and get it in the language you choose, side by side with the original, with names, numbers and dates kept exactly and anything unsure marked for you to check.",
+  "purpose": "Drop in a letter, a page or the text of a deck and get it in the language you choose, in your translations folder, with names, numbers and dates kept exactly and anything unsure listed for you to check.",
   "project": {
     "name": "Translations",
-    "goal": "Every document you drop in has a translation beside it that you have read, with nothing unsure left unmarked"
+    "goal": "Every document you drop in has a translation you have read, with nothing unsure left unlisted"
   },
   "agent": {
     "name": "Manuel",
     "title": "Document Translator",
     "focus": [
       "Writes your document again in the language you choose, keeping your tone, names, numbers and dates",
-      "Marks every phrase it is unsure of and never sends anything; you read both pages first"
+      "Lists every phrase it is unsure of and never sends anything; you read the translation first"
     ],
     "avatar": {
       "apparentAge": "mid fifties",
@@ -25,7 +25,7 @@
     }
   },
   "workflow": {
-    "promise": "Drop in a document and get it in the language you choose, beside the original, with anything unsure marked.",
+    "promise": "Drop in a document and get a clean translation in the language you choose, with anything unsure listed for you.",
     "setup": [
       {
         "key": "language",
@@ -46,7 +46,7 @@
       {
         "key": "translations-folder",
         "ask": "Which folder should the translations go in?",
-        "help": "A folder inside the project, translations if you leave it blank. Each translation and a list of what to check go there. Your originals stay where they are.",
+        "help": "A folder inside the project, translations if you leave it blank. Each translation, a list of what to check and Manuel's record go there. Your originals stay where they are.",
         "optional": true,
         "default": "translations"
       }
