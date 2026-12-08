@@ -10,7 +10,7 @@
   },
   "agent": {
     "name": "Helen",
-    "title": "Invoice Reader",
+    "title": "Payables Clerk",
     "focus": [
       "Reads each invoice into spreadsheets, copied exactly as printed, with where each field came from",
       "Checks the math and lists changed payment details first, then gaps, unreadable fields and repeated invoices"

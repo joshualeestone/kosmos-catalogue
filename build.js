@@ -66,8 +66,10 @@ function sentences(text) {
   return String(text).split(/[.!?](?:\s|$)/).filter((s) => s.trim()).length;
 }
 
-function instructions(r) {
-  const noun = lowerLabel(r.label);
+/** `identity`: what the agent is called in its first line. A module's skill passes its agent's job title (kosmos#10432):
+ *  the skill's own name is a product name ("Meeting Notes"), which read "You are Hattie, a meeting notes." */
+function instructions(r, identity) {
+  const noun = lowerLabel(identity === undefined ? r.label : identity);
   const lines = [`You are **{{NAME}}**, ${articleFor(noun)} ${noun}.`, ''];
   // With no Who you are paragraph, the archetype stands in for it (the brief's per-role temperament).
   // Neither is reported as a problem where the role is checked; compose nothing from the hole.
@@ -218,7 +220,7 @@ function build(src = {}) {
   /* kosmos#10431: a role, or a module's skill (skill.md, the role.md format). A skill gets every check a role gets except
      the ones about the role picker (its key, group and name are the module's, checked with the module), and its entry
      carries no key or group. `k` names it in problems: the role key, or "<module>/skill". */
-  const compileRole = (r, skill = false, k = r.key) => {
+  const compileRole = (r, skill = false, k = r.key, identity = undefined) => {
     if (!skill) {
     if (!KEY_RE.test(String(k))) problems.push(`role key ${JSON.stringify(k)} must be lowercase words joined by hyphens`);
     if (seen.has(k)) problems.push('duplicate role key ' + k);
@@ -250,7 +252,7 @@ function build(src = {}) {
     if (!r.first || r.first.length <= 10) problems.push(`${k}: first action too short`);
     const entry = skill ? { label: r.label, blurb: r.blurb, firstAction: r.first } : { key: k, group: r.group, label: r.label, blurb: r.blurb, firstAction: r.first };
     if (r.caution) entry.caution = r.caution;
-    entry.instructions = instructions(r);
+    entry.instructions = instructions(r, identity);
     // The product's wrapper keeps a `code span` on one line; this one does not, so refuse text
     // whose wrap would split one (an odd count of backticks on a line) rather than ship it broken.
     if (entry.instructions.some((l) => (l.match(/`/g) || []).length % 2)) problems.push(`${k}: a code span is split across lines`);
@@ -471,7 +473,11 @@ function build(src = {}) {
     // featured picks a team for the marketplace's front row; no screen features a module (review 5).
     if (!wp.length && m.workflow.featured !== undefined) wp.push('featured is for teams; a module takes none');
     for (const x of wp) problems.push(`modules/${k}: workflow ${x}`);
-    const skill = m.skill && typeof m.skill === 'object' ? compileRole(m.skill, true, `modules/${k}/skill`) : null;
+    // kosmos#10432 (April's finding 8): the agent's title is a job title, never the module's or its skill's name.
+    for (const n of [m.label, m.skill && m.skill.label]) {
+      if (isText(a.title) && isText(n) && a.title.trim().toLowerCase() === n.trim().toLowerCase()) problems.push(`modules/${k}: the agent's title ${JSON.stringify(a.title)} is the module's own name; give it a job title`);
+    }
+    const skill = m.skill && typeof m.skill === 'object' ? compileRole(m.skill, true, `modules/${k}/skill`, a.title) : null;
     // Reached only by an in-memory modulesSource: from disk, lib/source.js leaves out a module whose skill.md is missing or unreadable.
     if (!skill) { problems.push(`modules/${k}: skill.md is missing or unreadable`); continue; }
     // A caution is the role picker's warning line; a module's skill is never in the picker (review 4).

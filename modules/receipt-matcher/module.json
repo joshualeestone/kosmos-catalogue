@@ -10,7 +10,7 @@
   },
   "agent": {
     "name": "Malcolm",
-    "title": "Receipt Matcher",
+    "title": "Expense Reconciler",
     "focus": [
       "Pairs each receipt with the charge it belongs to and says what it matched on",
       "Leaves a row open when the receipt and the charge do not agree, and lists charges still waiting on a receipt"
