@@ -47,7 +47,9 @@ function checkDeploy({ dist, builtSerial, publicKeyFile = PUBLIC_KEY }) {
   if (String(c.serial) !== String(builtSerial)) return { ok: false, message: `refused: serial ${c.serial} is not the built ${builtSerial}` };
   const want = new Set(['catalogue.json', 'catalogue.json.sig']);
   if (c.workflowTeams !== undefined && !Array.isArray(c.workflowTeams)) return { ok: false, message: 'refused: workflowTeams is not a list' };
-  for (const t of [...c.teams, ...(c.workflowTeams || [])]) {
+  if (c.modules !== undefined && !Array.isArray(c.modules)) return { ok: false, message: 'refused: modules is not a list' };
+  // kosmos#10431: a module's one agent carries a portrait like a team member's.
+  for (const t of [...c.teams, ...(c.workflowTeams || []), ...(c.modules || []).map((x) => ({ members: x && x.agent ? [x.agent] : [] }))]) {
     for (const m of t.members || []) {
       if (!m.avatar || !m.avatar.image) continue;
       want.add(m.avatar.image);

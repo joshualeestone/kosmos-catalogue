@@ -551,7 +551,7 @@ test('a portrait no member names is reported', () => {
   try {
     fs.mkdirSync(path.join(dir, 'avatars'));
     fs.writeFileSync(path.join(dir, 'avatars', 'marketing-Lead.webp'), webp());
-    assert.ok(build.build({ root: dir }).problems.some((p) => /avatars\/marketing-Lead\.webp: no team member has the id/.test(p)));
+    assert.ok(build.build({ root: dir }).problems.some((p) => /avatars\/marketing-Lead\.webp: no member or module agent has the id/.test(p)));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -952,14 +952,16 @@ test('check-deploy passes exactly the signed build and refuses every other tree'
   try {
     const pubFile = path.join(root, 'pub.pem');
     fs.writeFileSync(pubFile, pair.publicKey.export({ type: 'spki', format: 'pem' }));
-    // onWorkflow: the one portrait sits on a workflow team's member (kosmos#10403); shape edits the catalogue before it is signed.
-    const make = (edit = () => {}, { onWorkflow = false, shape = () => {} } = {}) => {
+    // onWorkflow: the one portrait sits on a workflow team's member (kosmos#10403); onModule: on a module's agent
+    // (kosmos#10431); shape edits the catalogue before it is signed.
+    const make = (edit = () => {}, { onWorkflow = false, onModule = false, shape = () => {} } = {}) => {
       const dist = fs.mkdtempSync(path.join(root, 'd-'));
       const c = build.build({ serial: 42 }).catalogue;
       // One portrait of the test's own, whatever the repo's avatars/ holds: the real portraits
       // (kosmos#4555) would otherwise be names this throwaway dist does not carry.
       for (const t of [...c.teams, ...c.workflowTeams]) for (const x of t.members) { delete x.avatar.image; delete x.avatar.imageSha256; }
-      const m = (onWorkflow ? c.workflowTeams : c.teams)[0].members[0];
+      for (const x of c.modules) { delete x.agent.avatar.image; delete x.agent.avatar.imageSha256; }
+      const m = onModule ? c.modules[0].agent : (onWorkflow ? c.workflowTeams : c.teams)[0].members[0];
       fs.mkdirSync(path.join(dist, 'avatars'));
       fs.writeFileSync(path.join(dist, 'avatars', m.avatar.id + '.webp'), webp('face'));
       m.avatar.image = `avatars/${m.avatar.id}.webp`;
@@ -984,6 +986,11 @@ test('check-deploy passes exactly the signed build and refuses every other tree'
     assert.equal(run(make(() => {}, { onWorkflow: true })).ok, true, 'CONTROL: a portrait on a workflow team passes');
     assert.match(run(make((d, m) => fs.writeFileSync(path.join(d, 'avatars', m.avatar.id + '.webp'), webp('other')), { onWorkflow: true })).message, /does not match its hash/);
     assert.match(run(make(() => {}, { shape: (c) => { c.workflowTeams = {}; } })).message, /workflowTeams is not a list/);
+    // kosmos#10431: a module agent's portrait too.
+    assert.equal(run(make(() => {}, { onModule: true })).ok, true, 'CONTROL: a portrait on a module agent passes');
+    assert.match(run(make((d, m) => fs.writeFileSync(path.join(d, 'avatars', m.avatar.id + '.webp'), webp('other')), { onModule: true })).message, /does not match its hash/);
+    assert.match(run(make((d, m) => fs.rmSync(path.join(d, 'avatars', m.avatar.id + '.webp')), { onModule: true })).message, /is missing or does not match/);
+    assert.match(run(make(() => {}, { shape: (c) => { c.modules = {}; } })).message, /modules is not a list/);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 

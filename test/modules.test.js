@@ -65,6 +65,7 @@ test('a module that breaks a rule is refused, each with its own message', () => 
       const t = JSON.parse(fs.readFileSync(path.join(d, 'teams', 'accounting.json'), 'utf8'));
       const m = readMod(d); m.label = t.label; writeMod(d, m);
     }, /is already the team accounting/],
+    ['a label a role has', (d) => { const m = readMod(d); m.label = 'Bookkeeper'; writeMod(d, m); }, /is already the role/],
     ['a secret in a question', (d) => { const m = readMod(d); m.workflow.setup[0].ask = 'What is your bank login?'; writeMod(d, m); }, /asks for a secret/],
     ['a link in the purpose', (d) => { const m = readMod(d); m.purpose = 'See https://example.com for more'; writeMod(d, m); }, /a web address, link/],
     ['an em dash in the skill', (d) => {
@@ -78,6 +79,16 @@ test('a module that breaks a rule is refused, each with its own message', () => 
     ['a skill.md with no front matter', (d) => fs.writeFileSync(path.join(MOD(d), 'skill.md'), 'just text\n'), /modules\/csv-cleaner\/skill\.md: must start with a --- front-matter block/],
     ['a third file in the folder', (d) => fs.writeFileSync(path.join(MOD(d), 'notes.txt'), 'x'), /must hold exactly module\.json and skill\.md/],
     ['a folder not named after the key', (d) => { const m = readMod(d); m.key = 'csv-tidier'; writeMod(d, m); }, /its key is "csv-tidier"; the folder must be named after it/],
+    // The module's own fields get the text guards too, not only its skill (review 1).
+    ['a hidden character in module.json', (d) => { const m = readMod(d); m.agent.focus[0] += String.fromCharCode(0x200b); writeMod(d, m); }, /modules\/csv-cleaner: an invisible or direction-changing character/],
+    ['a marker in the purpose', (d) => { const m = readMod(d); m.purpose = 'Cleans files for {{NAME}}'; writeMod(d, m); }, /modules\/csv-cleaner: a template marker or an HTML comment/],
+    ['an HTML comment in the blurb', (d) => { const m = readMod(d); m.blurb = 'Fixes exports <!-- x -->'; writeMod(d, m); }, /modules\/csv-cleaner: a template marker or an HTML comment/],
+    ['an em dash in the promise', (d) => { const m = readMod(d); m.workflow.promise += ' ' + String.fromCharCode(0x2014) + ' fast'; writeMod(d, m); }, /modules\/csv-cleaner: em dash/],
+    ['a hidden character in the skill', (d) => {
+      const f = path.join(MOD(d), 'skill.md');
+      fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('Takes a messy', 'Takes a ' + String.fromCharCode(0xfeff) + 'messy'));
+    }, /modules\/csv-cleaner\/skill: an invisible or direction-changing character/],
+    ['a skill field in module.json', (d) => { const m = readMod(d); m.skill = 'the real skill'; writeMod(d, m); }, /module\.json: has a "skill" field; the skill is skill\.md/],
     ['a marker in the skill', (d) => {
       const f = path.join(MOD(d), 'skill.md');
       fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('Takes a messy', 'Takes a {{PROJECT}} messy'));
@@ -109,7 +120,22 @@ test('with no modules folder the build is the same catalogue with an empty list'
     assert.deepEqual(r.problems, []);
     assert.deepEqual(r.catalogue.modules, []);
     const withM = build.build({ portraits: false }).catalogue;
-    assert.deepEqual(r.catalogue.teams.map((t) => t.key), withM.teams.map((t) => t.key));
-    assert.deepEqual(r.catalogue.roles.map((x) => x.key), withM.roles.map((x) => x.key));
+    // Whole bodies, not keys: a module may not change a single byte of what released boards read (review 1).
+    for (const part of ['roles', 'teams', 'workflowTeams', 'groups', 'teamGroups', 'groupLooks']) {
+      assert.equal(JSON.stringify(r.catalogue[part]), JSON.stringify(withM[part]), part);
+    }
+    assert.ok(withM.modules.length > 0, 'the comparison is against a build that has modules');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a module agent\'s portrait is published and expected like a member\'s', () => {
+  const c = build.build({ portraits: false }).catalogue;
+  const a = c.modules[0].agent;
+  assert.equal(build.portraitImages(c).includes('avatars/module-csv-cleaner.webp'), false, 'CONTROL: none named yet');
+  a.avatar.image = 'avatars/module-csv-cleaner.webp';
+  assert.ok(build.portraitImages(c).includes('avatars/module-csv-cleaner.webp'), 'main() would copy it');
+  // A team member's portrait is still listed (the list widened, it did not move).
+  const t = c.teams[0].members[0];
+  t.avatar.image = 'avatars/' + t.avatar.id + '.webp';
+  assert.ok(build.portraitImages(c).includes(t.avatar.image));
 });
