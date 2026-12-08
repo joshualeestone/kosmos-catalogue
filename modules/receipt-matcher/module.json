@@ -2,18 +2,18 @@
   "key": "receipt-matcher",
   "rank": 3,
   "label": "Receipt Matcher",
-  "blurb": "Pairs receipts with card lines",
-  "purpose": "Drop in your receipts and a card export and see which receipt goes with which charge, what each pairing rests on, and what is still open or waiting on a receipt.",
+  "blurb": "Pairs receipts with card and bank lines",
+  "purpose": "Drop in your receipts and a card or bank export and see which receipt goes with which charge, what each pairing rests on, and what is still open or waiting on a receipt.",
   "project": {
     "name": "Receipts",
-    "goal": "Every card charge paired with its receipt, or marked open or waiting for a person"
+    "goal": "Every charge paired with its receipt, or marked open, waiting or settled by a person"
   },
   "agent": {
     "name": "Simon",
     "title": "Receipt Matcher",
     "focus": [
-      "Pairs each receipt with the card line it belongs to and says what it matched on",
-      "Leaves a row open when it does not agree, and lists charges still waiting on a receipt"
+      "Pairs each receipt with the charge it belongs to and says what it matched on",
+      "Leaves a row open when the receipt and the charge do not agree, and lists charges still waiting on a receipt"
     ],
     "avatar": {
       "apparentAge": "early forties",
@@ -25,13 +25,17 @@
     }
   },
   "workflow": {
-    "promise": "Drop in receipts and a card export and see which ones pair, on what, and what is still open.",
+    "promise": "Drop in receipts and a card or bank export and see which ones pair, on what, and what is still open.",
     "setup": [
       {
         "key": "day-window",
         "ask": "How many days apart can a receipt and its card charge be?",
-        "help": "Card charges often post a day or two after you pay. Most people pick 3 days.",
-        "choices": ["Same day only", "Up to 3 days", "Up to a week"],
+        "help": "Charges often post a day or two after you pay. Hotels and car rentals can take longer.",
+        "choices": [
+          "Same day only",
+          "Up to 3 days",
+          "Up to a week"
+        ],
         "default": "Up to 3 days"
       },
       {
