@@ -9,7 +9,7 @@
     "goal": "Every charge paired with its receipt, or marked open, waiting or settled by a person"
   },
   "agent": {
-    "name": "Simon",
+    "name": "Malcolm",
     "title": "Receipt Matcher",
     "focus": [
       "Pairs each receipt with the charge it belongs to and says what it matched on",
