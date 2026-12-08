@@ -6,7 +6,7 @@
   "purpose": "Drop in your receipts and a card or bank export and see which receipt goes with which charge, what each pairing rests on, and what is still open or waiting on a receipt.",
   "project": {
     "name": "Receipts",
-    "goal": "Every charge paired with its receipt, or marked open, waiting or settled by a person"
+    "goal": "Every charge paired with its receipt, or marked open, pending, waiting, or settled by the person's answer"
   },
   "agent": {
     "name": "Malcolm",
