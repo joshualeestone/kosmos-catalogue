@@ -71,7 +71,7 @@ test('a module that breaks a rule is refused, each with its own message', () => 
     ['an em dash in the skill', (d) => {
       const f = path.join(MOD(d), 'skill.md');
       fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('Takes a messy', 'Takes a messy ' + String.fromCharCode(0x2014) + ' very messy'));
-    }, /modules\/csv-cleaner\/skill: em dash|modules\/csv-cleaner: em dash/],
+    }, /modules\/csv-cleaner\/skill: em dash/],
     ['a skill with two working rules', (d) => {
       const f = path.join(MOD(d), 'skill.md');
       fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/\n- You list every change[^\n]*/, ''));
