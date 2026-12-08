@@ -13,35 +13,11 @@
   "workflow": {
     "promise": "Every customer message you save, sorted into needs you, draft ready or no reply needed, with a draft reply for each routine one; nothing is sent, and you send every reply.",
     "setup": [
-      {
-        "key": "work-folder",
-        "ask": "Which folder on this computer will you save customer messages into, such as saved emails or a help desk export?",
-        "help": "The team reads only what you save there. It never opens your inbox and never sends."
-      },
-      {
-        "key": "policies",
-        "ask": "Which folder holds the policies and answers the drafts may use, such as shipping, returns or opening hours?",
-        "help": "With none, a draft leaves a blank wherever a policy answer is needed.",
-        "optional": true
-      },
-      {
-        "key": "past-replies",
-        "ask": "Which folder holds replies you have sent before, so drafts match your tone?",
-        "help": "With none, drafts use a plain, friendly tone.",
-        "optional": true
-      },
-      {
-        "key": "signoff",
-        "ask": "What name should drafts be signed with?"
-      },
-      {
-        "key": "schedule",
-        "ask": "When should the team sort new messages?",
-        "choices": [
-          "When I say new messages are saved",
-          "Every weekday at 9 am, for messages saved since the last run"
-        ]
-      }
+      { "key": "work-folder", "ask": "Which folder on this computer will you save customer messages into, such as saved emails or a help desk export?", "help": "The team reads only what you save there. It never opens your inbox and never sends." },
+      { "key": "policies", "ask": "Which folder holds the policies and answers the drafts may use, such as shipping, returns or opening hours?", "help": "With none, a draft leaves a blank wherever a policy answer is needed.", "optional": true },
+      { "key": "past-replies", "ask": "Which folder holds replies you have sent before, so drafts match your tone?", "help": "With none, drafts use a plain, friendly tone.", "optional": true },
+      { "key": "signoff", "ask": "What name should drafts be signed with?" },
+      { "key": "schedule", "ask": "When should the team sort new messages?", "choices": ["When I say new messages are saved", "Every weekday at 9 am, for messages saved since the last run"] }
     ]
   },
   "members": [
