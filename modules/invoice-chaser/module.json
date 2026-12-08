@@ -25,7 +25,7 @@
     }
   },
   "workflow": {
-    "promise": "Tell me what you are owed and, each time you check in, see where it all stands and get a polite reminder drafted for anything due one, ready for you to send.",
+    "promise": "Tell me what you are owed and, each time you check in, see where it all stands and get a polite reminder drafted for anything overdue by the days you choose, ready for you to send.",
     "setup": [
       {
         "key": "tone",
