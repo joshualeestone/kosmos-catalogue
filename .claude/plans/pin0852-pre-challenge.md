@@ -2,7 +2,7 @@
 pre_challenge: true
 method: challenge-loop
 branch: pin0852
-diff_hash: PENDING
+diff_hash: 2ae527a2171eaa3e121eefd44a224a99bad60e98ab30cd9edbf8ed2d67a9dd84
 validation: focused (node --test test/: 165 pass 0 fail at 591e7bd227; node build.js --check ok; node tools/old-board.js green on all three engines; --pins current)
 subdir_audit: n/a
 timestamp: 2026-12-08T03:06:43Z
