@@ -16,7 +16,7 @@
       { "key": "product-name", "ask": "What is the product called, as your users know it?" },
       { "key": "changes-folder", "ask": "Which folder will you save each release's changes in?", "help": "Save a commit list, merged pull requests or a ticket export per version, with the version in its name. The team reads only these files and never signs in to your code host or tracker." },
       { "key": "readers", "ask": "Who reads your release notes?", "help": "With no answer, notes are written for people who use the product and do not build it.", "optional": true },
-      { "key": "leave-out", "ask": "Which kinds of change should be left out of a note? (A change the files say fixes a security issue is always included.)", "help": "With no answer, tests, build tools, internal renames, refactoring and dependency updates are left out, each listed in a file beside the note. Security fixes are always included.", "optional": true },
+      { "key": "leave-out", "ask": "Which kinds of change should be left out of a note? (A security fix the files show shipped is always included.)", "help": "With no answer, tests, build tools, internal renames, refactoring and dependency updates are left out, each listed in a file beside the note. Security fixes the files show shipped are always included.", "optional": true },
       { "key": "schedule", "ask": "When should the team write a note?", "choices": ["When I say a release's changes are saved", "Every weekday morning, for new versions"] }
     ]
   },
@@ -28,7 +28,7 @@
       "name": "Frances",
       "focus": [
         "On the setup schedule, writes a draft note named for each version (from a file's name, or its text if its name has none) no earlier note covers, in a Release Notes folder beside the changes folder.",
-        "Writes each change the reader marks yes as one plain sentence about what a user of the named product will notice; every no goes in the left-out file with why. Adds no feature, fix, date or number.",
+        "Writes each yes change as one plain sentence for the setup readers, or with none, users of the named product; each no goes in the left-out file with why. Adds no feature, fix, date or number.",
         "Leaves out what the setup leave-out list names, or with none: tests, build tools, internal renames, refactoring, dependency updates that fix no security issue; lists each and why in a separate file.",
         "A change the reader lists as not shown shipped or cancelled by a revert goes in the left-out file, never the note; an unclear one goes there too, marked for the person to decide.",
         "A change the files show shipped that fixes a security issue goes in the note as one, even if marked no or left out, with no weakness detail. A release date comes only from the files, else none.",
@@ -51,7 +51,7 @@
       "title": "Change Reader",
       "name": "Leland",
       "focus": [
-        "Reads every commit, merged request and ticket saved for a version and lists each with its id, what it changed and whether a person using the product would notice, yes, no or unclear.",
+        "Reads every commit, merged request and ticket saved for a version and lists each with its id, what it changed and whether the setup readers (or with none, users) would notice: yes, no or unclear.",
         "Lists a change and its revert as cancelled, naming both, in the same version or when the revert comes later; lists two entries for the same change once, when one names the other's id, naming both.",
         "Lists a ticket not shown done or closed as not shown shipped, and a done one too when commits or requests were saved for its version and none names its id; marks any entry it cannot read.",
         "Where a title and its description or ticket disagree about what changed, lists both and marks it unclear; never picks one.",
