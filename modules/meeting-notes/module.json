@@ -41,7 +41,7 @@
       {
         "key": "notes-folder",
         "ask": "Which folder should the notes go in?",
-        "help": "A folder inside the project, meeting-notes if you leave it blank. One note per call, a running to-do list and a list of questions for you go there. Your files stay where they are.",
+        "help": "A folder inside the project, meeting-notes if you leave it blank. Your notes, to-do list, questions and Hattie's own records go there. Your files stay where they are.",
         "optional": true,
         "default": "meeting-notes"
       }
