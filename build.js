@@ -413,7 +413,7 @@ function build(src = {}) {
   }
   /* kosmos#10431: a module is ONE new agent carrying ONE written skill (skill.md, the role.md format), added to a project
      the person picks, as an ordinary member. Published under its own top-level key, "modules", never in "roles" or
-     "teams": released boards read only those two (0.8.51's shapeProblem), so their role picker and Create a Team list
+     "teams": released boards read roles, teams and groups, never modules (0.8.51's shapeProblem), so their role picker and Create a Team list
      exactly what they listed before. Setup is at most 3 questions, all asked before Add (a module has no lead to ask
      later). The agent's name keeps the catalogue-wide name rules; its portrait is avatars/module-<key>.webp. */
   const ms = src.modulesSource || read.modulesSource || { modules: [] };
@@ -468,6 +468,8 @@ function build(src = {}) {
     const wp = workflowProblems(m.workflow);
     if (!wp.length && m.workflow.setup.length > MAX_MODULE_SETUP) wp.push(`setup must be 1 to ${MAX_MODULE_SETUP} questions for a module`);
     if (!wp.length && m.workflow.setup.some((q) => q.asked === 'later')) wp.push('a module asks every question before Add: leave asked out, or say now (it has no lead to ask later)');
+    // featured picks a team for the marketplace's front row; no screen features a module (review 5).
+    if (!wp.length && m.workflow.featured !== undefined) wp.push('featured is for teams; a module takes none');
     for (const x of wp) problems.push(`modules/${k}: workflow ${x}`);
     const skill = m.skill && typeof m.skill === 'object' ? compileRole(m.skill, true, `modules/${k}/skill`) : null;
     // Reached only by an in-memory modulesSource: from disk, lib/source.js leaves out a module whose skill.md is missing or unreadable.

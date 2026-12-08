@@ -56,6 +56,7 @@ test('the first module is built under "modules", and nowhere a released board re
 test('a module that breaks a rule is refused, each with its own message', () => {
   const cases = [
     ['four setup questions', (d) => { const m = readMod(d); m.workflow.setup.push({ key: 'extra', ask: 'One more?' }); writeMod(d, m); }, /setup must be 1 to 3 questions for a module/],
+    ['a featured module', (d) => { const m = readMod(d); m.workflow.featured = true; writeMod(d, m); }, /featured is for teams; a module takes none/],
     ['a question asked later', (d) => { const m = readMod(d); m.workflow.setup[0].asked = 'later'; writeMod(d, m); }, /asks every question before Add/],
     ['an unknown field', (d) => { const m = readMod(d); m.members = []; writeMod(d, m); }, /csv-cleaner: unknown fields members/],
     ['no agent', (d) => { const m = readMod(d); delete m.agent; writeMod(d, m); }, /needs an agent with exactly a name, title, focus/],
