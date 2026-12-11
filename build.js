@@ -422,6 +422,7 @@ function build(src = {}) {
   const modules = [];
   const moduleRanks = new Map();
   const moduleLabels = new Map();
+  const moduleLooks = new Map();   // kosmos#9738: "icon/colour" to the module using it
   for (const m of ms.modules) {
     if (!KEY_RE.test(String(m.key))) { problems.push(`module key ${JSON.stringify(m.key)} must be lowercase words joined by hyphens`); continue; }
     const k = m.key;
@@ -482,8 +483,22 @@ function build(src = {}) {
     // A caution is the role picker's warning line; a module's skill is never in the picker (review 4).
     if (m.skill.caution !== undefined) problems.push(`modules/${k}/skill.md: has a caution line; a module's skill takes none`);
     // No team caution: it is about a lead and the team it briefs, and a module is one agent with no lead.
+    /* kosmos#9738: a module's own tile look, the same two names a team heading takes in group-looks.json, so a module
+       is not the plain square. Required, so a new module cannot land without one. Boards before 9738 ignore it. */
+    const lk = m.look;
+    const lookOk = lk && typeof lk === 'object' && !Array.isArray(lk) && Object.keys(lk).sort().join() === 'colour,icon'
+      && GROUP_ICONS.includes(lk.icon) && GROUP_COLOURS.includes(lk.colour);
+    if (!lookOk) problems.push(`modules/${k}: needs a look with exactly an icon (one of ${GROUP_ICONS.join(', ')}) and a colour (one of ${GROUP_COLOURS.join(', ')})`);
+    else {
+      const pair = `${lk.icon}/${lk.colour}`;
+      const heading = Object.keys(looks).find((g) => looks[g].icon === lk.icon && looks[g].colour === lk.colour);
+      if (moduleLooks.has(pair)) problems.push(`modules/${k}: its look ${pair} is already the module ${moduleLooks.get(pair)}`);
+      else if (heading) problems.push(`modules/${k}: its look ${pair} is the team heading ${JSON.stringify(heading)}`);
+      else moduleLooks.set(pair, k);
+    }
     const entry = { key: k, rank: m.rank, label: m.label, blurb: m.blurb, purpose: m.purpose, project: m.project,
-      agent: { slot: 'module', title: a.title, name: a.name, focus: a.focus, avatar: av }, skill };
+      agent: { slot: 'module', title: a.title, name: a.name, focus: a.focus, avatar: av }, skill,
+      ...(lookOk ? { look: { icon: lk.icon, colour: lk.colour } } : {}) };
     if (!wp.length) entry.workflow = structuredClone(m.workflow);
     /* The module's own fields. Its skill was checked in compileRole (named modules/<key>/skill), so it is left out
        here and a fault in it is reported once. */
@@ -538,7 +553,7 @@ const GROUP_COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'red', 'gold
 /** Every field a team source file may hold. */
 const TEAM_FIELDS = ['key', 'kind', 'group', 'rank', 'label', 'blurb', 'purpose', 'project', 'members', 'workflow'];
 /** Every field a module's module.json may hold (kosmos#10431); `skill` is its skill.md, added by lib/source.js. */
-const MODULE_FIELDS = ['key', 'rank', 'label', 'blurb', 'purpose', 'project', 'agent', 'workflow', 'skill'];
+const MODULE_FIELDS = ['key', 'rank', 'label', 'blurb', 'purpose', 'project', 'agent', 'workflow', 'look', 'skill'];
 /** A module asks at most this many setup questions, all before Add (kosmos#10431: CSV Cleaner's page, "3 short questions"). */
 const MAX_MODULE_SETUP = 3;
 /** A ceiling under the board's 8 MiB download cap (engine/catalogue.js MAX_BYTES in Kosmos), with room to spare. */

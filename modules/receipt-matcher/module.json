@@ -46,5 +46,9 @@
         "default": "matches"
       }
     ]
+  },
+  "look": {
+    "icon": "coins",
+    "colour": "gold"
   }
 }
