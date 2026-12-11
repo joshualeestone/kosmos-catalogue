@@ -171,7 +171,7 @@ test('kosmos#10432: a module agent is introduced by its job title, which is neve
   }
 });
 
-test('kosmos#9738: every module carries its own look, published as exactly an icon and a colour; a missing or bad one is refused', () => {
+test('kosmos#9738: every module carries its own look, published as exactly an icon and a colour; a missing, bad, shared or heading look is refused', () => {
   const c = build.build().catalogue;
   for (const m of c.modules) assert.deepEqual(Object.keys(m.look || {}).sort(), ['colour', 'icon'], m.key + ' has a look');
   const pairs = c.modules.map((m) => m.look.icon + '/' + m.look.colour);
@@ -181,6 +181,11 @@ test('kosmos#9738: every module carries its own look, published as exactly an ic
     const p = problemsAfter((dir) => { const m = readMod(dir); if (bad === undefined) delete m.look; else m.look = bad; writeMod(dir, m); });
     assert.match(p, want, 'refused: ' + JSON.stringify(bad));
   }
+  // Refused too: two modules on one look, and a module on a team heading's exact look.
+  const setLook = (look) => (dir) => { const m = readMod(dir); m.look = look; writeMod(dir, m); };
+  assert.match(problemsAfter(setLook({ icon: 'folder', colour: 'blue' })), /its look folder\/blue is already the module/);
+  assert.match(problemsAfter(setLook({ icon: 'coins', colour: 'green' })), /its look coins\/green is the team heading "Money"/);
   // CONTROL: the shipped look builds clean, and the copy's problems say nothing about a look.
   assert.doesNotMatch(problemsAfter(() => {}), want);
+  assert.doesNotMatch(problemsAfter(() => {}), /its look .* is (already the module|the team heading)/);
 });
