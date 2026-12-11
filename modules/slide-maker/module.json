@@ -53,5 +53,9 @@
         "default": "decks"
       }
     ]
+  },
+  "look": {
+    "icon": "chart",
+    "colour": "orange"
   }
 }

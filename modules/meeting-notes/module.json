@@ -46,5 +46,9 @@
         "default": "meeting-notes"
       }
     ]
+  },
+  "look": {
+    "icon": "calendar",
+    "colour": "indigo"
   }
 }
