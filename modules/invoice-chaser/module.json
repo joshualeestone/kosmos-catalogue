@@ -56,5 +56,9 @@
         "default": "chasing"
       }
     ]
+  },
+  "look": {
+    "icon": "megaphone",
+    "colour": "red"
   }
 }

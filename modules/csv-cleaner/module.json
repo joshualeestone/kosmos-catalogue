@@ -56,5 +56,9 @@
         "default": "clean"
       }
     ]
+  },
+  "look": {
+    "icon": "gear",
+    "colour": "teal"
   }
 }
