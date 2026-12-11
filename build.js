@@ -422,6 +422,7 @@ function build(src = {}) {
   const modules = [];
   const moduleRanks = new Map();
   const moduleLabels = new Map();
+  const moduleLooks = new Map();   // kosmos#9738: "icon/colour" to the module using it
   for (const m of ms.modules) {
     if (!KEY_RE.test(String(m.key))) { problems.push(`module key ${JSON.stringify(m.key)} must be lowercase words joined by hyphens`); continue; }
     const k = m.key;
@@ -488,6 +489,13 @@ function build(src = {}) {
     const lookOk = lk && typeof lk === 'object' && !Array.isArray(lk) && Object.keys(lk).sort().join() === 'colour,icon'
       && GROUP_ICONS.includes(lk.icon) && GROUP_COLOURS.includes(lk.colour);
     if (!lookOk) problems.push(`modules/${k}: needs a look with exactly an icon (one of ${GROUP_ICONS.join(', ')}) and a colour (one of ${GROUP_COLOURS.join(', ')})`);
+    else {
+      const pair = `${lk.icon}/${lk.colour}`;
+      const heading = Object.keys(looks).find((g) => looks[g].icon === lk.icon && looks[g].colour === lk.colour);
+      if (moduleLooks.has(pair)) problems.push(`modules/${k}: its look ${pair} is already the module ${moduleLooks.get(pair)}`);
+      else if (heading) problems.push(`modules/${k}: its look ${pair} is the team heading ${JSON.stringify(heading)}`);
+      else moduleLooks.set(pair, k);
+    }
     const entry = { key: k, rank: m.rank, label: m.label, blurb: m.blurb, purpose: m.purpose, project: m.project,
       agent: { slot: 'module', title: a.title, name: a.name, focus: a.focus, avatar: av }, skill,
       ...(lookOk ? { look: { icon: lk.icon, colour: lk.colour } } : {}) };

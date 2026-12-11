@@ -116,13 +116,18 @@ Each module is a folder holding exactly two files:
   "project": { "name": "Clean exports", "goal": "What the project is for, when Kosmos makes one" },
   "agent": { "name": "Matilda", "title": "Data Tidier", "focus": ["one line", "another"],
              "avatar": { "apparentAge": "...", "presentation": "...", "heritage": "...", "hair": "...", "attire": "...", "expression": "..." } },
-  "workflow": { "promise": "One line.", "setup": [ { "key": "date-format", "ask": "Which date format?", "choices": ["...", "..."] } ] }
+  "workflow": { "promise": "One line.", "setup": [ { "key": "date-format", "ask": "Which date format?", "choices": ["...", "..."] } ] },
+  "look": { "icon": "gear", "colour": "teal" }
 }
 ```
 
 `workflow` is the team workflow block (see A team) with two limits: 1 to 3 setup questions, and every one asked
 before Add (`asked` left out or `now`), since a module has no lead to ask later, and no `featured`. The agent's name keeps the same name
 rules as a team member's, across the whole catalogue, and its portrait is `avatars/module-<key>.webp`.
+
+`look` is required: the module's tile icon and colour on the marketplace (kosmos#9738), one name each from the same
+fixed lists as `group-looks.json`. No two modules may share a look, and none may use a team heading's exact look.
+A board that lists modules but predates kosmos#9738 ignores it and draws the plain square.
 
 Modules are published under their own top-level key, `modules`, never in `roles` or `teams`. Released boards read
 `roles`, `teams` and `groups` and never `modules`, so their role picker and Create a Team list exactly what they listed before, and the old-board check
