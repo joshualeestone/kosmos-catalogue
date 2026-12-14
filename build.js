@@ -346,6 +346,8 @@ function build(src = {}) {
     for (const m of t.members) {
       const bad = nameProblem(m.name);
       if (bad) problems.push(`${t.key}/${m.slot}: Kosmos would refuse the name ${JSON.stringify(m.name)}: ${bad}`);
+      const yv = youVerbProblems(m.focus);
+      if (yv.length) problems.push(youVerbSay(`${t.key}/${m.slot}`, yv));
       // Compared as Kosmos compares agents: by machine name, so "Mary Jo" and "mary.jo" collide.
       const slug = slugFor(m.name);
       if (seenNames.has(slug)) problems.push(`suggested name ${m.name} is used by ${seenNames.get(slug)} and ${t.key}`);
@@ -465,6 +467,8 @@ function build(src = {}) {
     }
     const bad = nameProblem(a.name);
     if (bad) problems.push(`modules/${k}: Kosmos would refuse the name ${JSON.stringify(a.name)}: ${bad}`);
+    const yv = youVerbProblems(a.focus);
+    if (yv.length) problems.push(youVerbSay(`modules/${k}`, yv));
     const slug = slugFor(a.name);
     if (seenNames.has(slug)) problems.push(`suggested name ${a.name} is used by ${seenNames.get(slug)} and modules/${k}`);
     seenNames.set(slug, `modules/${k}`);
@@ -592,6 +596,30 @@ const MAX_CHOICES = 12;
 const MAX_LINE = 200;
 
 const PERSON_STEP_VERBS = ['approve', 'post', 'send', 'sign', 'decide', 'pay', 'file', 'publish', 'book'];
+
+/* kosmos#11102: the marketplace page reads a focus line's "the person approves" to its reader as "you approve", from a
+   list of verbs (MARKET_YOU_VERB in kosmos web/index.html). A word the list does not name is left as it is, so a new
+   verb would show as "you countersigns". This copy of the list's words lets the build refuse such a line; a word added
+   here goes into MARKET_YOU_VERB in the same change. */
+const YOU_VERBS = new Set(['adds', 'agrees', 'answers', 'approves', 'asks', 'books', 'checks', 'chooses', 'confirms',
+  'decides', 'does', 'files', 'gets', 'goes', 'hands', 'has', 'is', 'keeps', 'knows', 'likes', 'marks', 'names', 'needs',
+  'opens', 'pays', 'picks', 'posts', 'prefers', 'publishes', 'reads', 'receives', 'replies', 'reviews', 'saves', 'says',
+  'sees', 'sends', 'sets', 'signs', 'uses', 'wants', 'was', 'writes']);
+/** The page skips one of these between "the person" and the verb. */
+const PERSON_ADVERB = '(?:always|sometimes|perhaps|usually|never)';
+/** The words ending in "s" right after "the person" (past one adverb) that the page's list does not name. */
+function youVerbProblems(lines) {
+  const out = [];
+  for (const l of lines) {
+    const re = new RegExp(`\\bthe person\\s+(?:${PERSON_ADVERB}\\s+)?([A-Za-z]+)`, 'gi');
+    for (let m; (m = re.exec(l));) {
+      const w = m[1].toLowerCase();
+      if (w.endsWith('s') && !YOU_VERBS.has(w)) out.push(w);
+    }
+  }
+  return out;
+}
+const youVerbSay = (where, words) => `${where}: "the person ${words[0]}" would read "you ${words[0]}" on the marketplace page; add "${words[0]}" to YOU_VERBS here and to MARKET_YOU_VERB in kosmos web/index.html, or reword the line`;
 const PERSON_STEP_KEYS = ['from', 'does', 'what', 'named'];
 const MAX_PERSON_WHAT = 60;
 
@@ -819,5 +847,5 @@ function main(argv, opts = {}) {
   return 0;
 }
 
-module.exports = { portraitImages, PUBLISH_PORTRAITS, GROUP_ICONS, GROUP_COLOURS, workflowProblems, flowOrderProblems, personStepsProblems, PERSON_STEP_VERBS, build, main, withoutGitDir, sha256, serialProblem, nameProblem, slugFor, EM_DASHES };
+module.exports = { portraitImages, PUBLISH_PORTRAITS, GROUP_ICONS, GROUP_COLOURS, workflowProblems, flowOrderProblems, personStepsProblems, PERSON_STEP_VERBS, youVerbProblems, YOU_VERBS, build, main, withoutGitDir, sha256, serialProblem, nameProblem, slugFor, EM_DASHES };
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
