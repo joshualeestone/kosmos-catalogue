@@ -72,6 +72,7 @@
   ],
   "flowOrder": ["reader", "lead"],
   "personSteps": [
-    {"from": "lead", "does": "decide", "what": "who takes each bug, each reply and each close", "named": false}
+    {"from": "lead", "does": "decide", "what": "who takes each bug, and when to close it", "named": false},
+    {"from": "lead", "does": "send", "what": "each drafted question to its reporter", "named": false}
   ]
 }

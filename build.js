@@ -591,8 +591,6 @@ const asksSecret = (text) => SECRET_ASK_RE.test(text) || SECRET_PIN_RE.test(text
 const MAX_CHOICES = 12;
 const MAX_LINE = 200;
 
-/** Why a team's optional `flowOrder` is not well formed, as a list (empty when it is): only on a team with a workflow,
- *  and every member's slot exactly once (kosmos#11093). Kosmos drops any other value, so the build refuses it here. */
 const PERSON_STEP_VERBS = ['approve', 'post', 'send', 'sign', 'decide', 'pay', 'file', 'publish', 'book'];
 const PERSON_STEP_KEYS = ['from', 'does', 'what', 'named'];
 const MAX_PERSON_WHAT = 60;
@@ -614,7 +612,7 @@ function personStepsProblems(steps, members, workflow) {
     if (extra.length) out.push(`${at} has unknown field ${extra.map((k) => JSON.stringify(k)).join(', ')}`);
     if (!slots.includes(x.from)) out.push(`${at} is from ${JSON.stringify(x.from)}, which is not a member's slot`);
     if (!PERSON_STEP_VERBS.includes(x.does)) out.push(`${at} does ${JSON.stringify(x.does)}, not one of ${PERSON_STEP_VERBS.join(', ')}`);
-    if (typeof x.what !== 'string' || !x.what.length || x.what.length > MAX_PERSON_WHAT || x.what.trim() !== x.what || /\s{2}|\n/.test(x.what)) out.push(`${at} what must be one line of 1 to ${MAX_PERSON_WHAT} characters, with no space before or after and never two in a row`);
+    if (typeof x.what !== 'string' || !x.what.length || x.what.length > MAX_PERSON_WHAT || x.what.trim() !== x.what || /\s{2}|[\n\r\t]/.test(x.what)) out.push(`${at} what must be one line of 1 to ${MAX_PERSON_WHAT} characters, with no space before or after and never two in a row`);
     if (typeof x.named !== 'boolean') out.push(`${at} named must be true or false`);
     const k = `${x.from}|${x.does}|${x.what}`;
     if (seen.has(k)) out.push(`${at} repeats an earlier entry`);
@@ -623,6 +621,8 @@ function personStepsProblems(steps, members, workflow) {
   return out;
 }
 
+/** Why a team's optional `flowOrder` is not well formed, as a list (empty when it is): only on a team with a workflow,
+ *  and every member's slot exactly once (kosmos#11093). Kosmos drops any other value, so the build refuses it here. */
 function flowOrderProblems(order, members, workflow) {
   if (workflow === undefined) return ['is only for a team with a workflow'];
   if (!Array.isArray(order) || !order.every((s) => typeof s === 'string')) return ['must be a list of member slots'];

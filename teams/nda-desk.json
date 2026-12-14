@@ -63,6 +63,7 @@
   ],
   "flowOrder": ["lead", "checker"],
   "personSteps": [
+    {"from": "lead", "does": "decide", "what": "each ask outside your standard NDA", "named": false},
     {"from": "checker", "does": "sign", "what": "each checked NDA", "named": false},
     {"from": "checker", "does": "send", "what": "each signed NDA to the other side", "named": false}
   ]

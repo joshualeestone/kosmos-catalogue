@@ -65,6 +65,6 @@
   ],
   "flowOrder": ["reader", "lead"],
   "personSteps": [
-    {"from": "lead", "does": "decide", "what": "each lead's owner before you hand it out", "named": false}
+    {"from": "lead", "does": "send", "what": "each lead and its brief to its owner", "named": false}
   ]
 }

@@ -70,6 +70,6 @@
   ],
   "flowOrder": ["changes", "lead"],
   "personSteps": [
-    {"from": "lead", "does": "approve", "what": "each flag, then run payroll yourself", "named": false}
+    {"from": "lead", "does": "decide", "what": "each flag, then run payroll yourself", "named": false}
   ]
 }
