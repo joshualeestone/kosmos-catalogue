@@ -14,8 +14,13 @@
 - Rule: an agent comes after every agent whose work it reads. So the lead goes first only when the others work from
   what it hands them (it assigns, screens, marks or routes items to them: Accounts Payable, Content Calendar, Hiring
   Pipeline, the reply desks); it goes last when it routes or summarises what the others produced (Lead Router, Bug
-  Triage, the report writers), or starts a run but then checks the others' drafts (Deal Desk, RFP and Pitch).
-- Judgement calls (named on the PR for Josh to change): deal-desk, rfp-and-pitch, month-end-close, payroll-prep,
+  Triage, the report writers, Payroll Prep), or starts a run but then checks the others' drafts (Deal Desk, RFP and
+  Pitch). Naming a date window for a reader (Weekly Ops Report, On-call Summary) is a parameter, not work handed over.
+- Two exceptions, both because of how the lane draws: a lead whose first line ends in the person's approval list goes
+  last, so the "You approve" box closes the lane (Month-End Close, PigeonPete's order too, though the lead assigns);
+  and Vendor Onboarding keeps its lead first, because its first line (which forms are present) is the step that runs
+  first, even though the lead's summary later reads the checker's findings.
+- Judgement calls (named on the PR for Josh to change): deal-desk, rfp-and-pitch, month-end-close, payroll-prep, vendor-onboarding,
   year-end-close, content-calendar, hiring-pipeline, ad-campaign-ops, cash-and-collections, lead-router, bug-triage.
 
 ## Weakest premise
