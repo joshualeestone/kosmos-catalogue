@@ -89,6 +89,6 @@
   ],
   "flowOrder": ["scout", "writer", "lead"],
   "personSteps": [
-    {"from": "writer", "does": "send", "what": "each application and letter", "named": false}
+    {"from": "writer", "does": "send", "what": "each application, follow-up and reply", "named": false}
   ]
 }

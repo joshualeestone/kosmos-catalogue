@@ -67,6 +67,6 @@
   ],
   "flowOrder": ["sorter", "lead"],
   "personSteps": [
-    {"from": "lead", "does": "decide", "what": "any change to your spending", "named": false}
+    {"from": "lead", "does": "send", "what": "each note asking about a charge that appears twice", "named": false}
   ]
 }

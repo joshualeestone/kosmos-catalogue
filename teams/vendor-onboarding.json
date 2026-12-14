@@ -68,6 +68,7 @@
   "flowOrder": ["lead", "checker"],
   "personSteps": [
     {"from": "lead", "does": "send", "what": "each request for missing forms", "named": false},
+    {"from": "checker", "does": "decide", "what": "each bank detail change, by calling a number you hold", "named": false},
     {"from": "checker", "does": "sign", "what": "each new supplier record", "named": true}
   ]
 }

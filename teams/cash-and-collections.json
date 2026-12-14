@@ -90,7 +90,7 @@
   ],
   "flowOrder": ["matcher", "writer", "lead"],
   "personSteps": [
-    {"from": "matcher", "does": "post", "what": "each payment match, applied in your books", "named": false},
+    {"from": "matcher", "does": "post", "what": "each confirmed match, applying the cash in your books", "named": false},
     {"from": "writer", "does": "send", "what": "each reminder", "named": false}
   ]
 }

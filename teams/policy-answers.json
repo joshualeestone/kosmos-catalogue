@@ -68,6 +68,6 @@
   ],
   "flowOrder": ["lead", "checker"],
   "personSteps": [
-    {"from": "checker", "does": "decide", "what": "what to do with each answer", "named": false}
+    {"from": "checker", "does": "decide", "what": "whether to ask your contact where the pages are silent", "named": false}
   ]
 }

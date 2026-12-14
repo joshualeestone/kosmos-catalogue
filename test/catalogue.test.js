@@ -182,6 +182,11 @@ test('kosmos#11093: personSteps with an unknown slot or verb, a long or blank li
   };
   assert.deepEqual(refused(() => {}), [], 'CONTROL: the committed steps pass');
   assert.match(refused((t) => { t.personSteps[0].from = 'nobody'; }).join(' '), /"nobody", which is not a member's slot/);
+  const bad = source.read().teamsSource;
+  bad.teams.find((x) => x.key === 'accounts-payable').personSteps[0].does = 'launch';
+  assert.equal(build.build({ teamsSource: bad }).catalogue.workflowTeams.find((x) => x.key === 'accounts-payable').personSteps, undefined, 'a refused list is not carried');
+  assert.ok(Array.isArray(built().workflowTeams.find((x) => x.key === 'accounts-payable').personSteps), 'CONTROL: a valid list is carried');
+  assert.match(refused((t) => { t.personSteps[0].what = 'each\tinvoice'; }).join(' '), /1 to 60 characters/);
   assert.match(refused((t) => { t.personSteps[0].does = 'launch'; }).join(' '), /does "launch", not one of/);
   assert.match(refused((t) => { t.personSteps[0].what = 'x'.repeat(61); }).join(' '), /1 to 60 characters/);
   assert.equal(refused((t) => { t.personSteps[0].what = 'x'.repeat(60); }).length, 0, 'CONTROL: exactly 60 passes');
