@@ -599,43 +599,63 @@ const PERSON_STEP_VERBS = ['approve', 'post', 'send', 'sign', 'decide', 'pay', '
 
 /* kosmos#11102: the marketplace page reads a focus line's "the person approves" to its reader as "you approve", from a
    list of verbs (MARKET_YOU_VERB in kosmos web/index.html). A word the list does not name is left as it is, so a new
-   verb would show as "you countersigns". This copy of the list's words lets the build refuse such a line; a word added
-   here goes into MARKET_YOU_VERB in the same change. */
-const YOU_VERBS = new Set(['adds', 'agrees', 'answers', 'approves', 'asks', 'books', 'checks', 'chooses', 'confirms',
-  'decides', 'does', 'files', 'gets', 'goes', 'hands', 'has', 'is', 'keeps', 'knows', 'likes', 'marks', 'names', 'needs',
-  'opens', 'pays', 'picks', 'posts', 'prefers', 'publishes', 'reads', 'receives', 'replies', 'reviews', 'saves', 'says',
-  'sees', 'sends', 'sets', 'signs', 'uses', 'wants', 'was', 'writes']);
+   verb would show as "you countersigns". This copy of the list, each word with the page's replacement, lets the build
+   refuse such a line; a word added here goes into MARKET_YOU_VERB in the same change. */
+const YOU_VERBS = new Map([['adds', 'add'], ['agrees', 'agree'], ['answers', 'answer'], ['approves', 'approve'],
+  ['asks', 'ask'], ['books', 'book'], ['checks', 'check'], ['chooses', 'choose'], ['confirms', 'confirm'],
+  ['decides', 'decide'], ['does', 'do'], ['files', 'file'], ['gets', 'get'], ['goes', 'go'], ['hands', 'hand'],
+  ['has', 'have'], ['is', 'are'], ['keeps', 'keep'], ['knows', 'know'], ['likes', 'like'], ['marks', 'mark'],
+  ['names', 'name'], ['needs', 'need'], ['opens', 'open'], ['pays', 'pay'], ['picks', 'pick'], ['posts', 'post'],
+  ['prefers', 'prefer'], ['publishes', 'publish'], ['reads', 'read'], ['receives', 'receive'], ['replies', 'reply'],
+  ['reviews', 'review'], ['saves', 'save'], ['says', 'say'], ['sees', 'see'], ['sends', 'send'], ['sets', 'set'],
+  ['signs', 'sign'], ['uses', 'use'], ['wants', 'want'], ['was', 'were'], ['writes', 'write']]);
 /** Words ending in "s" that are never a verb, so the page leaving them alone is right ("give the person this",
     "send the person reminders"). A word that can also be a verb (questions, details, updates, notes) never goes
     here: the line is reworded instead. */
-const NOT_VERBS = new Set(['reminders', 'this', 'as', 'plus', 'themselves', 'across', 'status', 'news', 'yours']);
-/** The page skips any run of these between "the person" and the verb. */
+const NOT_VERBS = new Set(['reminders', 'this', 'as', 'plus', 'themselves', 'across', 'status', 'news', 'yours', 'its',
+  'his', 'hers', 'ours', 'us', 'yes', 'towards']);
 const PERSON_ADVERBS = ['always', 'sometimes', 'perhaps', 'usually', 'never'];
-/** The phrases ("the person", its adverbs, the word) the page would leave as a third-person verb after "you". The
-    word is read as the page reads it, \w+, so a hyphen ends it; a hyphenated word is reported whole, marked by its
-    hyphen, since no list can fix it. A word ending in "ss" is never a third-person verb. */
+/** What the marketplace page shows after "you" that would read wrong, for each focus line, as
+    { shown: the page's words from "you" to the end of the word, reword: true when no list can fix it }. The page's
+    own rewrite (marketFlowSplit in kosmos web/index.html, branch marketfu-11102) is run first, as written there, and
+    the shown word is judged: the page reads a word as \w+, so a hyphen or an apostrophe cuts it, and an adverb is
+    matched with no word boundary after it. A word ending in "ss" is never a third-person verb. */
 function youVerbProblems(lines) {
   const out = [];
-  const re = new RegExp(`\\bthe person((?:\\s+(?:${PERSON_ADVERBS.join('|')}))*)\\s+(\\w+)(-[\\w-]*)?`, 'gi');
+  const adv = `(?:\\s+(?:${PERSON_ADVERBS.join('|')}))*`;
   for (const l of lines) {
-    for (let m; (m = re.exec(l));) {
-      const w = m[2].toLowerCase();
-      const whole = w + (m[3] || '').toLowerCase();
-      const phrase = `the person${m[1].toLowerCase().replace(/\s+/g, ' ')} ${whole}`;
-      if (m[3]) { if (whole.endsWith('s')) out.push(phrase); continue; }
-      if (PERSON_ADVERBS.includes(w) || !w.endsWith('s') || w.endsWith('ss') || YOU_VERBS.has(w) || NOT_VERBS.has(w)) continue;
-      out.push(phrase);
+    // The page's replacements before its "you" rewrite, so the same phrases are taken out first.
+    const t = String(l).replace(/\bthe person you name\b/gi, 'whoever you name').replace(/\s+straight to the person\b/gi, ' to you')
+      .replace(/\bthe person's\b/gi, 'your');
+    const re = new RegExp(`\\bthe person\\b(${adv})(\\s+(\\w+))?`, 'gi');
+    for (let m; (m = re.exec(t));) {
+      const rest = t.slice(m.index + m[0].length);
+      const tail = (rest.match(/^[\w'’-]*/) || [''])[0];
+      const lead = m[3] ? `you${m[1]}${m[2].replace(/\S+/, '')}` : `you${m[1]}`;
+      if (!m[3]) {
+        // Nothing read after "the person" (and its adverbs): wrong only when the text runs on with no space ("you’s",
+        // "you nevertheless").
+        if (tail) out.push({ shown: `${lead}${tail}`, reword: true });
+        continue;
+      }
+      const w = m[3].toLowerCase();
+      const shown = `${lead}${YOU_VERBS.has(w) ? YOU_VERBS.get(w) : m[3]}${tail}`;
+      const bad = (x) => x.endsWith('s') && !x.endsWith('ss') && !YOU_VERBS.has(x) && !NOT_VERBS.has(x) && !PERSON_ADVERBS.includes(x);
+      if (tail) {
+        // A cut word: "doesn't" read as "doesn", "co-signs" as "co".
+        if (YOU_VERBS.has(w) || bad(w) || /sn$/.test(w) || /s$/i.test(tail)) out.push({ shown, reword: true });
+      } else if (bad(w)) out.push({ shown, reword: false });
     }
   }
   return out;
 }
-const youVerbSay = (where, phrases) => {
-  const hy = phrases.filter((x) => /-/.test(x.split(' ').pop()));
-  const plain = phrases.filter((x) => !hy.includes(x));
-  const say = (xs) => xs.map((x) => JSON.stringify(x)).join(', ');
+const youVerbSay = (where, found) => {
+  const say = (xs) => xs.map((x) => JSON.stringify(x.shown.replace(/\s+/g, ' '))).join(', ');
+  const word = found.filter((x) => !x.reword);
+  const cut = found.filter((x) => x.reword);
   const parts = [];
-  if (plain.length) parts.push(`the marketplace page cannot turn ${say(plain)} into "you": if the last word is a verb, add it to YOU_VERBS in build.js and to MARKET_YOU_VERB in kosmos web/index.html; if it is never a verb, add it to NOT_VERBS in build.js; or reword the line`);
-  if (hy.length) parts.push(`the marketplace page reads only up to a hyphen, so it would show ${say(hy)} after "you": reword the line`);
+  if (word.length) parts.push(`the marketplace page would show ${say(word)}: if the word after "you" is a verb, add it to YOU_VERBS in build.js and to MARKET_YOU_VERB in kosmos web/index.html; if it is never a verb, add it to NOT_VERBS in build.js; or reword the line`);
+  if (cut.length) parts.push(`the marketplace page would show ${say(cut)}, which no list can fix: reword the line`);
   return `${where}: ${parts.join('; and ')}`;
 };
 const PERSON_STEP_KEYS = ['from', 'does', 'what', 'named'];
