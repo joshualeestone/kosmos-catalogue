@@ -4,14 +4,14 @@
   "group": "Money",
   "rank": 50,
   "label": "Month-End Close Team",
-  "blurb": "Drafts your month-end entries, reconciliations and variance notes for whoever you name to approve, post and sign",
+  "blurb": "Drafts your month-end entries, reconciliations and variance notes for you, or whoever you name, to approve, post and sign",
   "purpose": "For a business that closes its books every month. From the trial balance, bank statements and schedules you put in its folder, the team drafts the recurring and accrual entries with their support, reconciles the accounts you name, explains the variances worth explaining, and keeps the close checklist. A named person posts every entry and a named person signs every reconciliation.",
   "project": {
     "name": "Month-End Close",
     "goal": "Every month closed on the day you set, with each entry drafted with its support and each reconciliation ready to sign."
   },
   "workflow": {
-    "promise": "Each month's entries drafted with their support, your reconciliations prepared, and the variances explained, ready for whoever you name to approve, post and sign.",
+    "promise": "Each month's entries drafted with their support, your reconciliations prepared, and the variances explained, ready for you, or whoever you name, to approve, post and sign.",
     "setup": [
       { "key": "business-name", "ask": "What is your business's name, and the name of each company or entity you close?" },
       { "key": "close-folder", "ask": "Which folder on this computer will you put each month's trial balance, bank statements and schedules in?", "help": "The team reads files you put there. It does not sign in to your bank or your accounting system." },
