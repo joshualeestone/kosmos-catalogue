@@ -619,13 +619,12 @@ const PERSON_ADVERBS = ['always', 'sometimes', 'perhaps', 'usually', 'never'];
     "ly" too, so "monthly reviews" is refused: an adjective costs a rewording), relative pronouns, and emphasis. Not
     exhaustive: an adverb missing here lets "you <adverb> approves" through. */
 const OTHER_ADVERBS = new Set(['also', 'then', 'just', 'still', 'later', 'now', 'first', 'often', 'only', 'soon', 'again',
-  'thus', 'already', 'even', 'once', 'next', 'too', 'instead', 'ever', 'likewise', 'otherwise', 'who', 'that',
-  'themselves', 'alone']);
+  'thus', 'already', 'even', 'once', 'next', 'too', 'instead', 'ever', 'likewise', 'otherwise', 'who', 'themselves',
+  'alone']);
 const SKIPPED_BY_READER = (x) => OTHER_ADVERBS.has(x) || PERSON_ADVERBS.includes(x) || /ly$/.test(x);
 /** The text from the start of `rest` up to the first word that is a listed verb or a negative of one ("doesn't"),
-    past any run of up to 5 words a reader skips; '' when the clause reaches another word first. A comma may come
-    before a skipped word ("you, who approves") but not straight before the verb, which starts a new clause ("you,
-    files the rest"). */
+    past any run of up to 5 words a reader skips; '' when the clause reaches another word first. A comma ends the
+    clause ("you, then files it": the agent files), except before "who" ("you, who approves"). */
 function verbAhead(rest) {
   const re = /^,?\s+([\w'’-]+)/;
   let at = 0;
@@ -634,7 +633,8 @@ function verbAhead(rest) {
     if (!m) return '';
     at += m[0].length;
     const x = m[1].toLowerCase();
-    if (YOU_VERBS.has(x) || /^(is|does|has|was)n['’]t$/.test(x)) return m[0].startsWith(',') ? '' : rest.slice(0, at);
+    if (m[0].startsWith(',') && x !== 'who') return '';
+    if (YOU_VERBS.has(x) || /^(is|does|has|was)n['’]t$/.test(x)) return rest.slice(0, at);
     if (!SKIPPED_BY_READER(x)) return '';
   }
   return '';

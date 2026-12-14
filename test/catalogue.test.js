@@ -1567,8 +1567,10 @@ test('#11102: a focus line the marketplace would show as "you" plus a third-pers
   assert.deepEqual(shown('The person themselves approves it.'), ['you themselves approves (reword)']);
   assert.deepEqual(shown('The person also always approves.'), ['you also always approves (reword)'], 'past a run of skipped words');
   assert.deepEqual(shown('The person also doesn\'t sign.'), ['you also doesn\'t (reword)'], 'a negative of a listed verb');
-  assert.deepEqual(shown('Tell the person, then file it.'), [], 'a clause that reaches an unlisted word first passes');
+  assert.deepEqual(shown('Tells the person, then files it.'), [], 'a comma ends the clause: the agent files');
+  assert.deepEqual(shown('Asks the person first, then posts it.'), [], 'a comma after a skipped word ends the clause too');
   assert.deepEqual(shown('Sends it to the person, files the rest.'), [], 'a comma straight before a verb starts a new clause');
+  assert.deepEqual(shown('Tells the person that checks failed.'), [], 'after "that" a listed word is taken as a noun');
   assert.deepEqual(shown('The person too approves.'), ['you too approves (reword)']);
   assert.deepEqual(shown('The person also really truly just only then approves.'), ['you also really truly just only then approves (reword)'], 'up to 5 skipped words after the first');
   assert.deepEqual(shown('The person also really truly just only then now approves.'), [], 'past 5, the clause is not followed');
