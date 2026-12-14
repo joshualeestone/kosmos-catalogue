@@ -93,6 +93,6 @@
     {"from": "lead", "does": "approve", "what": "each payment match", "named": false},
     {"from": "lead", "does": "post", "what": "the cash for each confirmed match", "named": false},
     {"from": "lead", "does": "send", "what": "each reminder", "named": false},
-    {"from": "lead", "does": "decide", "what": "each customer overdue twice or paid short", "named": false}
+    {"from": "lead", "does": "decide", "what": "what to do about short payers and repeat late payers", "named": false}
   ]
 }

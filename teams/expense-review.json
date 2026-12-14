@@ -72,6 +72,6 @@
   ],
   "flowOrder": ["reader", "lead"],
   "personSteps": [
-    {"from": "lead", "does": "decide", "what": "each flagged line and its repayment", "named": true}
+    {"from": "lead", "does": "decide", "what": "each flagged line, and every repayment", "named": true}
   ]
 }
