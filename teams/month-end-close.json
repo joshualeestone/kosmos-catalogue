@@ -4,7 +4,7 @@
   "group": "Money",
   "rank": 50,
   "label": "Month-End Close Team",
-  "blurb": "Drafts your month-end entries, reconciliations and variance notes, for the person you name to approve and post",
+  "blurb": "Drafts your month-end entries, reconciliations and variance notes for the person you name to approve and post",
   "purpose": "For a business that closes its books every month. From the trial balance, bank statements and schedules you put in its folder, the team drafts the recurring and accrual entries with their support, reconciles the accounts you name, explains the variances worth explaining, and keeps the close checklist. A named person posts every entry and a named person signs every reconciliation.",
   "project": {
     "name": "Month-End Close",
@@ -15,7 +15,7 @@
     "setup": [
       { "key": "business-name", "ask": "What is your business's name, and the name of each company or entity you close?" },
       { "key": "close-folder", "ask": "Which folder on this computer will you put each month's trial balance, bank statements and schedules in?", "help": "The team reads files you put there. It does not sign in to your bank or your accounting system." },
-      { "key": "accounting-system", "ask": "Which accounting system do you keep your books in?", "help": "The team drafts entries for you to post. It never posts.", "choices": ["QuickBooks Online", "Xero", "NetSuite", "Sage", "Microsoft Dynamics", "Other"] },
+      { "key": "accounting-system", "ask": "Which accounting system do you keep your books in?", "help": "The team drafts entries for the person you name to post. It never posts.", "choices": ["QuickBooks Online", "Xero", "NetSuite", "Sage", "Microsoft Dynamics", "Other"] },
       { "key": "close-day", "ask": "By which business day after month end do you want the close finished?" },
       { "key": "recon-accounts", "ask": "Which accounts do you reconcile every month? For example each bank account, credit cards, receivables, payables, payroll liabilities." },
       { "key": "recon-difference", "ask": "Above what unexplained difference should a reconciliation come to you before anything else?", "help": "With no answer, the team brings you every difference it cannot explain.", "asked": "later", "optional": true },
