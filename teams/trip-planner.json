@@ -67,6 +67,6 @@
   ],
   "flowOrder": ["scout", "lead"],
   "personSteps": [
-    {"from": "lead", "does": "book", "what": "everything in the day-by-day draft", "named": false}
+    {"from": "lead", "does": "book", "what": "what you keep from the day-by-day draft", "named": false}
   ]
 }

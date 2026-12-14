@@ -64,7 +64,6 @@
   ],
   "flowOrder": ["notetaker", "lead"],
   "personSteps": [
-    {"from": "lead", "does": "decide", "what": "each item the page lists as waiting", "named": false},
     {"from": "lead", "does": "send", "what": "the page to its readers", "named": false}
   ]
 }
