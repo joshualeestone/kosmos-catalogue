@@ -597,8 +597,8 @@ const MAX_PERSON_WHAT = 60;
 
 /** Why a team's optional `personSteps` is not well formed, as a list (empty when it is) (kosmos#11093). Each entry is
  *  { from: a member's slot, does: one of PERSON_STEP_VERBS, what: 1 to 60 characters said to the reader, named: true
- *  when setup lets the person hand it to someone they name }. Only on a team with a workflow, at least one entry, in
- *  flowOrder's order, no
+ *  when setup lets the person hand it to someone they name }. Only on a team with a workflow and a flowOrder, at least
+ *  one entry, entries in flowOrder's order, no
  *  two entries alike. The build refuses any other shape, so Kosmos is only ever given lists it can draw as written. */
 function personStepsProblems(steps, members, workflow, flowOrder) {
   if (workflow === undefined) return ['is only for a team with a workflow'];
@@ -620,7 +620,8 @@ function personStepsProblems(steps, members, workflow, flowOrder) {
     seen.add(k);
   });
   if (!Array.isArray(flowOrder)) out.push('needs the team\'s flowOrder, which it follows');
-  const order = Array.isArray(flowOrder) ? flowOrder : [];
+  // Order is checked only against a well-formed flowOrder; a broken one is reported by flowOrderProblems.
+  const order = Array.isArray(flowOrder) && !flowOrderProblems(flowOrder, members, workflow).length ? flowOrder : [];
   const at = steps.map((x) => (x && typeof x === 'object' ? order.indexOf(x.from) : -1));
   if (!out.length && order.length && at.some((v, i) => i > 0 && v < at[i - 1])) out.push('must follow flowOrder: each entry\'s from comes at or after the one before it');
   return out;
