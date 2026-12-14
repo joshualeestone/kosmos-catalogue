@@ -98,12 +98,13 @@ team, so a new workflow team adds its order too. Without one, Kosmos falls back 
 A team with a workflow also carries `personSteps` (kosmos#11093): where the person signs off, for the gold "You ..."
 boxes in that swim lane. Each entry is `{ "from": <member slot>, "does": <verb>, "what": <1 to 60 characters, said to
 the reader, one line with no space at either end and never two in a row>, "named": <true when setup lets the person
-hand it to someone they name> }`, following `flowOrder` (an entry's `from` never comes before the one before it); `does`
-is one of approve, post, send, sign, decide, pay, file, publish or book. The build guards the shape Kosmos draws, so
-it refuses any other entry, a repeated entry, an empty list, a list on a team with no `flowOrder`, and the field on a
-team with no workflow; order is checked against a well-formed `flowOrder`. `test/catalogue.test.js` expects it on every
-workflow team except policy-answers, which answers the person's own questions and has no sign-off. Take each step from the team's own blurb, promise and setup questions; when it is present it is the only source of
-the gold boxes for that team.
+hand it to someone they name> }`, following `flowOrder` (an entry's `from` never comes before the one before it);
+`does` is one of approve, post, send, sign, decide, pay, file, publish or book. The build guards the shape Kosmos
+draws, so it refuses any other entry, a repeated entry, an empty list, a list on a team with no `flowOrder`, and the
+field on a team with no workflow; order is checked against a well-formed `flowOrder`. `test/catalogue.test.js` expects
+it on every workflow team except policy-answers, which answers the person's own questions and has no sign-off. Take
+each step from the team's own blurb, promise and setup questions; when it is present it is the only source of the gold
+boxes for that team.
 
 A team with a workflow is published under its own top-level key, `workflowTeams`, never in `teams`. Kosmos boards
 before the marketplace list `teams` as their Create a Team menu and ignore any other top-level key, so they never

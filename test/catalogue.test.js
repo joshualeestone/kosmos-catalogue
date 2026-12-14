@@ -193,6 +193,10 @@ test('kosmos#11093: personSteps with an unknown slot or verb, a long or blank li
   assert.match(refused((t) => { t.personSteps[0].what = 'each  invoice'; }).join(' '), /1 to 60 characters/);
   assert.match(refused((t) => { t.personSteps.reverse(); }).join(' '), /must follow flowOrder/);
   assert.match(refused((t) => { delete t.flowOrder; }).join(' '), /needs the team's flowOrder/);
+  const broken = (t) => { t.flowOrder = t.flowOrder.slice(1); t.personSteps.reverse(); };
+  assert.deepEqual(refused(broken), [], 'a broken flowOrder is reported by flowOrder alone, never as a personSteps order');
+  const bb = source.read().teamsSource; broken(bb.teams.find((x) => x.key === 'accounts-payable'));
+  assert.ok(build.build({ teamsSource: bb }).problems.some((p) => /accounts-payable: flowOrder leaves out/.test(p)), 'CONTROL: the broken flowOrder is refused');
   assert.match(refused((t) => { t.personSteps[0].does = 'launch'; }).join(' '), /does "launch", not one of/);
   assert.match(refused((t) => { t.personSteps[0].what = 'x'.repeat(61); }).join(' '), /1 to 60 characters/);
   assert.equal(refused((t) => { t.personSteps[0].what = 'x'.repeat(60); }).length, 0, 'CONTROL: exactly 60 passes');
