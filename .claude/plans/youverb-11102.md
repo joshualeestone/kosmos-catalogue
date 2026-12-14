@@ -14,14 +14,19 @@ any other word alone. A new verb would then read "you countersigns" until someon
 - build.js: YOU_VERBS, the page's list as a map, each word with its replacement (43, from Pete's file at
   marketfu-11102 a1e674b18b, compared word for word with the page in review).
 - youVerbProblems(lines) runs the page's own rewrite on each line (its earlier replacements for "the person you
-  name", "straight to the person" and "the person's", then its "the person" + adverbs + \w+ pattern, as written
+  name", "straight to the person", "and changes nothing" and "the person's", then its "the person" + adverbs + \w+ pattern, as written
   there) and judges what the page would show after "you":
   - a whole word ending in "s" that is not listed, not in NOT_VERBS and not ending "ss": a list can fix it;
   - a word the page cuts (a hyphen or an apostrophe follows its \w+, as in "doesn't", "co-signs", "logs-in"), or
     text running on with no space ("you’s" from a curly apostrophe, "you nevertheless" from the adverb "never"):
     only rewording fixes it.
-- NOT_VERBS: words that are never verbs (reminders, this, its, themselves...). A word that can also be a verb
-  (questions, details, updates, notes) is never listed: such a line is reworded.
+  - an adverb the page does not skip (OTHER_ADVERBS, or any word ending "ly") followed by a listed verb: the page
+    reads the adverb as the verb and leaves the real verb alone ("you also approves"); only rewording fixes it.
+    After any other word the listed word is taken as a noun ("the person which files").
+- Known gap: the page's \w is ASCII, so a word with an accent is cut; not checked (no catalogue copy has one).
+- NOT_VERBS: words that are never verbs (reminders, this, its, themselves, and hyphenated nouns whole:
+  follow-ups). A word that can also be a verb (questions, details, updates, notes) is never listed: such a line is
+  reworded.
 - The refusal quotes what the page would show and says which fix applies.
 - Applied to every team member's and every module agent's focus lines. The refusal names the word, the line's
   owner, and both lists to update (or reword the line).

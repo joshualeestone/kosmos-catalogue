@@ -1557,12 +1557,21 @@ test('#11102: a focus line the marketplace would show as "you" plus a third-pers
   assert.deepEqual(shown('When the person approves-and-sends.'), ['you approve-and-sends (reword)'], 'shown as the page rewrites it');
   assert.deepEqual(shown('Read the person’s notes.'), ['you’s (reword)'], 'the page takes only a straight apostrophe as a possessive');
   assert.deepEqual(shown('The person nevertheless approves.'), ['you nevertheless (reword)']);
+  // An adverb the page does not skip is read as the verb, so a listed verb after it is left alone.
+  assert.deepEqual(shown('When the person also approves.'), ['you also approves (reword)']);
+  assert.deepEqual(shown('The person then signs.'), ['you then signs (reword)']);
+  assert.deepEqual(shown('The person thus approves.'), ['you thus approves (reword)'], 'a word in NOT_VERBS does not hide the verb after it');
+  assert.deepEqual(shown('The person quickly approves.'), ['you quickly approves (reword)'], 'a word ending in ly is taken as an adverb');
+  assert.deepEqual(shown('Tell the person which files changed.'), [], 'after a word that is not an adverb, a listed word is a noun');
+  // The page's earlier replacement "and changes nothing" is taken out first, as on the page.
+  assert.deepEqual(shown('Waits for the person and changes nothing countersigns.'), ['you countersigns']);
   // What the page shows well passes.
   for (const l of ['The person approves.', 'Ask the person approves, reads and sends.', 'The person is away.', 'The person can\'t.',
     'The person co-owner reviews.', 'Send the person reminders.', 'Give the person this.', 'Ask the person as needed.',
     'Tells the person its status.', 'Give the person access.', 'Show the person progress.', 'Ask the person always.',
     'When the person sometimes, not always, asks.', 'Hand the person nothing.', "Read the person's notes.",
-    'Check with the person you name approves.', 'Goes straight to the person approves.']) assert.deepEqual(shown(l), [], l);
+    'Check with the person you name approves.', 'Goes straight to the person approves.', 'Sends the person follow-ups.',
+    'Give the person first-class service.', 'Tell the person what changed.']) assert.deepEqual(shown(l), [], l);
   // A word that can be a verb is refused, so the line is reworded.
   assert.deepEqual(shown('When the person questions the price.'), ['you questions']);
   for (const w of ['questions', 'details', 'options', 'updates', 'notes', 'drafts', 'results']) assert.ok(!build.NOT_VERBS.has(w), `${w} can be a verb, so it must stay refusable`);
@@ -1572,7 +1581,7 @@ test('#11102: a focus line the marketplace would show as "you" plus a third-pers
   assert.equal(a.p.length, 1, 'the team member\'s line is refused');
   assert.equal(a.p[0], `${a.at}: the marketplace page would show "you countersigns": if the word after "you" is a verb, add it to YOU_VERBS in build.js and to MARKET_YOU_VERB in kosmos web/index.html; if it is never a verb, add it to NOT_VERBS in build.js; or reword the line`);
   const h = withLine('The person co-signs.');
-  assert.equal(h.p[0], `${h.at}: the marketplace page would show "you co-signs", which no list can fix: reword the line`);
+  assert.equal(h.p[0], `${h.at}: the marketplace page would show "you co-signs": reword the line (or, for a hyphenated word that is never a verb, add it whole to NOT_VERBS in build.js)`);
 });
 
 test('#11102: YOU_VERBS is a copy of the marketplace page\'s MARKET_YOU_VERB; a word added to one goes into the other', () => {

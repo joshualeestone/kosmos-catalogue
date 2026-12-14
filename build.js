@@ -611,10 +611,14 @@ const YOU_VERBS = new Map([['adds', 'add'], ['agrees', 'agree'], ['answers', 'an
   ['signs', 'sign'], ['uses', 'use'], ['wants', 'want'], ['was', 'were'], ['writes', 'write']]);
 /** Words ending in "s" that are never a verb, so the page leaving them alone is right ("give the person this",
     "send the person reminders"). A word that can also be a verb (questions, details, updates, notes) never goes
-    here: the line is reworded instead. */
+    here: the line is reworded instead. A hyphenated word goes in whole ("follow-ups"). A listed verb after one of
+    these is still refused ("the person thus approves"). */
 const NOT_VERBS = new Set(['reminders', 'this', 'as', 'plus', 'themselves', 'across', 'status', 'news', 'yours', 'its',
-  'his', 'hers', 'ours', 'us', 'yes', 'towards']);
+  'his', 'hers', 'ours', 'us', 'yes', 'towards', 'thus', 'follow-ups', 'check-ins', 'sign-offs']);
 const PERSON_ADVERBS = ['always', 'sometimes', 'perhaps', 'usually', 'never'];
+/** Adverbs the page does not skip (any word ending in "ly" is taken as one too). */
+const OTHER_ADVERBS = new Set(['also', 'then', 'just', 'still', 'later', 'now', 'first', 'often', 'only', 'soon', 'again',
+  'thus', 'already', 'even', 'once', 'next']);
 /** What the marketplace page shows after "you" that would read wrong, for each focus line, as
     { shown: the page's words from "you" to the end of the word, reword: true when no list can fix it }. The page's
     own rewrite (marketFlowSplit in kosmos web/index.html, branch marketfu-11102) is run first, as written there, and
@@ -626,7 +630,7 @@ function youVerbProblems(lines) {
   for (const l of lines) {
     // The page's replacements before its "you" rewrite, so the same phrases are taken out first.
     const t = String(l).replace(/\bthe person you name\b/gi, 'whoever you name').replace(/\s+straight to the person\b/gi, ' to you')
-      .replace(/\bthe person's\b/gi, 'your');
+      .replace(/,?\s+and changes nothing\b/gi, '').replace(/\bthe person's\b/gi, 'your');
     const re = new RegExp(`\\bthe person\\b(${adv})(\\s+(\\w+))?`, 'gi');
     for (let m; (m = re.exec(t));) {
       const rest = t.slice(m.index + m[0].length);
@@ -642,9 +646,17 @@ function youVerbProblems(lines) {
       const shown = `${lead}${YOU_VERBS.has(w) ? YOU_VERBS.get(w) : m[3]}${tail}`;
       const bad = (x) => x.endsWith('s') && !x.endsWith('ss') && !YOU_VERBS.has(x) && !NOT_VERBS.has(x) && !PERSON_ADVERBS.includes(x);
       if (tail) {
-        // A cut word: "doesn't" read as "doesn", "co-signs" as "co".
-        if (YOU_VERBS.has(w) || bad(w) || /sn$/.test(w) || /s$/i.test(tail)) out.push({ shown, reword: true });
+        // A cut word: "doesn't" read as "doesn", "co-signs" as "co". A whole word in NOT_VERBS ("follow-ups") is fine.
+        const whole = (m[3] + tail).toLowerCase();
+        if (NOT_VERBS.has(whole)) continue;
+        if (YOU_VERBS.has(w) || bad(w) || /sn$/.test(w) || (/s$/.test(whole) && !/ss$/.test(whole))) out.push({ shown, reword: true });
       } else if (bad(w)) out.push({ shown, reword: false });
+      else if (!YOU_VERBS.has(w)) {
+        // An adverb the page does not skip is read as the verb, and a listed verb after it is left as it is ("you also
+        // approves"). Only adverbs: after another word ("the person which files") the listed word is a noun.
+        const next = (rest.match(/^\s+(\w+)\b(?![-'’])/) || [])[1];
+        if (next && YOU_VERBS.has(next.toLowerCase()) && (OTHER_ADVERBS.has(w) || /ly$/.test(w))) out.push({ shown: `${shown} ${next}`, reword: true });
+      }
     }
   }
   return out;
@@ -655,7 +667,7 @@ const youVerbSay = (where, found) => {
   const cut = found.filter((x) => x.reword);
   const parts = [];
   if (word.length) parts.push(`the marketplace page would show ${say(word)}: if the word after "you" is a verb, add it to YOU_VERBS in build.js and to MARKET_YOU_VERB in kosmos web/index.html; if it is never a verb, add it to NOT_VERBS in build.js; or reword the line`);
-  if (cut.length) parts.push(`the marketplace page would show ${say(cut)}, which no list can fix: reword the line`);
+  if (cut.length) parts.push(`the marketplace page would show ${say(cut)}: reword the line (or, for a hyphenated word that is never a verb, add it whole to NOT_VERBS in build.js)`);
   return `${where}: ${parts.join('; and ')}`;
 };
 const PERSON_STEP_KEYS = ['from', 'does', 'what', 'named'];
