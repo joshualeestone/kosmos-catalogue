@@ -605,26 +605,39 @@ const YOU_VERBS = new Set(['adds', 'agrees', 'answers', 'approves', 'asks', 'boo
   'decides', 'does', 'files', 'gets', 'goes', 'hands', 'has', 'is', 'keeps', 'knows', 'likes', 'marks', 'names', 'needs',
   'opens', 'pays', 'picks', 'posts', 'prefers', 'publishes', 'reads', 'receives', 'replies', 'reviews', 'saves', 'says',
   'sees', 'sends', 'sets', 'signs', 'uses', 'wants', 'was', 'writes']);
-/** Words ending in "s" that follow an object "the person" as nouns ("sends the person reminders"). The page leaves them
-    alone and they read well, so they are not refused. A word that is also a verb (updates, notes) must never be added here. */
-const NOT_YOU_VERBS = new Set(['questions', 'reminders', 'options', 'details']);
+/** Words ending in "s" that are never a verb, so the page leaving them alone is right ("give the person this",
+    "send the person reminders"). A word that can also be a verb (questions, details, updates, notes) never goes
+    here: the line is reworded instead. */
+const NOT_VERBS = new Set(['reminders', 'this', 'as', 'plus', 'themselves', 'across', 'status', 'news', 'yours']);
 /** The page skips any run of these between "the person" and the verb. */
 const PERSON_ADVERBS = ['always', 'sometimes', 'perhaps', 'usually', 'never'];
-/** The phrases ("the person" ... word) whose word ends in "s" and is in neither YOU_VERBS nor NOT_YOU_VERBS. */
+/** The phrases ("the person", its adverbs, the word) the page would leave as a third-person verb after "you". The
+    word is read as the page reads it, \w+, so a hyphen ends it; a hyphenated word is reported whole, marked by its
+    hyphen, since no list can fix it. A word ending in "ss" is never a third-person verb. */
 function youVerbProblems(lines) {
   const out = [];
-  const adv = `(?:\\s+(?:${PERSON_ADVERBS.join('|')})\\b)*`;
+  const re = new RegExp(`\\bthe person((?:\\s+(?:${PERSON_ADVERBS.join('|')}))*)\\s+(\\w+)(-[\\w-]*)?`, 'gi');
   for (const l of lines) {
-    const re = new RegExp(`\\bthe person(${adv})\\s+([A-Za-z][A-Za-z'-]*)`, 'gi');
     for (let m; (m = re.exec(l));) {
       const w = m[2].toLowerCase();
-      if (PERSON_ADVERBS.includes(w) || !w.endsWith('s') || w.endsWith("'s")) continue;
-      if (!YOU_VERBS.has(w) && !NOT_YOU_VERBS.has(w)) out.push(`the person${m[1].toLowerCase().replace(/\s+/g, ' ')} ${w}`);
+      const whole = w + (m[3] || '').toLowerCase();
+      const phrase = `the person${m[1].toLowerCase().replace(/\s+/g, ' ')} ${whole}`;
+      if (m[3]) { if (whole.endsWith('s')) out.push(phrase); continue; }
+      if (PERSON_ADVERBS.includes(w) || !w.endsWith('s') || w.endsWith('ss') || YOU_VERBS.has(w) || NOT_VERBS.has(w)) continue;
+      out.push(phrase);
     }
   }
   return out;
 }
-const youVerbSay = (where, phrases) => `${where}: the marketplace page cannot turn ${phrases.map((x) => JSON.stringify(x)).join(', ')} into "you": if the last word is a verb, add it to YOU_VERBS in build.js and to MARKET_YOU_VERB in kosmos web/index.html; if it is a noun, add it to NOT_YOU_VERBS in build.js; or reword the line`;
+const youVerbSay = (where, phrases) => {
+  const hy = phrases.filter((x) => /-/.test(x.split(' ').pop()));
+  const plain = phrases.filter((x) => !hy.includes(x));
+  const say = (xs) => xs.map((x) => JSON.stringify(x)).join(', ');
+  const parts = [];
+  if (plain.length) parts.push(`the marketplace page cannot turn ${say(plain)} into "you": if the last word is a verb, add it to YOU_VERBS in build.js and to MARKET_YOU_VERB in kosmos web/index.html; if it is never a verb, add it to NOT_VERBS in build.js; or reword the line`);
+  if (hy.length) parts.push(`the marketplace page reads only up to a hyphen, so it would show ${say(hy)} after "you": reword the line`);
+  return `${where}: ${parts.join('; and ')}`;
+};
 const PERSON_STEP_KEYS = ['from', 'does', 'what', 'named'];
 const MAX_PERSON_WHAT = 60;
 
@@ -852,5 +865,5 @@ function main(argv, opts = {}) {
   return 0;
 }
 
-module.exports = { portraitImages, PUBLISH_PORTRAITS, GROUP_ICONS, GROUP_COLOURS, workflowProblems, flowOrderProblems, personStepsProblems, PERSON_STEP_VERBS, youVerbProblems, YOU_VERBS, NOT_YOU_VERBS, build, main, withoutGitDir, sha256, serialProblem, nameProblem, slugFor, EM_DASHES };
+module.exports = { portraitImages, PUBLISH_PORTRAITS, GROUP_ICONS, GROUP_COLOURS, workflowProblems, flowOrderProblems, personStepsProblems, PERSON_STEP_VERBS, youVerbProblems, YOU_VERBS, NOT_VERBS, build, main, withoutGitDir, sha256, serialProblem, nameProblem, slugFor, EM_DASHES };
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
