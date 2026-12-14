@@ -82,5 +82,9 @@
       }
     }
   ],
-  "flowOrder": ["lead", "articles", "posts"]
+  "flowOrder": ["lead", "articles", "posts"],
+  "personSteps": [
+    {"from": "articles", "does": "publish", "what": "each article, after your edit", "named": false},
+    {"from": "posts", "does": "publish", "what": "each post, after your edit", "named": false}
+  ]
 }

@@ -66,5 +66,9 @@
       }
     }
   ],
-  "flowOrder": ["lead", "drafter"]
+  "flowOrder": ["lead", "drafter"],
+  "personSteps": [
+    {"from": "drafter", "does": "approve", "what": "each drafted reply", "named": false},
+    {"from": "drafter", "does": "post", "what": "each approved reply", "named": false}
+  ]
 }

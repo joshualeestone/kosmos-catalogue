@@ -82,5 +82,9 @@
       }
     }
   ],
-  "flowOrder": ["scout", "writer", "lead"]
+  "flowOrder": ["scout", "writer", "lead"],
+  "personSteps": [
+    {"from": "lead", "does": "approve", "what": "each draft before it goes to the buyer", "named": true},
+    {"from": "lead", "does": "send", "what": "each approved draft to the buyer", "named": false}
+  ]
 }

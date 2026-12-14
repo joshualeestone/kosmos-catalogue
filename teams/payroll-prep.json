@@ -68,5 +68,8 @@
       }
     }
   ],
-  "flowOrder": ["changes", "lead"]
+  "flowOrder": ["changes", "lead"],
+  "personSteps": [
+    {"from": "lead", "does": "approve", "what": "each flag, then run payroll yourself", "named": false}
+  ]
 }

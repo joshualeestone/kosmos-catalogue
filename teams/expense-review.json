@@ -70,5 +70,8 @@
       }
     }
   ],
-  "flowOrder": ["reader", "lead"]
+  "flowOrder": ["reader", "lead"],
+  "personSteps": [
+    {"from": "lead", "does": "decide", "what": "each flagged line and its repayment", "named": true}
+  ]
 }

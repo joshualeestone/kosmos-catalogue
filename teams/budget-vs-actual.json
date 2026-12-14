@@ -66,5 +66,8 @@
       }
     }
   ],
-  "flowOrder": ["matcher", "lead"]
+  "flowOrder": ["matcher", "lead"],
+  "personSteps": [
+    {"from": "lead", "does": "decide", "what": "what to do about each variance", "named": false}
+  ]
 }

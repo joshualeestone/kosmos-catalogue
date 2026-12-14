@@ -68,5 +68,8 @@
       }
     }
   ],
-  "flowOrder": ["reader", "lead"]
+  "flowOrder": ["reader", "lead"],
+  "personSteps": [
+    {"from": "lead", "does": "send", "what": "each release note, after your edit", "named": false}
+  ]
 }

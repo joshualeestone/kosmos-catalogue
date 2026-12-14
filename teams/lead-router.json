@@ -63,5 +63,8 @@
       }
     }
   ],
-  "flowOrder": ["reader", "lead"]
+  "flowOrder": ["reader", "lead"],
+  "personSteps": [
+    {"from": "lead", "does": "decide", "what": "each lead's owner before you hand it out", "named": false}
+  ]
 }

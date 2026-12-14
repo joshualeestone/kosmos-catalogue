@@ -124,5 +124,10 @@
       }
     }
   ],
-  "flowOrder": ["lead", "adjustments", "salestax", "contractors", "binder"]
+  "flowOrder": ["lead", "adjustments", "salestax", "contractors", "binder"],
+  "personSteps": [
+    {"from": "adjustments", "does": "approve", "what": "each year-end adjustment", "named": false},
+    {"from": "binder", "does": "approve", "what": "the binder", "named": false},
+    {"from": "binder", "does": "send", "what": "the binder to your accountant", "named": false}
+  ]
 }

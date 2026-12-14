@@ -65,5 +65,8 @@
       }
     }
   ],
-  "flowOrder": ["sorter", "lead"]
+  "flowOrder": ["sorter", "lead"],
+  "personSteps": [
+    {"from": "lead", "does": "decide", "what": "any change to your spending", "named": false}
+  ]
 }

@@ -70,5 +70,8 @@
       }
     }
   ],
-  "flowOrder": ["reader", "lead"]
+  "flowOrder": ["reader", "lead"],
+  "personSteps": [
+    {"from": "lead", "does": "decide", "what": "who takes each bug, each reply and each close", "named": false}
+  ]
 }

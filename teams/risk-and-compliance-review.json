@@ -84,5 +84,8 @@
       }
     }
   ],
-  "flowOrder": ["lead", "reader", "checker"]
+  "flowOrder": ["lead", "reader", "checker"],
+  "personSteps": [
+    {"from": "checker", "does": "decide", "what": "each hold", "named": true}
+  ]
 }
