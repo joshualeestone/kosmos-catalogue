@@ -90,6 +90,10 @@ top.
 }
 ```
 
+A team with a workflow may also carry `flowOrder` (kosmos#11093): its members' slots, each exactly once, in the order
+the work runs, for the swim lane on the team's marketplace page. The build refuses any other list, and refuses one on a
+team with no workflow; Kosmos falls back to its own order without it.
+
 A team with a workflow is published under its own top-level key, `workflowTeams`, never in `teams`. Kosmos boards
 before the marketplace list `teams` as their Create a Team menu and ignore any other top-level key, so they never
 show a workflow team; a marketplace board reads both, and shows workflow teams only while the person's

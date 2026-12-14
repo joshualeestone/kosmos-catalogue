@@ -83,5 +83,6 @@
         "expression": "careful and friendly, with a relaxed smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["lead", "reader", "checker"]
 }

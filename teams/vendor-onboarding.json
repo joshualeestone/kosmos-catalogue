@@ -64,5 +64,6 @@
         "expression": "careful and kind, with a slight smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["lead", "checker"]
 }

@@ -64,5 +64,6 @@
         "expression": "relaxed and curious, with a half smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["scout", "lead"]
 }

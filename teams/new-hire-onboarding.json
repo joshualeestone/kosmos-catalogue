@@ -84,5 +84,6 @@
         "expression": "kind and encouraging, with a warm smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["lead", "setup", "guide"]
 }

@@ -61,5 +61,6 @@
         "expression": "calm and precise, with a small smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["lead", "editor"]
 }

@@ -406,6 +406,12 @@ function build(src = {}) {
       for (const x of wp) problems.push(`${t.key}: workflow ${x}`);
       if (!wp.length) entry.workflow = structuredClone(t.workflow);
     }
+    // kosmos#11093: the order the team's agents work in, for the marketplace's swim lane.
+    if (t.flowOrder !== undefined) {
+      const fp = flowOrderProblems(t.flowOrder, t.members, t.workflow);
+      for (const x of fp) problems.push(`${t.key}: flowOrder ${x}`);
+      if (!fp.length) entry.flowOrder = [...t.flowOrder];
+    }
     // Team text is what the Team screen shows (#4556, #4557), so it gets the same guard.
     if (emDashIn(entry)) problems.push(`${t.key}: em dash`);
     if (markerIn(entry, false)) problems.push(`${t.key}: a template marker (even {{NAME}}, which only role instructions fill in), or an HTML comment`);
@@ -551,7 +557,7 @@ const GROUP_ICONS = ['megaphone', 'people', 'coins', 'compass', 'gear', 'chip', 
   'chart', 'shield', 'book', 'calendar', 'briefcase', 'pen'];
 const GROUP_COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'red', 'gold', 'pink', 'slate', 'indigo'];
 /** Every field a team source file may hold. */
-const TEAM_FIELDS = ['key', 'kind', 'group', 'rank', 'label', 'blurb', 'purpose', 'project', 'members', 'workflow'];
+const TEAM_FIELDS = ['key', 'kind', 'group', 'rank', 'label', 'blurb', 'purpose', 'project', 'members', 'workflow', 'flowOrder'];
 /** Every field a module's module.json may hold (kosmos#10431); `skill` is its skill.md, added by lib/source.js. */
 const MODULE_FIELDS = ['key', 'rank', 'label', 'blurb', 'purpose', 'project', 'agent', 'workflow', 'look', 'skill'];
 /** A module asks at most this many setup questions, all before Add (kosmos#10431: CSV Cleaner's page, "3 short questions"). */
@@ -579,6 +585,23 @@ const SECRET_PIN_RE = /\bPINs?\b/;
 const asksSecret = (text) => SECRET_ASK_RE.test(text) || SECRET_PIN_RE.test(text);
 const MAX_CHOICES = 12;
 const MAX_LINE = 200;
+
+/** Why a team's optional `flowOrder` is not well formed, as a list (empty when it is): only on a team with a workflow,
+ *  and every member's slot exactly once (kosmos#11093). Kosmos drops any other value, so the build refuses it here. */
+function flowOrderProblems(order, members, workflow) {
+  if (workflow === undefined) return ['is only for a team with a workflow'];
+  if (!Array.isArray(order) || !order.every((s) => typeof s === 'string')) return ['must be a list of member slots'];
+  const slots = (Array.isArray(members) ? members : []).map((m) => m && m.slot);
+  const out = [];
+  const seen = new Set();
+  for (const s of order) {
+    if (!slots.includes(s)) out.push(`names ${JSON.stringify(s)}, which is not a member's slot`);
+    else if (seen.has(s)) out.push(`names ${JSON.stringify(s)} twice`);
+    seen.add(s);
+  }
+  for (const s of slots) if (!seen.has(s)) out.push(`leaves out ${JSON.stringify(s)}`);
+  return out;
+}
 
 /** Why a team's optional `workflow` block is not well formed, as a list (empty when it is). Every team is on the
  *  one marketplace, sorted by its group; a team with this block shows "Workflow included" on its tile, and one
@@ -755,5 +778,5 @@ function main(argv, opts = {}) {
   return 0;
 }
 
-module.exports = { portraitImages, PUBLISH_PORTRAITS, GROUP_ICONS, GROUP_COLOURS, workflowProblems, build, main, withoutGitDir, sha256, serialProblem, nameProblem, slugFor, EM_DASHES };
+module.exports = { portraitImages, PUBLISH_PORTRAITS, GROUP_ICONS, GROUP_COLOURS, workflowProblems, flowOrderProblems, build, main, withoutGitDir, sha256, serialProblem, nameProblem, slugFor, EM_DASHES };
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

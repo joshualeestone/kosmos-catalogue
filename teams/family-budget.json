@@ -64,5 +64,6 @@
         "expression": "calm and kind, with a warm smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["sorter", "lead"]
 }

@@ -87,5 +87,6 @@
         "expression": "friendly and warm, with a gentle smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["matcher", "writer", "lead"]
 }

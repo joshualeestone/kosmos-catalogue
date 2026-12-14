@@ -82,5 +82,6 @@
         "expression": "open and attentive, with an easy smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["lead", "pricer", "writer"]
 }

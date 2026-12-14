@@ -127,6 +127,32 @@ test('the builder refuses a broken team', () => {
   assert.ok(build.build({ teamsSource: twin }).problems.some((p) => /suggested name/.test(p)));
 });
 
+test('kosmos#11093: every workflow team names its working order, each member once, and the build carries it', () => {
+  const c = built();
+  for (const t of c.workflowTeams) {
+    assert.ok(Array.isArray(t.flowOrder), t.key + ' has no flowOrder');
+    assert.deepEqual([...t.flowOrder].sort(), t.members.map((m) => m.slot).sort(), t.key);
+  }
+  assert.ok(c.teams.every((t) => t.flowOrder === undefined), 'a team with no workflow carries a flowOrder');
+  const ap = c.workflowTeams.find((t) => t.key === 'accounts-payable');
+  assert.deepEqual(ap.flowOrder, ['lead', 'intake', 'match', 'exceptions', 'approvals']);
+});
+
+test('kosmos#11093: a flowOrder that leaves out, repeats or invents a slot is refused, and so is one on a team with no workflow', () => {
+  const refused = (change) => {
+    const src = source.read().teamsSource;
+    const t = src.teams.find((x) => x.key === 'accounts-payable');
+    change(t, src);
+    return build.build({ teamsSource: src }).problems.filter((p) => /flowOrder/.test(p));
+  };
+  assert.deepEqual(refused(() => {}), [], 'CONTROL: the committed order passes');
+  assert.match(refused((t) => { t.flowOrder = t.flowOrder.slice(1); }).join(' '), /leaves out "lead"/);
+  assert.match(refused((t) => { t.flowOrder = [...t.flowOrder, 'lead']; }).join(' '), /names "lead" twice/);
+  assert.match(refused((t) => { t.flowOrder = t.flowOrder.map((s) => (s === 'match' ? 'matcher' : s)); }).join(' '), /"matcher", which is not a member's slot/);
+  assert.match(refused((t) => { t.flowOrder = 'lead'; }).join(' '), /must be a list of member slots/);
+  assert.match(refused((t, src) => { const plain = src.teams.find((x) => x.workflow === undefined); plain.flowOrder = plain.members.map((m) => m.slot); }).join(' '), /only for a team with a workflow/);
+});
+
 test('two roles with one name are refused, whatever the case (#4555)', () => {
   const r = source.read().rolesSource;
   assert.deepEqual(build.build({ rolesSource: r }).problems.filter((p) => /is already the role/.test(p)), [], 'CONTROL: the sources have no two roles with one name');
