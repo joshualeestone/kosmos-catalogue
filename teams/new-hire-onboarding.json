@@ -88,7 +88,7 @@
   "flowOrder": ["lead", "setup", "guide"],
   "personSteps": [
     {"from": "lead", "does": "send", "what": "each welcome note and first-week plan", "named": false},
-    {"from": "setup", "does": "approve", "what": "each kit order and account, then set them up yourself", "named": false},
+    {"from": "setup", "does": "send", "what": "each kit order and account request", "named": false},
     {"from": "guide", "does": "send", "what": "each answer to the starter", "named": false}
   ]
 }

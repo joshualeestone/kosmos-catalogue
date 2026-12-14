@@ -68,7 +68,7 @@
   ],
   "flowOrder": ["lead", "drafter"],
   "personSteps": [
-    {"from": "lead", "does": "decide", "what": "each comment that needs you", "named": false},
+    {"from": "lead", "does": "decide", "what": "what to do about each comment that needs you", "named": false},
     {"from": "drafter", "does": "approve", "what": "each drafted reply", "named": false},
     {"from": "drafter", "does": "post", "what": "each approved reply", "named": false}
   ]

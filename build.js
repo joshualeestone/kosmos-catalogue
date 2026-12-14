@@ -413,7 +413,7 @@ function build(src = {}) {
       if (!fp.length) entry.flowOrder = [...t.flowOrder];
     }
     if (t.personSteps !== undefined) {
-      const pp = personStepsProblems(t.personSteps, t.members, t.workflow);
+      const pp = personStepsProblems(t.personSteps, t.members, t.workflow, t.flowOrder);
       for (const x of pp) problems.push(`${t.key}: personSteps ${x}`);
       if (!pp.length) entry.personSteps = t.personSteps.map((x) => ({ from: x.from, does: x.does, what: x.what, named: x.named }));
     }
@@ -597,9 +597,10 @@ const MAX_PERSON_WHAT = 60;
 
 /** Why a team's optional `personSteps` is not well formed, as a list (empty when it is) (kosmos#11093). Each entry is
  *  { from: a member's slot, does: one of PERSON_STEP_VERBS, what: 1 to 60 characters said to the reader, named: true
- *  when setup lets the person hand it to someone they name }. Only on a team with a workflow, at least one entry, no
+ *  when setup lets the person hand it to someone they name }. Only on a team with a workflow, at least one entry, in
+ *  flowOrder's order, no
  *  two entries alike. Kosmos drops the whole list when any entry is wrong, so the build refuses it here. */
-function personStepsProblems(steps, members, workflow) {
+function personStepsProblems(steps, members, workflow, flowOrder) {
   if (workflow === undefined) return ['is only for a team with a workflow'];
   if (!Array.isArray(steps) || !steps.length) return ['must be a list of at least one person step'];
   const slots = (Array.isArray(members) ? members : []).map((m) => m && m.slot);
@@ -618,6 +619,9 @@ function personStepsProblems(steps, members, workflow) {
     if (seen.has(k)) out.push(`${at} repeats an earlier entry`);
     seen.add(k);
   });
+  const order = Array.isArray(flowOrder) ? flowOrder : [];
+  const at = steps.map((x) => (x && typeof x === 'object' ? order.indexOf(x.from) : -1));
+  if (!out.length && order.length && at.some((v, i) => i > 0 && v < at[i - 1])) out.push('must follow flowOrder: each entry\'s from comes at or after the one before it');
   return out;
 }
 
