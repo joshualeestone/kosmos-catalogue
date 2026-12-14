@@ -1562,6 +1562,13 @@ test('#11102: a focus line the marketplace would show as "you" plus a third-pers
   assert.deepEqual(shown('The person then signs.'), ['you then signs (reword)']);
   assert.deepEqual(shown('The person thus approves.'), ['you thus approves (reword)'], 'a word in NOT_VERBS does not hide the verb after it');
   assert.deepEqual(shown('The person quickly approves.'), ['you quickly approves (reword)'], 'a word ending in ly is taken as an adverb');
+  assert.deepEqual(shown('Sends it to the person who approves it.'), ['you who approves (reword)'], 'a relative clause');
+  assert.deepEqual(shown('Sends it to the person, who approves it.'), ['you, who approves (reword)'], 'past a comma');
+  assert.deepEqual(shown('The person themselves approves it.'), ['you themselves approves (reword)']);
+  assert.deepEqual(shown('The person also always approves.'), ['you also always approves (reword)'], 'past a run of skipped words');
+  assert.deepEqual(shown('The person also doesn\'t sign.'), ['you also doesn\'t (reword)'], 'a negative of a listed verb');
+  assert.deepEqual(shown('Tell the person, then file it.'), [], 'a clause that reaches an unlisted word first passes');
+  assert.deepEqual(shown('Tell the person that the files changed.'), [], 'only a listed verb straight after the skipped words counts');
   assert.deepEqual(shown('Tell the person which files changed.'), [], 'after a word that is not an adverb, a listed word is a noun');
   // The page's earlier replacement "and changes nothing" is taken out first, as on the page.
   assert.deepEqual(shown('Waits for the person and changes nothing countersigns.'), ['you countersigns']);
@@ -1579,7 +1586,7 @@ test('#11102: a focus line the marketplace would show as "you" plus a third-pers
     return { at: `${t.key}/${t.members[0].slot}`, p: build.build({ teamsSource: ts }).problems.filter((x) => RE.test(x)) }; };
   const a = withLine('Waits until the person countersigns.');
   assert.equal(a.p.length, 1, 'the team member\'s line is refused');
-  assert.equal(a.p[0], `${a.at}: the marketplace page would show "you countersigns": if the word after "you" is a verb, add it to YOU_VERBS in build.js and to MARKET_YOU_VERB in kosmos web/index.html; if it is never a verb, add it to NOT_VERBS in build.js; or reword the line`);
+  assert.equal(a.p[0], `${a.at}: the marketplace page would show "you countersigns": if the word after "you" is a verb, add it with its "you" form to YOU_VERBS in build.js and to MARKET_YOU_VERB in kosmos web/index.html (and raise the count in the YOU_VERBS test); if it is never a verb, add it to NOT_VERBS in build.js; or reword the line`);
   const h = withLine('The person co-signs.');
   assert.equal(h.p[0], `${h.at}: the marketplace page would show "you co-signs": reword the line (or, for a hyphenated word that is never a verb, add it whole to NOT_VERBS in build.js)`);
 });

@@ -20,9 +20,11 @@ any other word alone. A new verb would then read "you countersigns" until someon
   - a word the page cuts (a hyphen or an apostrophe follows its \w+, as in "doesn't", "co-signs", "logs-in"), or
     text running on with no space ("you’s" from a curly apostrophe, "you nevertheless" from the adverb "never"):
     only rewording fixes it.
-  - an adverb the page does not skip (OTHER_ADVERBS, or any word ending "ly") followed by a listed verb: the page
-    reads the adverb as the verb and leaves the real verb alone ("you also approves"); only rewording fixes it.
-    After any other word the listed word is taken as a noun ("the person which files").
+  - a listed verb (or "doesn't", "isn't", "hasn't", "wasn't") reached past a comma and words a reader skips but
+    the page does not (adverbs, any word ending "ly", who, that, themselves, alone): the page reads the first of
+    them as the verb and leaves the real one alone ("you also approves", "you, who approves"); only rewording
+    fixes it. After any other word a listed word is taken as a noun ("the person which files"). The cost: an
+    adjective ending "ly" ("monthly reviews") is refused and the line reworded.
 - Known gap: the page's \w is ASCII, so a word with an accent is cut; not checked (no catalogue copy has one).
 - NOT_VERBS: words that are never verbs (reminders, this, its, themselves, and hyphenated nouns whole:
   follow-ups). A word that can also be a verb (questions, details, updates, notes) is never listed: such a line is
@@ -37,6 +39,9 @@ The page hides focus lines starting "Never" and shows only a line's first senten
 every sentence, so a later page change that shows more cannot surface a bad line.
 
 ## Not in scope
+
+- The opposite error: a listed verb used as a noun after an object "the person" is cut to its base ("hands the
+  person checks" shows "hands you check"). Not a third-person verb after "you"; a follow-up for the page.
 
 - The page itself (Pete's branch).
 - Role files: roles have no focus lines; the page reads team and module focus only.

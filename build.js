@@ -611,14 +611,30 @@ const YOU_VERBS = new Map([['adds', 'add'], ['agrees', 'agree'], ['answers', 'an
   ['signs', 'sign'], ['uses', 'use'], ['wants', 'want'], ['was', 'were'], ['writes', 'write']]);
 /** Words ending in "s" that are never a verb, so the page leaving them alone is right ("give the person this",
     "send the person reminders"). A word that can also be a verb (questions, details, updates, notes) never goes
-    here: the line is reworded instead. A hyphenated word goes in whole ("follow-ups"). A listed verb after one of
-    these is still refused ("the person thus approves"). */
+    here: the line is reworded instead. A hyphenated word goes in whole ("follow-ups"). */
 const NOT_VERBS = new Set(['reminders', 'this', 'as', 'plus', 'themselves', 'across', 'status', 'news', 'yours', 'its',
   'his', 'hers', 'ours', 'us', 'yes', 'towards', 'thus', 'follow-ups', 'check-ins', 'sign-offs']);
 const PERSON_ADVERBS = ['always', 'sometimes', 'perhaps', 'usually', 'never'];
-/** Adverbs the page does not skip (any word ending in "ly" is taken as one too). */
+/** Words a reader passes over between "you" and its verb that the page does not skip: adverbs (any word ending in
+    "ly" too, so "monthly reviews" is refused: an adjective costs a rewording), relative pronouns, and emphasis. */
 const OTHER_ADVERBS = new Set(['also', 'then', 'just', 'still', 'later', 'now', 'first', 'often', 'only', 'soon', 'again',
-  'thus', 'already', 'even', 'once', 'next']);
+  'thus', 'already', 'even', 'once', 'next', 'who', 'that', 'themselves', 'alone']);
+const SKIPPED_BY_READER = (x) => OTHER_ADVERBS.has(x) || PERSON_ADVERBS.includes(x) || /ly$/.test(x);
+/** The text from the start of `rest` up to the first word that is a listed verb or a negative of one ("doesn't"),
+    past a comma and any run of words a reader skips; '' when the clause reaches another word first. */
+function verbAhead(rest) {
+  const re = /^,?\s+([\w'’-]+)/;
+  let at = 0;
+  for (let i = 0; i < 6; i++) {
+    const m = re.exec(rest.slice(at));
+    if (!m) return '';
+    at += m[0].length;
+    const x = m[1].toLowerCase();
+    if (YOU_VERBS.has(x) || /^(is|does|has|was)n['’]t$/.test(x)) return rest.slice(0, at);
+    if (!SKIPPED_BY_READER(x)) return '';
+  }
+  return '';
+}
 /** What the marketplace page shows after "you" that would read wrong, for each focus line, as
     { shown: the page's words from "you" to the end of the word, reword: true when no list can fix it }. The page's
     own rewrite (marketFlowSplit in kosmos web/index.html, branch marketfu-11102) is run first, as written there, and
@@ -637,9 +653,10 @@ function youVerbProblems(lines) {
       const tail = (rest.match(/^[\w'’-]*/) || [''])[0];
       const lead = m[3] ? `you${m[1]}${m[2].replace(/\S+/, '')}` : `you${m[1]}`;
       if (!m[3]) {
-        // Nothing read after "the person" (and its adverbs): wrong only when the text runs on with no space ("you’s",
-        // "you nevertheless").
+        // Nothing read after "the person" (and its adverbs): wrong when the text runs on with no space ("you’s",
+        // "you nevertheless"), or when a comma leads to a verb the page left alone ("you, who approves").
         if (tail) out.push({ shown: `${lead}${tail}`, reword: true });
+        else { const v = verbAhead(rest); if (v) out.push({ shown: `${lead.trimEnd()}${v}`, reword: true }); }
         continue;
       }
       const w = m[3].toLowerCase();
@@ -651,11 +668,11 @@ function youVerbProblems(lines) {
         if (NOT_VERBS.has(whole)) continue;
         if (YOU_VERBS.has(w) || bad(w) || /sn$/.test(w) || (/s$/.test(whole) && !/ss$/.test(whole))) out.push({ shown, reword: true });
       } else if (bad(w)) out.push({ shown, reword: false });
-      else if (!YOU_VERBS.has(w)) {
-        // An adverb the page does not skip is read as the verb, and a listed verb after it is left as it is ("you also
-        // approves"). Only adverbs: after another word ("the person which files") the listed word is a noun.
-        const next = (rest.match(/^\s+(\w+)\b(?![-'’])/) || [])[1];
-        if (next && YOU_VERBS.has(next.toLowerCase()) && (OTHER_ADVERBS.has(w) || /ly$/.test(w))) out.push({ shown: `${shown} ${next}`, reword: true });
+      else if (SKIPPED_BY_READER(w)) {
+        // A word the page reads as the verb but a reader skips ("you also approves", "you who approves"): the listed
+        // verb after it is left as it is. After any other word ("the person which files") a listed word is a noun.
+        const v = verbAhead(rest);
+        if (v) out.push({ shown: `${shown}${v}`, reword: true });
       }
     }
   }
@@ -666,8 +683,8 @@ const youVerbSay = (where, found) => {
   const word = found.filter((x) => !x.reword);
   const cut = found.filter((x) => x.reword);
   const parts = [];
-  if (word.length) parts.push(`the marketplace page would show ${say(word)}: if the word after "you" is a verb, add it to YOU_VERBS in build.js and to MARKET_YOU_VERB in kosmos web/index.html; if it is never a verb, add it to NOT_VERBS in build.js; or reword the line`);
-  if (cut.length) parts.push(`the marketplace page would show ${say(cut)}: reword the line (or, for a hyphenated word that is never a verb, add it whole to NOT_VERBS in build.js)`);
+  if (word.length) parts.push(`the marketplace page would show ${say(word)}: if the word after "you" is a verb, add it with its "you" form to YOU_VERBS in build.js and to MARKET_YOU_VERB in kosmos web/index.html (and raise the count in the YOU_VERBS test); if it is never a verb, add it to NOT_VERBS in build.js; or reword the line`);
+  if (cut.length) parts.push(`the marketplace page would show ${say(cut)}: reword the line${cut.some((x) => /-/.test(x.shown)) ? ' (or, for a hyphenated word that is never a verb, add it whole to NOT_VERBS in build.js)' : ''}`);
   return `${where}: ${parts.join('; and ')}`;
 };
 const PERSON_STEP_KEYS = ['from', 'does', 'what', 'named'];
