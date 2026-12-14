@@ -27,6 +27,9 @@ any other word alone. A new verb would then read "you countersigns" until someon
     agent files), except before "who" ("you, who approves"). After any other word a listed word is taken as a
     noun ("the person which files"). The cost: an adjective ending "ly" ("monthly reviews") is refused and the
     line reworded.
+- Accepted cost: a plural noun after an object "the person" ("hands the person tasks", "emails the person
+  invoices") is refused, since the build cannot tell it from a verb; the author lists it in NOT_VERBS (when it can
+  never be a verb) or rewords the line. The real catalogue has none today.
 - Known gaps: "the person that approves" ("that" is not skipped, since "tells the person that checks failed" is
   common), and a comma between "you" and its verb ("the person, always, approves").
 - Known gap: the page's \w is ASCII, so a word with an accent is cut; not checked (no catalogue copy has one).
@@ -43,7 +46,6 @@ The page hides focus lines starting "Never" and shows only a line's first senten
 every sentence, so a later page change that shows more cannot surface a bad line.
 
 ## Not in scope
-
 - The opposite error: a listed verb used as a noun after an object "the person" is cut to its base ("hands the
   person checks" shows "hands you check"). Not a third-person verb after "you"; a follow-up for the page.
 
