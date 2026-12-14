@@ -20,12 +20,15 @@ any other word alone. A new verb would then read "you countersigns" until someon
   - a word the page cuts (a hyphen or an apostrophe follows its \w+, as in "doesn't", "co-signs", "logs-in"), or
     text running on with no space ("you’s" from a curly apostrophe, "you nevertheless" from the adverb "never"):
     only rewording fixes it.
-  - a listed verb (or "doesn't", "isn't", "hasn't", "wasn't") reached past up to 5 words a reader skips but the
-    page does not (adverbs, any word ending "ly", who, that, themselves, alone; not exhaustive), with a comma
-    allowed before a skipped word but not straight before the verb (a new clause): the page reads the first of
-    them as the verb and leaves the real one alone ("you also approves", "you, who approves"); only rewording
-    fixes it. After any other word a listed word is taken as a noun ("the person which files"). The cost: an
-    adjective ending "ly" ("monthly reviews") is refused and the line reworded.
+  - a listed verb (or "doesn't", "isn't", "hasn't", "wasn't") reached past words a reader skips but the page
+    does not (adverbs, any word ending "ly", who, themselves, alone; not exhaustive), up to 5 more after the
+    page's own word: the page reads the first of them as the verb and leaves the real one alone ("you also
+    approves", "you who approves"); only rewording fixes it. A comma ends the clause ("you, then files it": the
+    agent files), except before "who" ("you, who approves"). After any other word a listed word is taken as a
+    noun ("the person which files"). The cost: an adjective ending "ly" ("monthly reviews") is refused and the
+    line reworded.
+- Known gaps: "the person that approves" ("that" is not skipped, since "tells the person that checks failed" is
+  common), and a comma between "you" and its verb ("the person, always, approves").
 - Known gap: the page's \w is ASCII, so a word with an accent is cut; not checked (no catalogue copy has one).
 - NOT_VERBS: words that are never verbs (reminders, this, its, themselves, and hyphenated nouns whole:
   follow-ups). A word that can also be a verb (questions, details, updates, notes) is never listed: such a line is
