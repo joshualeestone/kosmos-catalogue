@@ -191,7 +191,7 @@ test('kosmos#9738: every module carries its own look, published as exactly an ic
 });
 
 test('#11102: a module agent\'s focus line the marketplace cannot turn into "you" is refused (CONTROL: the copy passes)', () => {
-  assert.doesNotMatch(problemsAfter(() => {}), /cannot turn .* into "you"/, 'CONTROL: the real modules read well');
+  assert.doesNotMatch(problemsAfter(() => {}), /the marketplace page would show/, 'CONTROL: the real modules read well');
   const p = problemsAfter((dir) => { const m = readMod(dir); m.agent.focus.push('Waits until the person countersigns.'); writeMod(dir, m); });
-  assert.match(p, /modules\/csv-cleaner: the marketplace page cannot turn "the person countersigns" into "you"/);
+  assert.match(p, /modules\/csv-cleaner: the marketplace page would show "you countersigns": if the word after "you" is a verb/);
 });

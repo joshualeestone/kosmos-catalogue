@@ -11,15 +11,18 @@ any other word alone. A new verb would then read "you countersigns" until someon
 
 ## What
 
-- build.js: YOU_VERBS, a copy of the page list's words (43, from Pete's file at marketfu-11102 a1e674b18b).
-- youVerbProblems(lines): the word right after "the person" (past any run of always, sometimes, perhaps, usually,
-  never), read as the page reads it (\w+, so a hyphen ends it). It is refused when it ends in "s" and is not a
-  listed verb, not in NOT_VERBS, and does not end in "ss" (never a third-person verb: access, progress). A
-  hyphenated word ending in "s" is refused with its own advice, reword, since no list can fix it. Every
-  occurrence is reported, with its adverbs.
-- NOT_VERBS: words that are never verbs (reminders, this, as, themselves...). A word that can also be a verb
-  (questions, details, updates, notes) is never listed: such a line is reworded. The refusal says which list a
-  word goes in.
+- build.js: YOU_VERBS, the page's list as a map, each word with its replacement (43, from Pete's file at
+  marketfu-11102 a1e674b18b, compared word for word with the page in review).
+- youVerbProblems(lines) runs the page's own rewrite on each line (its earlier replacements for "the person you
+  name", "straight to the person" and "the person's", then its "the person" + adverbs + \w+ pattern, as written
+  there) and judges what the page would show after "you":
+  - a whole word ending in "s" that is not listed, not in NOT_VERBS and not ending "ss": a list can fix it;
+  - a word the page cuts (a hyphen or an apostrophe follows its \w+, as in "doesn't", "co-signs", "logs-in"), or
+    text running on with no space ("you’s" from a curly apostrophe, "you nevertheless" from the adverb "never"):
+    only rewording fixes it.
+- NOT_VERBS: words that are never verbs (reminders, this, its, themselves...). A word that can also be a verb
+  (questions, details, updates, notes) is never listed: such a line is reworded.
+- The refusal quotes what the page would show and says which fix applies.
 - Applied to every team member's and every module agent's focus lines. The refusal names the word, the line's
   owner, and both lists to update (or reword the line).
 
@@ -38,6 +41,5 @@ every sentence, so a later page change that shows more cannot surface a bad line
 ## Checks
 
 - The real sources pass (no current focus line is refused).
-- Unit cases: an unlisted verb, adverb runs, hyphenated words, two occurrences, listed verbs, never-verbs,
-  "ss" words, noun-or-verb words (refused), a bare adverb, non-s words and both possessives.
+- Unit cases for each case above, each with the page's own output for the line, and lines the page shows well.
 - A team member and a module agent are each refused, each mutation-checked red without its call.

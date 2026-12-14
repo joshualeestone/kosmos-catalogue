@@ -1541,34 +1541,41 @@ test('#10403: a heading named __proto__ keeps its look in the published catalogu
   assert.deepEqual(JSON.parse(r.text).groupLooks.__proto__, { icon: 'star', colour: 'blue' });
 });
 
-test('#11102: a focus line whose word after "the person" the marketplace cannot turn into "you" is refused (CONTROL: the real sources pass)', () => {
-  assert.deepEqual(build.build().problems.filter((p) => /cannot turn .* into "you"/.test(p)), [], 'CONTROL: every real focus line reads well');
-  assert.deepEqual(build.youVerbProblems(['When the person countersigns, file it.']), ['the person countersigns']);
-  assert.deepEqual(build.youVerbProblems(['The person usually countersigns first.']), ['the person usually countersigns']);
-  assert.deepEqual(build.youVerbProblems(['Until the person always usually countersigns.']), ['the person always usually countersigns'], 'any run of adverbs is skipped, as the page skips it');
-  assert.deepEqual(build.youVerbProblems(['The person co-signs it.', 'The person approves-and-sends it.']), ['the person co-signs', 'the person approves-and-sends'], 'the page stops at a hyphen, so a hyphenated -s word is reported whole');
-  assert.deepEqual(build.youVerbProblems(['The person co-owner reviews it.']), [], 'a hyphenated word not ending in s is left alone');
-  assert.deepEqual(build.youVerbProblems(['Then the person countersigns and the person initials.']), ['the person countersigns', 'the person initials'], 'every occurrence is reported');
-  assert.deepEqual(build.youVerbProblems(['Ask the person approves, reads and sends.', 'The person is away.']), [], 'listed verbs pass');
-  assert.deepEqual(build.youVerbProblems(['Send the person reminders.', 'Give the person this.', 'Ask the person as needed.', 'The person themselves decides.']), [], 'words that are never verbs pass');
-  assert.deepEqual(build.youVerbProblems(['Give the person access.', 'Show the person progress.']), [], 'a word ending in ss is never a third-person verb');
-  assert.deepEqual(build.youVerbProblems(['When the person questions the price.', 'The person details the steps.']), ['the person questions', 'the person details'], 'a word that can be a verb is refused, so the line is reworded');
-  assert.deepEqual(build.youVerbProblems(['Ask the person always.', 'When the person sometimes, not always, asks.']), [], 'an adverb with no verb after it is not a verb');
-  assert.deepEqual(build.youVerbProblems(['Hand the person nothing.', 'Tell the person what changed.', "Read the person's notes.", 'Read the person’s notes.']), [], 'words not ending in s, and the possessive, pass');
+test('#11102: a focus line the marketplace would show as "you" plus a third-person verb is refused (CONTROL: the real sources pass)', () => {
+  const RE = /the marketplace page would show/;
+  assert.deepEqual(build.build().problems.filter((p) => RE.test(p)), [], 'CONTROL: every real focus line reads well');
+  const shown = (l) => build.youVerbProblems([l]).map((x) => `${x.shown}${x.reword ? ' (reword)' : ''}`);
+  // An unlisted verb, past any run of adverbs: a list can fix it.
+  assert.deepEqual(shown('When the person countersigns, file it.'), ['you countersigns']);
+  assert.deepEqual(shown('Until the person always usually countersigns.'), ['you always usually countersigns']);
+  assert.deepEqual(shown('Then the person countersigns and the person initials.'), ['you countersigns', 'you initials'], 'every occurrence');
+  // The page reads \w+, so a hyphen or an apostrophe cuts the word, and its adverbs need no boundary: only rewording fixes these.
+  assert.deepEqual(shown('When the person doesn\'t answer.'), ['you doesn\'t (reword)']);
+  assert.deepEqual(shown('The person isn’t around.'), ['you isn’t (reword)']);
+  assert.deepEqual(shown('The person logs-in daily.'), ['you logs-in (reword)'], 'the first part is the page\'s word');
+  assert.deepEqual(shown('The person co-signs.'), ['you co-signs (reword)']);
+  assert.deepEqual(shown('When the person approves-and-sends.'), ['you approve-and-sends (reword)'], 'shown as the page rewrites it');
+  assert.deepEqual(shown('Read the person’s notes.'), ['you’s (reword)'], 'the page takes only a straight apostrophe as a possessive');
+  assert.deepEqual(shown('The person nevertheless approves.'), ['you nevertheless (reword)']);
+  // What the page shows well passes.
+  for (const l of ['The person approves.', 'Ask the person approves, reads and sends.', 'The person is away.', 'The person can\'t.',
+    'The person co-owner reviews.', 'Send the person reminders.', 'Give the person this.', 'Ask the person as needed.',
+    'Tells the person its status.', 'Give the person access.', 'Show the person progress.', 'Ask the person always.',
+    'When the person sometimes, not always, asks.', 'Hand the person nothing.', "Read the person's notes.",
+    'Check with the person you name approves.', 'Goes straight to the person approves.']) assert.deepEqual(shown(l), [], l);
+  // A word that can be a verb is refused, so the line is reworded.
+  assert.deepEqual(shown('When the person questions the price.'), ['you questions']);
   for (const w of ['questions', 'details', 'options', 'updates', 'notes', 'drafts', 'results']) assert.ok(!build.NOT_VERBS.has(w), `${w} can be a verb, so it must stay refusable`);
-  const ts = source.read().teamsSource;
-  const t = ts.teams[0];
-  t.members[0].focus = [...t.members[0].focus, 'Waits until the person countersigns.'];
-  const p = build.build({ teamsSource: ts }).problems.filter((x) => /cannot turn .* into "you"/.test(x));
-  assert.equal(p.length, 1, 'the team member\'s line is refused');
-  const hp = (() => { const s2 = source.read().teamsSource; s2.teams[0].members[0].focus = [...s2.teams[0].members[0].focus, 'The person co-signs.']; return build.build({ teamsSource: s2 }).problems.find((x) => /hyphen/.test(x)); })();
-  assert.match(hp || '', /reads only up to a hyphen, so it would show "the person co-signs" after "you": reword the line$/);
-  assert.equal(p[0].startsWith(`${t.key}/${t.members[0].slot}: the marketplace page cannot turn "the person countersigns" into "you": if the last word is a verb, add it to YOU_VERBS`), true, p[0]);
-  assert.ok(!/hyphen/.test(p[0]), 'a plain word gets no hyphen advice');
-  assert.match(p[0], /MARKET_YOU_VERB in kosmos web\/index\.html; if it is never a verb, add it to NOT_VERBS/);
+  const withLine = (line) => { const ts = source.read().teamsSource; const t = ts.teams[0]; t.members[0].focus = [...t.members[0].focus, line];
+    return { at: `${t.key}/${t.members[0].slot}`, p: build.build({ teamsSource: ts }).problems.filter((x) => RE.test(x)) }; };
+  const a = withLine('Waits until the person countersigns.');
+  assert.equal(a.p.length, 1, 'the team member\'s line is refused');
+  assert.equal(a.p[0], `${a.at}: the marketplace page would show "you countersigns": if the word after "you" is a verb, add it to YOU_VERBS in build.js and to MARKET_YOU_VERB in kosmos web/index.html; if it is never a verb, add it to NOT_VERBS in build.js; or reword the line`);
+  const h = withLine('The person co-signs.');
+  assert.equal(h.p[0], `${h.at}: the marketplace page would show "you co-signs", which no list can fix: reword the line`);
 });
 
 test('#11102: YOU_VERBS is a copy of the marketplace page\'s MARKET_YOU_VERB; a word added to one goes into the other', () => {
-  for (const w of ['approves', 'reads', 'sends', 'does', 'goes', 'is', 'has', 'was']) assert.ok(build.YOU_VERBS.has(w), w);
+  for (const [w, you] of [['approves', 'approve'], ['does', 'do'], ['goes', 'go'], ['is', 'are'], ['has', 'have'], ['was', 'were'], ['replies', 'reply']]) assert.equal(build.YOU_VERBS.get(w), you, w);
   assert.equal(build.YOU_VERBS.size, 43, 'the page\'s list had 43 entries at kosmos#11102 (branch marketfu-11102): change this with the list');
 });
