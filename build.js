@@ -611,7 +611,8 @@ const YOU_VERBS = new Map([['adds', 'add'], ['agrees', 'agree'], ['answers', 'an
   ['signs', 'sign'], ['uses', 'use'], ['wants', 'want'], ['was', 'were'], ['writes', 'write']]);
 /** Words ending in "s" that are never a verb, so the page leaving them alone is right ("give the person this",
     "send the person reminders"). A word that can also be a verb (questions, details, updates, notes) never goes
-    here: the line is reworded instead. A hyphenated word goes in whole ("follow-ups"). */
+    here: the line is reworded instead. A hyphenated word goes in whole ("follow-ups"). Any other plural noun after
+    an object "the person" ("hands the person tasks") is refused until it is listed here or the line reworded. */
 const NOT_VERBS = new Set(['reminders', 'this', 'as', 'plus', 'themselves', 'across', 'status', 'news', 'yours', 'its',
   'his', 'hers', 'ours', 'us', 'yes', 'towards', 'thus', 'follow-ups', 'check-ins', 'sign-offs']);
 const PERSON_ADVERBS = ['always', 'sometimes', 'perhaps', 'usually', 'never'];
@@ -623,7 +624,7 @@ const OTHER_ADVERBS = new Set(['also', 'then', 'just', 'still', 'later', 'now', 
   'alone']);
 const SKIPPED_BY_READER = (x) => OTHER_ADVERBS.has(x) || PERSON_ADVERBS.includes(x) || /ly$/.test(x);
 /** The text from the start of `rest` up to the first word that is a listed verb or a negative of one ("doesn't"),
-    past any run of up to 5 words a reader skips; '' when the clause reaches another word first. A comma ends the
+    past any run of up to 5 words a reader skips (4 after a comma and "who"); '' when the clause reaches another word first. A comma ends the
     clause ("you, then files it": the agent files), except before "who" ("you, who approves"). */
 function verbAhead(rest) {
   const re = /^,?\s+([\w'’-]+)/;
