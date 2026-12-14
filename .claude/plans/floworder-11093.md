@@ -11,9 +11,12 @@
 ## Decided
 
 - Shape agreed with PigeonPete (m15099): an array of member slots, beside members.
-- Rule for the lead: first when its first focus line routes or starts the work, last when it is the closing summary.
-- Judgement calls (named on the PR for Josh to change): deal-desk, month-end-close, payroll-prep, rfp-and-pitch,
-  year-end-close, content-calendar, hiring-pipeline, ad-campaign-ops, cash-and-collections.
+- Rule: an agent comes after every agent whose work it reads. So the lead goes first only when the others work from
+  what it hands them (it assigns, screens, marks or routes items to them: Accounts Payable, Content Calendar, Hiring
+  Pipeline, the reply desks); it goes last when it routes or summarises what the others produced (Lead Router, Bug
+  Triage, the report writers), or starts a run but then checks the others' drafts (Deal Desk, RFP and Pitch).
+- Judgement calls (named on the PR for Josh to change): deal-desk, rfp-and-pitch, month-end-close, payroll-prep,
+  year-end-close, content-calendar, hiring-pipeline, ad-campaign-ops, cash-and-collections, lead-router, bug-triage.
 
 ## Weakest premise
 

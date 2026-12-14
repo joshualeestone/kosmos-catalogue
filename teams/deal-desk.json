@@ -83,5 +83,5 @@
       }
     }
   ],
-  "flowOrder": ["lead", "pricer", "writer"]
+  "flowOrder": ["pricer", "writer", "lead"]
 }

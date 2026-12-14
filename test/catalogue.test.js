@@ -150,6 +150,9 @@ test('kosmos#11093: a flowOrder that leaves out, repeats or invents a slot is re
   assert.match(refused((t) => { t.flowOrder = [...t.flowOrder, 'lead']; }).join(' '), /names "lead" twice/);
   assert.match(refused((t) => { t.flowOrder = t.flowOrder.map((s) => (s === 'match' ? 'matcher' : s)); }).join(' '), /"matcher", which is not a member's slot/);
   assert.match(refused((t) => { t.flowOrder = 'lead'; }).join(' '), /must be a list of member slots/);
+  assert.match(refused((t) => { t.flowOrder = [1, ...t.flowOrder]; }).join(' '), /must be a list of member slots/);
+  assert.match(refused((t) => { t.flowOrder = null; }).join(' '), /must be a list of member slots/);
+  assert.equal(refused((t) => { t.flowOrder = []; }).filter((p) => /leaves out/.test(p)).length, 5, 'an empty list leaves out all five');
   assert.match(refused((t, src) => { const plain = src.teams.find((x) => x.workflow === undefined); plain.flowOrder = plain.members.map((m) => m.slot); }).join(' '), /only for a team with a workflow/);
 });
 
