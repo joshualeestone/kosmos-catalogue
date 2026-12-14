@@ -66,8 +66,5 @@
       }
     }
   ],
-  "flowOrder": ["lead", "checker"],
-  "personSteps": [
-    {"from": "checker", "does": "decide", "what": "whether to ask your contact where the pages are silent", "named": false}
-  ]
+  "flowOrder": ["lead", "checker"]
 }

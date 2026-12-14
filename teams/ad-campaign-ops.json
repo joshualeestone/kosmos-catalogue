@@ -88,6 +88,6 @@
   "flowOrder": ["builder", "pacer", "lead"],
   "personSteps": [
     {"from": "builder", "does": "approve", "what": "each launch sheet, then launch it yourself", "named": false},
-    {"from": "lead", "does": "decide", "what": "each spend flag in the wrap", "named": false}
+    {"from": "lead", "does": "decide", "what": "each spend flag, then change the campaign yourself", "named": false}
   ]
 }

@@ -156,9 +156,12 @@ test('kosmos#11093: a flowOrder that leaves out, repeats or invents a slot is re
   assert.match(refused((t, src) => { const plain = src.teams.find((x) => x.workflow === undefined); plain.flowOrder = plain.members.map((m) => m.slot); }).join(' '), /only for a team with a workflow/);
 });
 
-test('kosmos#11093: every workflow team names its person steps, in working order, and the build carries them', () => {
+test('kosmos#11093: every workflow team but policy-answers names its person steps, in working order, and the build carries them', () => {
   const c = built();
+  // policy-answers answers the person's own questions: nothing in its words waits for a sign-off, so it has none.
+  const NO_PERSON_STEPS = ['policy-answers'];
   for (const t of c.workflowTeams) {
+    if (NO_PERSON_STEPS.includes(t.key)) { assert.equal(t.personSteps, undefined, t.key); continue; }
     assert.ok(Array.isArray(t.personSteps) && t.personSteps.length, t.key + ' has no personSteps');
     const at = t.personSteps.map((x) => t.flowOrder.indexOf(x.from));
     assert.deepEqual(at, [...at].sort((a, b) => a - b), t.key + ': person steps follow flowOrder');
