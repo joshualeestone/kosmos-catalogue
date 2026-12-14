@@ -1546,20 +1546,26 @@ test('#11102: a focus line whose word after "the person" the marketplace cannot 
   assert.deepEqual(build.youVerbProblems(['When the person countersigns, file it.']), ['the person countersigns']);
   assert.deepEqual(build.youVerbProblems(['The person usually countersigns first.']), ['the person usually countersigns']);
   assert.deepEqual(build.youVerbProblems(['Until the person always usually countersigns.']), ['the person always usually countersigns'], 'any run of adverbs is skipped, as the page skips it');
-  assert.deepEqual(build.youVerbProblems(['The person co-signs it.']), ['the person co-signs'], 'a hyphenated verb is read whole');
+  assert.deepEqual(build.youVerbProblems(['The person co-signs it.', 'The person approves-and-sends it.']), ['the person co-signs', 'the person approves-and-sends'], 'the page stops at a hyphen, so a hyphenated -s word is reported whole');
+  assert.deepEqual(build.youVerbProblems(['The person co-owner reviews it.']), [], 'a hyphenated word not ending in s is left alone');
   assert.deepEqual(build.youVerbProblems(['Then the person countersigns and the person initials.']), ['the person countersigns', 'the person initials'], 'every occurrence is reported');
   assert.deepEqual(build.youVerbProblems(['Ask the person approves, reads and sends.', 'The person is away.']), [], 'listed verbs pass');
-  assert.deepEqual(build.youVerbProblems(['Ask the person questions.', 'Send the person reminders, options and details.']), [], 'nouns the page shows well after an object "the person" pass');
+  assert.deepEqual(build.youVerbProblems(['Send the person reminders.', 'Give the person this.', 'Ask the person as needed.', 'The person themselves decides.']), [], 'words that are never verbs pass');
+  assert.deepEqual(build.youVerbProblems(['Give the person access.', 'Show the person progress.']), [], 'a word ending in ss is never a third-person verb');
+  assert.deepEqual(build.youVerbProblems(['When the person questions the price.', 'The person details the steps.']), ['the person questions', 'the person details'], 'a word that can be a verb is refused, so the line is reworded');
   assert.deepEqual(build.youVerbProblems(['Ask the person always.', 'When the person sometimes, not always, asks.']), [], 'an adverb with no verb after it is not a verb');
-  assert.deepEqual(build.youVerbProblems(['Hand the person nothing.', 'Tell the person what changed.', "Read the person's notes."]), [], 'words not ending in s, and the possessive, pass');
-  for (const w of ['updates', 'notes', 'drafts', 'results']) assert.ok(!build.NOT_YOU_VERBS.has(w), `${w} is also a verb, so it must stay refusable`);
+  assert.deepEqual(build.youVerbProblems(['Hand the person nothing.', 'Tell the person what changed.', "Read the person's notes.", 'Read the person’s notes.']), [], 'words not ending in s, and the possessive, pass');
+  for (const w of ['questions', 'details', 'options', 'updates', 'notes', 'drafts', 'results']) assert.ok(!build.NOT_VERBS.has(w), `${w} can be a verb, so it must stay refusable`);
   const ts = source.read().teamsSource;
   const t = ts.teams[0];
   t.members[0].focus = [...t.members[0].focus, 'Waits until the person countersigns.'];
   const p = build.build({ teamsSource: ts }).problems.filter((x) => /cannot turn .* into "you"/.test(x));
   assert.equal(p.length, 1, 'the team member\'s line is refused');
+  const hp = (() => { const s2 = source.read().teamsSource; s2.teams[0].members[0].focus = [...s2.teams[0].members[0].focus, 'The person co-signs.']; return build.build({ teamsSource: s2 }).problems.find((x) => /hyphen/.test(x)); })();
+  assert.match(hp || '', /reads only up to a hyphen, so it would show "the person co-signs" after "you": reword the line$/);
   assert.equal(p[0].startsWith(`${t.key}/${t.members[0].slot}: the marketplace page cannot turn "the person countersigns" into "you": if the last word is a verb, add it to YOU_VERBS`), true, p[0]);
-  assert.match(p[0], /MARKET_YOU_VERB in kosmos web\/index\.html; if it is a noun, add it to NOT_YOU_VERBS/);
+  assert.ok(!/hyphen/.test(p[0]), 'a plain word gets no hyphen advice');
+  assert.match(p[0], /MARKET_YOU_VERB in kosmos web\/index\.html; if it is never a verb, add it to NOT_VERBS/);
 });
 
 test('#11102: YOU_VERBS is a copy of the marketplace page\'s MARKET_YOU_VERB; a word added to one goes into the other', () => {

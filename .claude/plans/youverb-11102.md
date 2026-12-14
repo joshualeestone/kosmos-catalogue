@@ -13,10 +13,13 @@ any other word alone. A new verb would then read "you countersigns" until someon
 
 - build.js: YOU_VERBS, a copy of the page list's words (43, from Pete's file at marketfu-11102 a1e674b18b).
 - youVerbProblems(lines): the word right after "the person" (past any run of always, sometimes, perhaps, usually,
-  never, as the page skips them), read whole with hyphens, when it ends in "s" and is in neither YOU_VERBS nor
-  NOT_YOU_VERBS. Every occurrence is reported, with its adverbs.
-- NOT_YOU_VERBS: plural nouns that follow an object "the person" ("sends the person reminders"); the page leaves
-  them alone and they read well. Only words that cannot also be verbs go there ("updates" and "notes" cannot).
+  never), read as the page reads it (\w+, so a hyphen ends it). It is refused when it ends in "s" and is not a
+  listed verb, not in NOT_VERBS, and does not end in "ss" (never a third-person verb: access, progress). A
+  hyphenated word ending in "s" is refused with its own advice, reword, since no list can fix it. Every
+  occurrence is reported, with its adverbs.
+- NOT_VERBS: words that are never verbs (reminders, this, as, themselves...). A word that can also be a verb
+  (questions, details, updates, notes) is never listed: such a line is reworded. The refusal says which list a
+  word goes in.
 - Applied to every team member's and every module agent's focus lines. The refusal names the word, the line's
   owner, and both lists to update (or reword the line).
 
@@ -35,6 +38,6 @@ every sentence, so a later page change that shows more cannot surface a bad line
 ## Checks
 
 - The real sources pass (no current focus line is refused).
-- Unit cases: an unlisted verb, adverb runs, a hyphenated verb, two occurrences, listed verbs, listed nouns, a
-  bare adverb, non-s words and the possessive.
+- Unit cases: an unlisted verb, adverb runs, hyphenated words, two occurrences, listed verbs, never-verbs,
+  "ss" words, noun-or-verb words (refused), a bare adverb, non-s words and both possessives.
 - A team member and a module agent are each refused, each mutation-checked red without its call.
