@@ -68,5 +68,5 @@
       }
     }
   ],
-  "flowOrder": ["lead", "changes"]
+  "flowOrder": ["changes", "lead"]
 }
