@@ -189,6 +189,7 @@ test('kosmos#11093: personSteps with an unknown slot or verb, a long or blank li
   assert.match(refused((t) => { t.personSteps[0].what = 'each\tinvoice'; }).join(' '), /1 to 60 characters/);
   assert.match(refused((t) => { t.personSteps[0].what = 'each  invoice'; }).join(' '), /1 to 60 characters/);
   assert.match(refused((t) => { t.personSteps.reverse(); }).join(' '), /must follow flowOrder/);
+  assert.match(refused((t) => { delete t.flowOrder; }).join(' '), /needs the team's flowOrder/);
   assert.match(refused((t) => { t.personSteps[0].does = 'launch'; }).join(' '), /does "launch", not one of/);
   assert.match(refused((t) => { t.personSteps[0].what = 'x'.repeat(61); }).join(' '), /1 to 60 characters/);
   assert.equal(refused((t) => { t.personSteps[0].what = 'x'.repeat(60); }).length, 0, 'CONTROL: exactly 60 passes');
