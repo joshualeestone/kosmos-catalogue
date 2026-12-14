@@ -12,10 +12,18 @@ any other word alone. A new verb would then read "you countersigns" until someon
 ## What
 
 - build.js: YOU_VERBS, a copy of the page list's words (43, from Pete's file at marketfu-11102 a1e674b18b).
-- youVerbProblems(lines): the word right after "the person" (past one of always, sometimes, perhaps, usually,
-  never, the page's own adverbs), when it ends in "s" and is not in YOU_VERBS.
+- youVerbProblems(lines): the word right after "the person" (past any run of always, sometimes, perhaps, usually,
+  never, as the page skips them), read whole with hyphens, when it ends in "s" and is in neither YOU_VERBS nor
+  NOT_YOU_VERBS. Every occurrence is reported, with its adverbs.
+- NOT_YOU_VERBS: plural nouns that follow an object "the person" ("sends the person reminders"); the page leaves
+  them alone and they read well. Only words that cannot also be verbs go there ("updates" and "notes" cannot).
 - Applied to every team member's and every module agent's focus lines. The refusal names the word, the line's
   owner, and both lists to update (or reword the line).
+
+## Deliberately stricter than the page
+
+The page hides focus lines starting "Never" and shows only a line's first sentence; the build checks every line and
+every sentence, so a later page change that shows more cannot surface a bad line.
 
 ## Not in scope
 
@@ -27,5 +35,6 @@ any other word alone. A new verb would then read "you countersigns" until someon
 ## Checks
 
 - The real sources pass (no current focus line is refused).
-- Unit cases: an unlisted verb, one adverb skipped, listed verbs, a noun, non-s words and the possessive.
+- Unit cases: an unlisted verb, adverb runs, a hyphenated verb, two occurrences, listed verbs, listed nouns, a
+  bare adverb, non-s words and the possessive.
 - A team member and a module agent are each refused, each mutation-checked red without its call.

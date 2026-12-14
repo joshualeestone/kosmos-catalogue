@@ -605,21 +605,26 @@ const YOU_VERBS = new Set(['adds', 'agrees', 'answers', 'approves', 'asks', 'boo
   'decides', 'does', 'files', 'gets', 'goes', 'hands', 'has', 'is', 'keeps', 'knows', 'likes', 'marks', 'names', 'needs',
   'opens', 'pays', 'picks', 'posts', 'prefers', 'publishes', 'reads', 'receives', 'replies', 'reviews', 'saves', 'says',
   'sees', 'sends', 'sets', 'signs', 'uses', 'wants', 'was', 'writes']);
-/** The page skips one of these between "the person" and the verb. */
-const PERSON_ADVERB = '(?:always|sometimes|perhaps|usually|never)';
-/** The words ending in "s" right after "the person" (past one adverb) that the page's list does not name. */
+/** Words ending in "s" that follow an object "the person" as nouns ("sends the person reminders"). The page leaves them
+    alone and they read well, so they are not refused. A word that is also a verb (updates, notes) must never be added here. */
+const NOT_YOU_VERBS = new Set(['questions', 'reminders', 'options', 'details']);
+/** The page skips any run of these between "the person" and the verb. */
+const PERSON_ADVERBS = ['always', 'sometimes', 'perhaps', 'usually', 'never'];
+/** The phrases ("the person" ... word) whose word ends in "s" and is in neither YOU_VERBS nor NOT_YOU_VERBS. */
 function youVerbProblems(lines) {
   const out = [];
+  const adv = `(?:\\s+(?:${PERSON_ADVERBS.join('|')})\\b)*`;
   for (const l of lines) {
-    const re = new RegExp(`\\bthe person\\s+(?:${PERSON_ADVERB}\\s+)?([A-Za-z]+)`, 'gi');
+    const re = new RegExp(`\\bthe person(${adv})\\s+([A-Za-z][A-Za-z'-]*)`, 'gi');
     for (let m; (m = re.exec(l));) {
-      const w = m[1].toLowerCase();
-      if (w.endsWith('s') && !YOU_VERBS.has(w)) out.push(w);
+      const w = m[2].toLowerCase();
+      if (PERSON_ADVERBS.includes(w) || !w.endsWith('s') || w.endsWith("'s")) continue;
+      if (!YOU_VERBS.has(w) && !NOT_YOU_VERBS.has(w)) out.push(`the person${m[1].toLowerCase().replace(/\s+/g, ' ')} ${w}`);
     }
   }
   return out;
 }
-const youVerbSay = (where, words) => `${where}: "the person ${words[0]}" would read "you ${words[0]}" on the marketplace page; add "${words[0]}" to YOU_VERBS here and to MARKET_YOU_VERB in kosmos web/index.html, or reword the line`;
+const youVerbSay = (where, phrases) => `${where}: the marketplace page cannot turn ${phrases.map((x) => JSON.stringify(x)).join(', ')} into "you": if the last word is a verb, add it to YOU_VERBS in build.js and to MARKET_YOU_VERB in kosmos web/index.html; if it is a noun, add it to NOT_YOU_VERBS in build.js; or reword the line`;
 const PERSON_STEP_KEYS = ['from', 'does', 'what', 'named'];
 const MAX_PERSON_WHAT = 60;
 
@@ -847,5 +852,5 @@ function main(argv, opts = {}) {
   return 0;
 }
 
-module.exports = { portraitImages, PUBLISH_PORTRAITS, GROUP_ICONS, GROUP_COLOURS, workflowProblems, flowOrderProblems, personStepsProblems, PERSON_STEP_VERBS, youVerbProblems, YOU_VERBS, build, main, withoutGitDir, sha256, serialProblem, nameProblem, slugFor, EM_DASHES };
+module.exports = { portraitImages, PUBLISH_PORTRAITS, GROUP_ICONS, GROUP_COLOURS, workflowProblems, flowOrderProblems, personStepsProblems, PERSON_STEP_VERBS, youVerbProblems, YOU_VERBS, NOT_YOU_VERBS, build, main, withoutGitDir, sha256, serialProblem, nameProblem, slugFor, EM_DASHES };
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
