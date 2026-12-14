@@ -189,3 +189,9 @@ test('kosmos#9738: every module carries its own look, published as exactly an ic
   assert.doesNotMatch(problemsAfter(() => {}), want);
   assert.doesNotMatch(problemsAfter(() => {}), /its look .* is (already the module|the team heading)/);
 });
+
+test('#11102: a module agent\'s focus line the marketplace cannot turn into "you" is refused (CONTROL: the copy passes)', () => {
+  assert.doesNotMatch(problemsAfter(() => {}), /would read "you /, 'CONTROL: the real modules read well');
+  const p = problemsAfter((dir) => { const m = readMod(dir); m.agent.focus.push('Waits until the person countersigns.'); writeMod(dir, m); });
+  assert.match(p, /modules\/csv-cleaner: "the person countersigns" would read "you countersigns"/);
+});

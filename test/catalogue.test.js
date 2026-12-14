@@ -1540,3 +1540,23 @@ test('#10403: a heading named __proto__ keeps its look in the published catalogu
   assert.deepEqual(r.problems.filter((x) => /group-looks/.test(x)), []);
   assert.deepEqual(JSON.parse(r.text).groupLooks.__proto__, { icon: 'star', colour: 'blue' });
 });
+
+test('#11102: a focus line whose word after "the person" the marketplace cannot turn into "you" is refused (CONTROL: the real sources pass)', () => {
+  assert.deepEqual(build.build().problems.filter((p) => /would read "you /.test(p)), [], 'CONTROL: every real focus line reads well');
+  assert.deepEqual(build.youVerbProblems(['When the person countersigns, file it.']), ['countersigns']);
+  assert.deepEqual(build.youVerbProblems(['The person usually countersigns first.']), ['countersigns'], 'one adverb is skipped, as the page skips it');
+  assert.deepEqual(build.youVerbProblems(['Ask the person approves, reads and sends.', 'The person is away.']), [], 'listed verbs pass');
+  assert.deepEqual(build.youVerbProblems(['Ask the person questions.']), ['questions'], 'a noun ending in s right after "the person" is refused too: the page would not turn it, and the line reads oddly either way');
+  assert.deepEqual(build.youVerbProblems(['Hand the person nothing.', 'Tell the person what changed.', "Read the person's notes."]), [], 'words not ending in s, and the possessive, pass');
+  const ts = source.read().teamsSource;
+  const t = ts.teams[0];
+  t.members[0].focus = [...t.members[0].focus, 'Waits until the person countersigns.'];
+  const p = build.build({ teamsSource: ts }).problems.filter((x) => /would read "you /.test(x));
+  assert.equal(p.length, 1, 'the team member\'s line is refused');
+  assert.match(p[0], new RegExp(`^${t.key}/${t.members[0].slot}: "the person countersigns" would read "you countersigns".*MARKET_YOU_VERB`));
+});
+
+test('#11102: YOU_VERBS is a copy of the marketplace page\'s MARKET_YOU_VERB; a word added to one goes into the other', () => {
+  for (const w of ['approves', 'reads', 'sends', 'does', 'goes', 'is', 'has', 'was']) assert.ok(build.YOU_VERBS.has(w), w);
+  assert.equal(build.YOU_VERBS.size, 43, 'the page\'s list had 43 entries at kosmos#11102 (branch marketfu-11102): change this with the list');
+});
