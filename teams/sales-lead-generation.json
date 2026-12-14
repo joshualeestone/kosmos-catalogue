@@ -124,5 +124,6 @@
         "expression": "calm and exacting, with a slight, knowing smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["lead", "research", "contacts", "writer", "qa"]
 }

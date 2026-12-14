@@ -66,5 +66,6 @@
         "expression": "bright and attentive, with an easy smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["lead", "drafter"]
 }

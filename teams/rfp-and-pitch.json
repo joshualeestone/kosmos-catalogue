@@ -81,5 +81,6 @@
         "expression": "warm and attentive, with an easy smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["scout", "writer", "lead"]
 }

@@ -119,5 +119,6 @@
         "expression": "alert and friendly, with a slight smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["journal", "recon", "variance", "evidence", "lead"]
 }

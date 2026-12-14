@@ -84,5 +84,6 @@
         "expression": "steady and precise, with a calm half smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["builder", "pacer", "lead"]
 }

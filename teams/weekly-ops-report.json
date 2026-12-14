@@ -61,5 +61,6 @@
         "expression": "bright and alert, with an easy smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["notetaker", "lead"]
 }

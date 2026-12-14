@@ -81,5 +81,6 @@
         "expression": "bright and lively, with an open smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["lead", "articles", "posts"]
 }

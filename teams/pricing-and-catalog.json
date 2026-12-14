@@ -82,5 +82,6 @@
         "expression": "warm and steady, with a gentle smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["lead", "checker", "keeper"]
 }

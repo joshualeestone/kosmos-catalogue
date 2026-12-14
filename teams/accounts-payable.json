@@ -122,5 +122,6 @@
         "expression": "open and composed, with a direct, easy look"
       }
     }
-  ]
+  ],
+  "flowOrder": ["lead", "intake", "match", "exceptions", "approvals"]
 }

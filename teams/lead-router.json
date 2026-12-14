@@ -62,5 +62,6 @@
         "expression": "attentive and easygoing, with a small smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["reader", "lead"]
 }

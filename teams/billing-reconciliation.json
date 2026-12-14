@@ -68,5 +68,6 @@
         "expression": "focused and friendly, with a steady look"
       }
     }
-  ]
+  ],
+  "flowOrder": ["reader", "lead"]
 }

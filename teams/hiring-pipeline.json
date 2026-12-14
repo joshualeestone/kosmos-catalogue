@@ -92,5 +92,6 @@
         "expression": "attentive and easygoing, with a relaxed smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["lead", "scheduler", "brief"]
 }

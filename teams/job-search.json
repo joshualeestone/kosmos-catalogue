@@ -86,5 +86,6 @@
         "expression": "thoughtful and warm, with a soft smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["scout", "writer", "lead"]
 }

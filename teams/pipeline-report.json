@@ -60,5 +60,6 @@
         "expression": "steady and attentive, with a small smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["reader", "lead"]
 }

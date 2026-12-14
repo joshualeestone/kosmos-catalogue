@@ -66,5 +66,6 @@
         "expression": "gentle and attentive, with a warm smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["lead", "drafter"]
 }

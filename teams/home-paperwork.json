@@ -62,5 +62,6 @@
         "expression": "attentive and friendly, with an easy smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["reader", "lead"]
 }

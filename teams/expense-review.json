@@ -69,5 +69,6 @@
         "expression": "warm and observant, with a slight smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["reader", "lead"]
 }

@@ -60,5 +60,6 @@
         "expression": "attentive and calm, with a slight smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["lead", "checker"]
 }

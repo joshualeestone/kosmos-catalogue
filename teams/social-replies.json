@@ -65,5 +65,6 @@
         "expression": "warm and quick, with a bright smile"
       }
     }
-  ]
+  ],
+  "flowOrder": ["lead", "drafter"]
 }
