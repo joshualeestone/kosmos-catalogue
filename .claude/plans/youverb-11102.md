@@ -20,8 +20,9 @@ any other word alone. A new verb would then read "you countersigns" until someon
   - a word the page cuts (a hyphen or an apostrophe follows its \w+, as in "doesn't", "co-signs", "logs-in"), or
     text running on with no space ("you’s" from a curly apostrophe, "you nevertheless" from the adverb "never"):
     only rewording fixes it.
-  - a listed verb (or "doesn't", "isn't", "hasn't", "wasn't") reached past a comma and words a reader skips but
-    the page does not (adverbs, any word ending "ly", who, that, themselves, alone): the page reads the first of
+  - a listed verb (or "doesn't", "isn't", "hasn't", "wasn't") reached past up to 5 words a reader skips but the
+    page does not (adverbs, any word ending "ly", who, that, themselves, alone; not exhaustive), with a comma
+    allowed before a skipped word but not straight before the verb (a new clause): the page reads the first of
     them as the verb and leaves the real one alone ("you also approves", "you, who approves"); only rewording
     fixes it. After any other word a listed word is taken as a noun ("the person which files"). The cost: an
     adjective ending "ly" ("monthly reviews") is refused and the line reworded.

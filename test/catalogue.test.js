@@ -1568,6 +1568,10 @@ test('#11102: a focus line the marketplace would show as "you" plus a third-pers
   assert.deepEqual(shown('The person also always approves.'), ['you also always approves (reword)'], 'past a run of skipped words');
   assert.deepEqual(shown('The person also doesn\'t sign.'), ['you also doesn\'t (reword)'], 'a negative of a listed verb');
   assert.deepEqual(shown('Tell the person, then file it.'), [], 'a clause that reaches an unlisted word first passes');
+  assert.deepEqual(shown('Sends it to the person, files the rest.'), [], 'a comma straight before a verb starts a new clause');
+  assert.deepEqual(shown('The person too approves.'), ['you too approves (reword)']);
+  assert.deepEqual(shown('The person also really truly just only then approves.'), ['you also really truly just only then approves (reword)'], 'up to 5 skipped words after the first');
+  assert.deepEqual(shown('The person also really truly just only then now approves.'), [], 'past 5, the clause is not followed');
   assert.deepEqual(shown('Tell the person that the files changed.'), [], 'only a listed verb straight after the skipped words counts');
   assert.deepEqual(shown('Tell the person which files changed.'), [], 'after a word that is not an adverb, a listed word is a noun');
   // The page's earlier replacement "and changes nothing" is taken out first, as on the page.
@@ -1581,7 +1585,7 @@ test('#11102: a focus line the marketplace would show as "you" plus a third-pers
     'Give the person first-class service.', 'Tell the person what changed.']) assert.deepEqual(shown(l), [], l);
   // A word that can be a verb is refused, so the line is reworded.
   assert.deepEqual(shown('When the person questions the price.'), ['you questions']);
-  for (const w of ['questions', 'details', 'options', 'updates', 'notes', 'drafts', 'results']) assert.ok(!build.NOT_VERBS.has(w), `${w} can be a verb, so it must stay refusable`);
+  for (const w of ['questions', 'details', 'options', 'updates', 'notes', 'drafts', 'results']) assert.ok(!build.NOT_VERBS.has(w), `${w}: the lint cannot tell this word as a noun from a verb ("the person questions the price"), so a line using it is reworded rather than the word listed`);
   const withLine = (line) => { const ts = source.read().teamsSource; const t = ts.teams[0]; t.members[0].focus = [...t.members[0].focus, line];
     return { at: `${t.key}/${t.members[0].slot}`, p: build.build({ teamsSource: ts }).problems.filter((x) => RE.test(x)) }; };
   const a = withLine('Waits until the person countersigns.');

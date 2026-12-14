@@ -616,21 +616,25 @@ const NOT_VERBS = new Set(['reminders', 'this', 'as', 'plus', 'themselves', 'acr
   'his', 'hers', 'ours', 'us', 'yes', 'towards', 'thus', 'follow-ups', 'check-ins', 'sign-offs']);
 const PERSON_ADVERBS = ['always', 'sometimes', 'perhaps', 'usually', 'never'];
 /** Words a reader passes over between "you" and its verb that the page does not skip: adverbs (any word ending in
-    "ly" too, so "monthly reviews" is refused: an adjective costs a rewording), relative pronouns, and emphasis. */
+    "ly" too, so "monthly reviews" is refused: an adjective costs a rewording), relative pronouns, and emphasis. Not
+    exhaustive: an adverb missing here lets "you <adverb> approves" through. */
 const OTHER_ADVERBS = new Set(['also', 'then', 'just', 'still', 'later', 'now', 'first', 'often', 'only', 'soon', 'again',
-  'thus', 'already', 'even', 'once', 'next', 'who', 'that', 'themselves', 'alone']);
+  'thus', 'already', 'even', 'once', 'next', 'too', 'instead', 'ever', 'likewise', 'otherwise', 'who', 'that',
+  'themselves', 'alone']);
 const SKIPPED_BY_READER = (x) => OTHER_ADVERBS.has(x) || PERSON_ADVERBS.includes(x) || /ly$/.test(x);
 /** The text from the start of `rest` up to the first word that is a listed verb or a negative of one ("doesn't"),
-    past a comma and any run of words a reader skips; '' when the clause reaches another word first. */
+    past any run of up to 5 words a reader skips; '' when the clause reaches another word first. A comma may come
+    before a skipped word ("you, who approves") but not straight before the verb, which starts a new clause ("you,
+    files the rest"). */
 function verbAhead(rest) {
   const re = /^,?\s+([\w'’-]+)/;
   let at = 0;
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i <= 5; i++) {
     const m = re.exec(rest.slice(at));
     if (!m) return '';
     at += m[0].length;
     const x = m[1].toLowerCase();
-    if (YOU_VERBS.has(x) || /^(is|does|has|was)n['’]t$/.test(x)) return rest.slice(0, at);
+    if (YOU_VERBS.has(x) || /^(is|does|has|was)n['’]t$/.test(x)) return m[0].startsWith(',') ? '' : rest.slice(0, at);
     if (!SKIPPED_BY_READER(x)) return '';
   }
   return '';
@@ -661,7 +665,7 @@ function youVerbProblems(lines) {
       }
       const w = m[3].toLowerCase();
       const shown = `${lead}${YOU_VERBS.has(w) ? YOU_VERBS.get(w) : m[3]}${tail}`;
-      const bad = (x) => x.endsWith('s') && !x.endsWith('ss') && !YOU_VERBS.has(x) && !NOT_VERBS.has(x) && !PERSON_ADVERBS.includes(x);
+      const bad = (x) => x.endsWith('s') && !x.endsWith('ss') && !YOU_VERBS.has(x) && !NOT_VERBS.has(x);
       if (tail) {
         // A cut word: "doesn't" read as "doesn", "co-signs" as "co". A whole word in NOT_VERBS ("follow-ups") is fine.
         const whole = (m[3] + tail).toLowerCase();
