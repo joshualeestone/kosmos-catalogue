@@ -65,5 +65,8 @@
       }
     }
   ],
-  "flowOrder": ["scout", "lead"]
+  "flowOrder": ["scout", "lead"],
+  "personSteps": [
+    {"from": "lead", "does": "book", "what": "each booking in the day-by-day draft", "named": false}
+  ]
 }

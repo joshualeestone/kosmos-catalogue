@@ -68,5 +68,10 @@
       }
     }
   ],
-  "flowOrder": ["intake", "lead"]
+  "flowOrder": ["intake", "lead"],
+  "personSteps": [
+    {"from": "lead", "does": "approve", "what": "the rates on each workpaper", "named": false},
+    {"from": "lead", "does": "file", "what": "each return", "named": false},
+    {"from": "lead", "does": "pay", "what": "the tax due", "named": false}
+  ]
 }

@@ -72,5 +72,8 @@
       }
     }
   ],
-  "flowOrder": ["reader", "lead"]
+  "flowOrder": ["reader", "lead"],
+  "personSteps": [
+    {"from": "lead", "does": "decide", "what": "what to do about each alert", "named": false}
+  ]
 }

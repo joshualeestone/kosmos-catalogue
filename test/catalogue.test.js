@@ -156,6 +156,47 @@ test('kosmos#11093: a flowOrder that leaves out, repeats or invents a slot is re
   assert.match(refused((t, src) => { const plain = src.teams.find((x) => x.workflow === undefined); plain.flowOrder = plain.members.map((m) => m.slot); }).join(' '), /only for a team with a workflow/);
 });
 
+test('kosmos#11093: every workflow team names its person steps, in working order, and the build carries them', () => {
+  const c = built();
+  for (const t of c.workflowTeams) {
+    assert.ok(Array.isArray(t.personSteps) && t.personSteps.length, t.key + ' has no personSteps');
+    const at = t.personSteps.map((x) => t.flowOrder.indexOf(x.from));
+    assert.deepEqual(at, [...at].sort((a, b) => a - b), t.key + ': person steps follow flowOrder');
+    for (const x of t.personSteps) {
+      assert.deepEqual(Object.keys(x), ['from', 'does', 'what', 'named'], t.key);
+      assert.ok(build.PERSON_STEP_VERBS.includes(x.does), t.key + ' ' + x.does);
+    }
+  }
+  assert.ok(c.teams.every((t) => t.personSteps === undefined), 'a team with no workflow carries personSteps');
+  const mec = c.workflowTeams.find((t) => t.key === 'month-end-close');
+  assert.deepEqual(mec.personSteps.map((x) => x.does), ['sign', 'sign', 'approve', 'post']);
+  assert.ok(mec.personSteps.every((x) => x.named === true), 'Month-End setup names who signs, approves and posts');
+});
+
+test('kosmos#11093: personSteps with an unknown slot or verb, a long or blank line, a missing named, an extra field, or on a team with no workflow is refused', () => {
+  const refused = (change) => {
+    const src = source.read().teamsSource;
+    const t = src.teams.find((x) => x.key === 'accounts-payable');
+    change(t, src);
+    return build.build({ teamsSource: src }).problems.filter((p) => /personSteps/.test(p));
+  };
+  assert.deepEqual(refused(() => {}), [], 'CONTROL: the committed steps pass');
+  assert.match(refused((t) => { t.personSteps[0].from = 'nobody'; }).join(' '), /"nobody", which is not a member's slot/);
+  assert.match(refused((t) => { t.personSteps[0].does = 'launch'; }).join(' '), /does "launch", not one of/);
+  assert.match(refused((t) => { t.personSteps[0].what = 'x'.repeat(61); }).join(' '), /1 to 60 characters/);
+  assert.equal(refused((t) => { t.personSteps[0].what = 'x'.repeat(60); }).length, 0, 'CONTROL: exactly 60 passes');
+  assert.match(refused((t) => { t.personSteps[0].what = ' each invoice'; }).join(' '), /1 to 60 characters/);
+  assert.match(refused((t) => { t.personSteps[0].what = ''; }).join(' '), /1 to 60 characters/);
+  assert.match(refused((t) => { delete t.personSteps[0].named; }).join(' '), /named must be true or false/);
+  assert.match(refused((t) => { t.personSteps[0].named = 'yes'; }).join(' '), /named must be true or false/);
+  assert.match(refused((t) => { t.personSteps[0].after = 'lead'; }).join(' '), /unknown field "after"/);
+  assert.match(refused((t) => { t.personSteps.push({ ...t.personSteps[0] }); }).join(' '), /repeats an earlier entry/);
+  assert.match(refused((t) => { t.personSteps[0] = 'approve'; }).join(' '), /must be an object/);
+  assert.match(refused((t) => { t.personSteps = []; }).join(' '), /at least one person step/);
+  assert.match(refused((t) => { t.personSteps = null; }).join(' '), /at least one person step/);
+  assert.match(refused((t, src) => { const plain = src.teams.find((x) => x.workflow === undefined); plain.personSteps = [{ from: plain.members[0].slot, does: 'approve', what: 'it', named: false }]; }).join(' '), /only for a team with a workflow/);
+});
+
 test('two roles with one name are refused, whatever the case (#4555)', () => {
   const r = source.read().rolesSource;
   assert.deepEqual(build.build({ rolesSource: r }).problems.filter((p) => /is already the role/.test(p)), [], 'CONTROL: the sources have no two roles with one name');

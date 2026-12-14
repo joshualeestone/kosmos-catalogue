@@ -61,5 +61,8 @@
       }
     }
   ],
-  "flowOrder": ["reader", "lead"]
+  "flowOrder": ["reader", "lead"],
+  "personSteps": [
+    {"from": "lead", "does": "decide", "what": "who to call about each deal", "named": false}
+  ]
 }

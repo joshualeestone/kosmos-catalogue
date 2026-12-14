@@ -65,5 +65,9 @@
       }
     }
   ],
-  "flowOrder": ["lead", "checker"]
+  "flowOrder": ["lead", "checker"],
+  "personSteps": [
+    {"from": "lead", "does": "send", "what": "each request for missing forms", "named": false},
+    {"from": "checker", "does": "sign", "what": "each new supplier record", "named": true}
+  ]
 }

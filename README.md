@@ -95,6 +95,14 @@ the work runs, for the swim lane on the team's marketplace page. The build refus
 team with no workflow. The builder does not require it, but `test/catalogue.test.js` expects one on every workflow
 team, so a new workflow team adds its order too. Without one, Kosmos falls back to its own order.
 
+A team with a workflow also carries `personSteps` (kosmos#11093): where the person signs off, for the gold "You ..."
+boxes in that swim lane. Each entry is `{ "from": <member slot>, "does": <verb>, "what": <1 to 60 characters, said to
+the reader>, "named": <true when setup lets the person hand it to someone they name> }`, in working order; `does` is one
+of approve, post, send, sign, decide, pay, file, publish or book. Kosmos drops the whole list if any entry is wrong, so
+the build refuses one, and refuses it on a team with no workflow. `test/catalogue.test.js` expects it on every workflow
+team. Take each step from the team's own blurb, promise and setup questions; when it is present it is the only source of
+the gold boxes for that team.
+
 A team with a workflow is published under its own top-level key, `workflowTeams`, never in `teams`. Kosmos boards
 before the marketplace list `teams` as their Create a Team menu and ignore any other top-level key, so they never
 show a workflow team; a marketplace board reads both, and shows workflow teams only while the person's

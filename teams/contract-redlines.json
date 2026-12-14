@@ -62,5 +62,8 @@
       }
     }
   ],
-  "flowOrder": ["lead", "editor"]
+  "flowOrder": ["lead", "editor"],
+  "personSteps": [
+    {"from": "editor", "does": "decide", "what": "what goes back to the other side", "named": false}
+  ]
 }

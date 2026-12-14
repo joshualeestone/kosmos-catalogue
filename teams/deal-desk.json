@@ -83,5 +83,8 @@
       }
     }
   ],
-  "flowOrder": ["pricer", "writer", "lead"]
+  "flowOrder": ["pricer", "writer", "lead"],
+  "personSteps": [
+    {"from": "writer", "does": "send", "what": "each draft order to the customer", "named": true}
+  ]
 }

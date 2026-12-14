@@ -412,6 +412,11 @@ function build(src = {}) {
       for (const x of fp) problems.push(`${t.key}: flowOrder ${x}`);
       if (!fp.length) entry.flowOrder = [...t.flowOrder];
     }
+    if (t.personSteps !== undefined) {
+      const pp = personStepsProblems(t.personSteps, t.members, t.workflow);
+      for (const x of pp) problems.push(`${t.key}: personSteps ${x}`);
+      if (!pp.length) entry.personSteps = t.personSteps.map((x) => ({ from: x.from, does: x.does, what: x.what, named: x.named }));
+    }
     // Team text is what the Team screen shows (#4556, #4557), so it gets the same guard.
     if (emDashIn(entry)) problems.push(`${t.key}: em dash`);
     if (markerIn(entry, false)) problems.push(`${t.key}: a template marker (even {{NAME}}, which only role instructions fill in), or an HTML comment`);
@@ -557,7 +562,7 @@ const GROUP_ICONS = ['megaphone', 'people', 'coins', 'compass', 'gear', 'chip', 
   'chart', 'shield', 'book', 'calendar', 'briefcase', 'pen'];
 const GROUP_COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'red', 'gold', 'pink', 'slate', 'indigo'];
 /** Every field a team source file may hold. */
-const TEAM_FIELDS = ['key', 'kind', 'group', 'rank', 'label', 'blurb', 'purpose', 'project', 'members', 'workflow', 'flowOrder'];
+const TEAM_FIELDS = ['key', 'kind', 'group', 'rank', 'label', 'blurb', 'purpose', 'project', 'members', 'workflow', 'flowOrder', 'personSteps'];
 /** Every field a module's module.json may hold (kosmos#10431); `skill` is its skill.md, added by lib/source.js. */
 const MODULE_FIELDS = ['key', 'rank', 'label', 'blurb', 'purpose', 'project', 'agent', 'workflow', 'look', 'skill'];
 /** A module asks at most this many setup questions, all before Add (kosmos#10431: CSV Cleaner's page, "3 short questions"). */
@@ -588,6 +593,36 @@ const MAX_LINE = 200;
 
 /** Why a team's optional `flowOrder` is not well formed, as a list (empty when it is): only on a team with a workflow,
  *  and every member's slot exactly once (kosmos#11093). Kosmos drops any other value, so the build refuses it here. */
+const PERSON_STEP_VERBS = ['approve', 'post', 'send', 'sign', 'decide', 'pay', 'file', 'publish', 'book'];
+const PERSON_STEP_KEYS = ['from', 'does', 'what', 'named'];
+const MAX_PERSON_WHAT = 60;
+
+/** Why a team's optional `personSteps` is not well formed, as a list (empty when it is) (kosmos#11093). Each entry is
+ *  { from: a member's slot, does: one of PERSON_STEP_VERBS, what: 1 to 60 characters said to the reader, named: true
+ *  when setup lets the person hand it to someone they name }. Only on a team with a workflow, at least one entry, no
+ *  two entries alike. Kosmos drops the whole list when any entry is wrong, so the build refuses it here. */
+function personStepsProblems(steps, members, workflow) {
+  if (workflow === undefined) return ['is only for a team with a workflow'];
+  if (!Array.isArray(steps) || !steps.length) return ['must be a list of at least one person step'];
+  const slots = (Array.isArray(members) ? members : []).map((m) => m && m.slot);
+  const out = [];
+  const seen = new Set();
+  steps.forEach((x, i) => {
+    const at = `entry ${i + 1}`;
+    if (!x || typeof x !== 'object' || Array.isArray(x)) { out.push(`${at} must be an object`); return; }
+    const extra = Object.keys(x).filter((k) => !PERSON_STEP_KEYS.includes(k));
+    if (extra.length) out.push(`${at} has unknown field ${extra.map((k) => JSON.stringify(k)).join(', ')}`);
+    if (!slots.includes(x.from)) out.push(`${at} is from ${JSON.stringify(x.from)}, which is not a member's slot`);
+    if (!PERSON_STEP_VERBS.includes(x.does)) out.push(`${at} does ${JSON.stringify(x.does)}, not one of ${PERSON_STEP_VERBS.join(', ')}`);
+    if (typeof x.what !== 'string' || !x.what.length || x.what.length > MAX_PERSON_WHAT || x.what.trim() !== x.what || /\s{2}|\n/.test(x.what)) out.push(`${at} what must be one line of 1 to ${MAX_PERSON_WHAT} characters, with no space before or after and never two in a row`);
+    if (typeof x.named !== 'boolean') out.push(`${at} named must be true or false`);
+    const k = `${x.from}|${x.does}|${x.what}`;
+    if (seen.has(k)) out.push(`${at} repeats an earlier entry`);
+    seen.add(k);
+  });
+  return out;
+}
+
 function flowOrderProblems(order, members, workflow) {
   if (workflow === undefined) return ['is only for a team with a workflow'];
   if (!Array.isArray(order) || !order.every((s) => typeof s === 'string')) return ['must be a list of member slots'];
@@ -778,5 +813,5 @@ function main(argv, opts = {}) {
   return 0;
 }
 
-module.exports = { portraitImages, PUBLISH_PORTRAITS, GROUP_ICONS, GROUP_COLOURS, workflowProblems, flowOrderProblems, build, main, withoutGitDir, sha256, serialProblem, nameProblem, slugFor, EM_DASHES };
+module.exports = { portraitImages, PUBLISH_PORTRAITS, GROUP_ICONS, GROUP_COLOURS, workflowProblems, flowOrderProblems, personStepsProblems, PERSON_STEP_VERBS, build, main, withoutGitDir, sha256, serialProblem, nameProblem, slugFor, EM_DASHES };
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

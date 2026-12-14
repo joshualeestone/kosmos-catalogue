@@ -67,5 +67,8 @@
       }
     }
   ],
-  "flowOrder": ["answers", "lead"]
+  "flowOrder": ["answers", "lead"],
+  "personSteps": [
+    {"from": "lead", "does": "send", "what": "each answer and handoff note", "named": false}
+  ]
 }

@@ -83,5 +83,9 @@
       }
     }
   ],
-  "flowOrder": ["lead", "checker", "keeper"]
+  "flowOrder": ["lead", "checker", "keeper"],
+  "personSteps": [
+    {"from": "keeper", "does": "approve", "what": "each price change", "named": false},
+    {"from": "keeper", "does": "post", "what": "the new prices, in each place you sell", "named": false}
+  ]
 }

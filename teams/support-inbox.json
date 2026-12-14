@@ -68,5 +68,9 @@
       }
     }
   ],
-  "flowOrder": ["lead", "drafter"]
+  "flowOrder": ["lead", "drafter"],
+  "personSteps": [
+    {"from": "lead", "does": "decide", "what": "each message that needs you", "named": false},
+    {"from": "drafter", "does": "send", "what": "each drafted reply", "named": false}
+  ]
 }

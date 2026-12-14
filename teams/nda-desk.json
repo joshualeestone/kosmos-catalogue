@@ -61,5 +61,9 @@
       }
     }
   ],
-  "flowOrder": ["lead", "checker"]
+  "flowOrder": ["lead", "checker"],
+  "personSteps": [
+    {"from": "checker", "does": "sign", "what": "each checked NDA", "named": false},
+    {"from": "checker", "does": "send", "what": "each signed NDA to the other side", "named": false}
+  ]
 }
