@@ -97,9 +97,10 @@ team, so a new workflow team adds its order too. Without one, Kosmos falls back 
 
 A team with a workflow also carries `personSteps` (kosmos#11093): where the person signs off, for the gold "You ..."
 boxes in that swim lane. Each entry is `{ "from": <member slot>, "does": <verb>, "what": <1 to 60 characters, said to
-the reader>, "named": <true when setup lets the person hand it to someone they name> }`, in working order; `does` is one
-of approve, post, send, sign, decide, pay, file, publish or book. Kosmos drops the whole list if any entry is wrong, so
-the build refuses one, and refuses it on a team with no workflow. `test/catalogue.test.js` expects it on every workflow
+the reader, one line with no space at either end and never two in a row>, "named": <true when setup lets the person
+hand it to someone they name> }`, following `flowOrder` (an entry's `from` never comes before the one before it); `does`
+is one of approve, post, send, sign, decide, pay, file, publish or book. Kosmos drops the whole list if any entry is
+wrong, so the build refuses one, and refuses a repeated entry, an empty list, or the field on a team with no workflow. `test/catalogue.test.js` expects it on every workflow
 team. Take each step from the team's own blurb, promise and setup questions; when it is present it is the only source of
 the gold boxes for that team.
 

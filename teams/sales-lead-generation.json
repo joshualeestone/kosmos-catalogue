@@ -127,6 +127,7 @@
   ],
   "flowOrder": ["lead", "research", "contacts", "writer", "qa"],
   "personSteps": [
+    {"from": "contacts", "does": "approve", "what": "each contact before a first email is drafted", "named": false},
     {"from": "qa", "does": "approve", "what": "each first email", "named": false},
     {"from": "qa", "does": "send", "what": "each approved email", "named": false}
   ]

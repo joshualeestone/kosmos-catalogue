@@ -95,7 +95,7 @@
   ],
   "flowOrder": ["lead", "scheduler", "brief"],
   "personSteps": [
-    {"from": "lead", "does": "decide", "what": "each applicant", "named": false},
+    {"from": "lead", "does": "decide", "what": "who to shortlist, and the outcome for each", "named": false},
     {"from": "scheduler", "does": "send", "what": "each interview invite", "named": false}
   ]
 }

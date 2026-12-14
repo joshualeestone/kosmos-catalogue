@@ -84,6 +84,7 @@
   ],
   "flowOrder": ["scout", "writer", "lead"],
   "personSteps": [
+    {"from": "lead", "does": "decide", "what": "each gap, and each answer your past work disagrees on", "named": false},
     {"from": "lead", "does": "approve", "what": "each draft before it goes to the buyer", "named": true},
     {"from": "lead", "does": "send", "what": "each approved draft to the buyer", "named": false}
   ]
