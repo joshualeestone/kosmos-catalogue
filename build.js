@@ -269,7 +269,7 @@ function build(src = {}) {
     // {{NAME}} is filled in only in a role's instructions (Kosmos's roles.instructionsFor), so it
     // is allowed there and nowhere else.
     const { instructions: text, ...shown } = entry;
-    if (markerIn(text) || markerIn(shown, false) || markerIn({ ...r, desc: '', who: '', how: [], ask: [], never: [] }, false)) problems.push(`${k}: a template marker other than {{NAME}} in its instructions, or an HTML comment`);
+    if (markerIn(text) || markerIn(shown, false) || markerIn({ ...r, desc: '', who: '', well: [], how: [], ask: [], never: [] }, false)) problems.push(`${k}: a template marker other than {{NAME}} in its instructions, or an HTML comment`);
     // The source too: the wrapper splits on whitespace, and JavaScript counts U+FEFF as whitespace,
     // so the built text alone would hide one that is in the file.
     if (hiddenIn([r, entry])) problems.push(`${k}: an invisible or direction-changing character`);

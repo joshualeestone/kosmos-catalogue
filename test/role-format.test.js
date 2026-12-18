@@ -1,8 +1,9 @@
 'use strict';
 /**
  * The role format's optional parts (kosmos-teams-packet-format.md): an archetype that may stand in
- * for "## Who you are", and the "What you ask the person before doing" and "What you never do on
- * your own" sections. A role without them builds exactly as before.
+ * for "## Who you are", the "What you ask the person before doing" and "What you never do on
+ * your own" sections, and "What you do well" (kosmos#11473). A role without them builds exactly as
+ * before.
  *
  *   node --test test/
  */
@@ -178,4 +179,19 @@ test('What you do well needs four to six items, in its place, and gets the text 
   assert.match(buildWith(WELL.replace('Keep one list', 'Check example.com and keep one list')).problems.join('\n'), /web address/);
   assert.match(source.parseRole('cos', WELL.replace('- Name what is late', 'Name what is late')).problems.join('\n'), /What you do well must be a list/);
   assert.deepEqual(buildWith(WELL).problems, [], 'CONTROL');
+});
+
+test('What you do well takes {{NAME}} as How you work does, and sits after an archetype too', () => {
+  const named = WELL.replace('Keep one list', 'Keep {{NAME}}\'s one list');
+  assert.notEqual(named, WELL, 'premise: the marker was added');
+  assert.deepEqual(buildWith(named).problems, []);
+  const how = COS.replace(/(## How you work\n\n- )/, '$1As {{NAME}}, ');
+  assert.notEqual(how, COS, 'premise: the marker was added to How you work');
+  assert.deepEqual(buildWith(how).problems, [], 'CONTROL: How you work already takes it');
+  assert.match(buildWith(named.replace('{{NAME}}', '{{OTHER}}')).problems.join('\n'), /template marker/);
+  const arche = BRIEF.replace(/\n\n## How you work\n/, '\n\n## What you do well\n\n- A one.\n- A two.\n- A three.\n- A four.\n\n## How you work\n');
+  assert.notEqual(arche, BRIEF, 'premise: the section was added');
+  const b = buildWith(arche);
+  assert.deepEqual(b.problems, []);
+  assert.match(b.catalogue.roles.find((r) => r.key === 'cos').instructions.join('\n'), /You are a calm, far-sighted planner\.\n\n## What you do well\n\n- A one\.[\s\S]*- A four\.\n\n## How you work\n/);
 });
