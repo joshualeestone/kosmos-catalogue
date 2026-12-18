@@ -145,3 +145,37 @@ test('an archetype with a trailing or doubled space is refused', () => {
     assert.match(build.build({ rolesSource: { ...read.rolesSource, roles } }).problems.join('\n'), /no extra spaces/, JSON.stringify(a));
   }
 });
+
+/* kosmos#11473 (Josh 12-18): a role's skills, "## What you do well", between Who you are and How you work. */
+const WELL = COS.replace(/\n\n## How you work\n/, '\n\n## What you do well\n\n- Keep one list of what is due this week.\n- Check each date against the calendar the person keeps.\n- Name what is late and by how many days.\n- Put the oldest open item first.\n\n## How you work\n');
+
+test('What you do well parses, round-trips, and builds between Who you are and How you work', () => {
+  assert.notEqual(WELL, COS, 'premise: the section was added');
+  const { role, problems } = source.parseRole('cos', WELL);
+  assert.deepEqual(problems, []);
+  assert.equal(role.well.length, 4);
+  assert.equal(role.well[0], 'Keep one list of what is due this week.');
+  assert.equal(source.roleText(role), WELL, 'roleText does not write back what it read');
+  const b = buildWith(WELL);
+  assert.deepEqual(b.problems, []);
+  const text = b.catalogue.roles.find((r) => r.key === 'cos').instructions.join('\n');
+  assert.match(text, /## Who you are\n\n[\s\S]*\n\n## What you do well\n\n- Keep one list of what is due this week\.\n[\s\S]*- Put the oldest open item first\.\n\n## How you work\n/);
+  // CONTROL: the role without the section writes no such heading.
+  assert.doesNotMatch(buildWith(COS).catalogue.roles.find((r) => r.key === 'cos').instructions.join('\n'), /What you do well/);
+});
+
+test('What you do well needs four to six items, in its place, and gets the text checks', () => {
+  const three = WELL.replace('- Put the oldest open item first.\n', '');
+  assert.notEqual(three, WELL, 'premise: one item removed');
+  assert.match(buildWith(three).problems.join('\n'), /What you do well needs four to six items/);
+  const seven = WELL.replace('- Put the oldest open item first.\n', '- Put the oldest open item first.\n- Five.\n- Six.\n- Seven.\n');
+  assert.match(buildWith(seven).problems.join('\n'), /What you do well needs four to six items/);
+  const six = WELL.replace('- Put the oldest open item first.\n', '- Put the oldest open item first.\n- Say what changed since last time.\n- Keep each note to one line.\n');
+  assert.deepEqual(buildWith(six).problems, [], 'six items is allowed');
+  const after = COS.replace(/\n$/, '\n\n## What you do well\n\n- A one.\n- A two.\n- A three.\n- A four.\n');
+  assert.match(source.parseRole('cos', after).problems.join('\n'), /in that order/);
+  assert.match(buildWith(WELL.replace('Keep one list', 'Keep \u2014 one list')).problems.join('\n'), /em dash/);
+  assert.match(buildWith(WELL.replace('Keep one list', 'Check example.com and keep one list')).problems.join('\n'), /web address/);
+  assert.match(source.parseRole('cos', WELL.replace('- Name what is late', 'Name what is late')).problems.join('\n'), /What you do well must be a list/);
+  assert.deepEqual(buildWith(WELL).problems, [], 'CONTROL');
+});

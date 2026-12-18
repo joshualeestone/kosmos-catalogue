@@ -74,7 +74,13 @@ function instructions(r, identity) {
   // With no Who you are paragraph, the archetype stands in for it (the brief's per-role temperament).
   // Neither is reported as a problem where the role is checked; compose nothing from the hole.
   const who = r.who !== undefined ? r.who : typeof r.archetype === 'string' ? `You are ${archetypeArticle(r.archetype)} ${r.archetype}.` : '';
-  lines.push(...wrap(r.desc), '', '## Who you are', '', ...wrap(who), '', '## How you work', '');
+  lines.push(...wrap(r.desc), '', '## Who you are', '', ...wrap(who));
+  // kosmos#11473: the role's skills, between who it is and how it works; absent, nothing is written.
+  if (Array.isArray(r.well)) {
+    lines.push('', '## What you do well', '');
+    for (const b of r.well) lines.push(...wrap(b, '- ', '  '));
+  }
+  lines.push('', '## How you work', '');
   for (const b of Array.isArray(r.how) ? r.how : []) lines.push(...wrap(b, '- ', '  '));
   for (const [head, list] of [['What you ask the person before doing', r.ask], ['What you never do on your own', r.never]]) {
     if (!Array.isArray(list)) continue;   // a wrong shape is reported where the role is checked
@@ -245,7 +251,9 @@ function build(src = {}) {
     for (const [label, list] of [['What you ask the person before doing', r.ask], ['What you never do on your own', r.never]]) {
       if (list !== undefined && (!Array.isArray(list) || list.length < 1 || list.length > 4)) problems.push(`${k}: ${label} needs one to four items`);
     }
-    for (const [label, list] of [['How you work', r.how], ['What you ask the person before doing', r.ask], ['What you never do on your own', r.never]]) {
+    // kosmos#11473: four to six skills when the section is there; a role without it builds as before.
+    if (r.well !== undefined && (!Array.isArray(r.well) || r.well.length < 4 || r.well.length > 6)) problems.push(`${k}: What you do well needs four to six items`);
+    for (const [label, list] of [['What you do well', r.well], ['How you work', r.how], ['What you ask the person before doing', r.ask], ['What you never do on your own', r.never]]) {
       if (Array.isArray(list) && list.some((x) => typeof x !== 'string' || !x.trim())) problems.push(`${k}: ${label} has an empty item or one that is not text`);
     }
     if (!Array.isArray(r.how) || r.how.length !== 3) problems.push(`${k}: How you work needs exactly three bullets`);
