@@ -18,6 +18,9 @@ skills. Splinter, 09:14: the shape stands, a new section in the role format.
 ## Not in this change
 - No role text. The Finance roles land after Josh approves the sample, in their own change, then a category at a time.
 - No Kosmos change: Kosmos reads the built instruction lines and never parses role sections.
+- No packet importer change (tools/import-packet.js): a packet role carrying the section is refused there as an
+  unknown heading. The Finance roles are written as role.md files, not imported; the importer learns the heading
+  when a packet first needs it.
 
 ## Weakest premise
 That an optional section is right rather than required. Required would refuse every role until all 154 are written,
