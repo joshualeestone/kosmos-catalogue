@@ -56,6 +56,11 @@ follow `## How you work`, in this order: `## What you ask the person before doin
 `## What you never do on your own` (one to four items each). A role without them builds exactly as
 before.
 
+A role may also list its skills in `## What you do well`, between `## Who you are` and
+`## How you work` (kosmos#11473): four to six items, each one line, saying what this agent is good
+at and the checks it always runs before it hands work over. A role without it builds exactly as
+before.
+
 `caution` is optional. Give one only to a role whose main job acts outward for the person (sends,
 posts, books, pays) or advises on money, tax, health, law or hiring, and state the same limit in
 one of its rules or its never list. Every paragraph and rule stays on one line; the builder refuses a wrapped one.
