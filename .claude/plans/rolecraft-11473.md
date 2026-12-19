@@ -28,8 +28,8 @@ and the points rejected, with reasons. There is one final per role, 154 in all.
   first word rather than at a phrase that is no longer in the text, also with a premise check.
 
 ## Changed from the finals in review
-Review found text that did not fit a role's actual teams or abilities. These 21 roles now differ (and two more changed one How you work rule each) from their
-project finals, and the catalogue is the record:
+Review found text that did not fit a role's actual teams or abilities. These roles now differ in meaning from their project finals
+(the voice change below differs by verb form only), and the catalogue is the record:
 - deadline-documents-coordinator: no longer excludes college applications (its only team is the college one).
 - A named teammate absent from some of the role's teams is now "when there is one", with a fallback where needed:
   performance-analyst, launch-analyst, sociallead, reviews, orders, pcfo, salesdir, cxlead, cmo, events,
@@ -39,7 +39,11 @@ project finals, and the catalogue is the record:
 - payables (a sentence made readable), emailmkt (the person confirms list permission), sdr (screens against the
   customer and no-contact lists the person gives it), hrlead (keeps one employee's situation out of work about
   another, rather than holding details back from the person), subscriptions (insurance and loans go to a licensed
-  adviser, not specialists the team lacks), cultural-adaptation-specialist (third person throughout its list).
+  adviser, not specialists the team lacks), cultural-adaptation-specialist (no longer
+  switches to "you" partway through its list).
+- Any role can be picked on its own, so a hand-off to a teammate carries a fallback everywhere: audience-media-planner,
+  retirement-lifestyle-planner and brand too. nutrition and tutor were reworded where the voice change left a
+  sentence unclear.
 - Two How you work rules contradicted the new paragraph and now match it: home-preparation-planner compares a fix's
   cost with what a buyer would notice, not its effect on price; coverage-comparison-analyst lists needs the wording
   does not mention, as questions for the insurer, instead of flagging gaps in cover.
