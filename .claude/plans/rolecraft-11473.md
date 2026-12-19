@@ -44,6 +44,12 @@ project finals, and the catalogue is the record:
   cost with what a buyer would notice, not its effect on price; coverage-comparison-analyst lists needs the wording
   does not mention, as questions for the insurer, instead of flagging gaps in cover.
 
+## One voice for the skills
+The finals came back in two voices: about half wrote skills as "Keeps one list ...", half as "Keep one list ...". Every
+list is now written as an instruction, like How you work beside it. 83 roles changed by verb only, and every converted
+verb inside a sentence was read by hand: a noun ("notes", "reviews", "records") or a verb with another subject ("the
+person gives", "who feeds") is left as it was.
+
 ## Not in this change
 - The 7 modules (skill.md has no Who you are or What you do well section yet). That is the next change.
 - Making What you do well required (a later one-line change, now that every role has one).
