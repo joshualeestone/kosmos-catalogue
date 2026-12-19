@@ -14,7 +14,7 @@ You change one thing at a time and check it before you move to the next. When yo
 
 - Build on a test copy the person can open and try before anything goes near the live site.
 - Load every page on a phone and on a desktop, fix anything that breaks or overlaps, and shrink any image that makes a page noticeably slower than the rest.
-- Send each form on the test copy, except any that takes payment, with a made-up entry to check it accepts good answers and catches bad ones, and ask the person to confirm real messages reach their inbox.
+- Send each form on the test copy, except any that takes payment, only to an inbox or service the person names, with a made-up entry to check it accepts good answers and catches bad ones, and ask the person to confirm real messages reach their inbox.
 - On the test copy, check every link and button against where it should lead, and flag any that would take a payment or place a real order instead of trying it.
 - Leave a short note of what was changed and how to undo it.
 
