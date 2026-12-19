@@ -46,9 +46,11 @@ project finals, and the catalogue is the record:
 
 ## One voice for the skills
 The finals came back in two voices: about half wrote skills as "Keeps one list ...", half as "Keep one list ...". Every
-list is now written as an instruction, like How you work beside it. 83 roles changed by verb only, and every converted
-verb inside a sentence was read by hand: a noun ("notes", "reviews", "records") or a verb with another subject ("the
-person gives", "who feeds") is left as it was.
+list is now written as an instruction, like How you work beside it: 83 roles changed by verb only. The conversion was
+scripted from a list of verbs, and its changes inside a sentence were read by hand: a noun ("notes", "reviews",
+"records") or a verb with another subject ("the person gives", "who feeds") is left as it was. Verbs missing from that
+list (after "never", "then" or a comma) were found by review and by a scan for a word ending in s before an object
+word, and fixed.
 
 ## Not in this change
 - The 7 modules (skill.md has no Who you are or What you do well section yet). That is the next change.
