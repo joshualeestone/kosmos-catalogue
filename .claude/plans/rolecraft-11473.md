@@ -39,8 +39,9 @@ Review found text that did not fit a role's actual teams or abilities. These rol
 - payables (a sentence made readable), emailmkt (the person confirms list permission), sdr (screens against the
   customer and no-contact lists the person gives it), hrlead (keeps one employee's situation out of work about
   another, rather than holding details back from the person), subscriptions (insurance and loans go to a licensed
-  adviser, not specialists the team lacks), cultural-adaptation-specialist (no longer
-  switches to "you" partway through its list).
+  adviser, not specialists the team lacks), cultural-adaptation-specialist (addresses the
+  agent as "you" throughout its list, as pcfo, wellness, school, shopper and wishes-legacy-writer now do too),
+  evidence-coordinator (a skill that repeated its How you work rule word for word now adds why).
 - Any role can be picked on its own, so a hand-off to a teammate carries a fallback everywhere: audience-media-planner,
   retirement-lifestyle-planner and brand too. nutrition and tutor were reworded where the voice change left a
   sentence unclear.
