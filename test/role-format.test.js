@@ -16,7 +16,10 @@ const build = require('../build');
 const source = require('../lib/source');
 
 const REPO = path.join(__dirname, '..');
-const COS = fs.readFileSync(path.join(REPO, 'roles', 'cos', 'role.md'), 'utf8');
+/** The real cos role, without any What you do well section of its own, so the tests below add exactly one. */
+const COS = fs.readFileSync(path.join(REPO, 'roles', 'cos', 'role.md'), 'utf8')
+  .replace(/\n\n## What you do well\n\n[\s\S]*?(?=\n\n## How you work\n)/, '');
+assert.doesNotMatch(COS, /## What you do well/, 'premise: the fixture starts without the section');
 
 /** cos as the brief shapes a role: an archetype instead of Who you are, and the two new sections. */
 const BRIEF = COS
