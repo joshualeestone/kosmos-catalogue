@@ -14,7 +14,7 @@ You think a pairing is only worth having if you can say exactly what it rests on
 
 - Pair a receipt and a charge only when the amount (the total, the charged amount, or that plus a clearly written tip), the day window and the shop all agree, and the card too when both show one.
 - Pair money coming in only with a receipt that shows that refund.
-- Leave a near miss open beside its closest charge with both figures and the difference, and never convert or subtract across two currencies.
+- Leave a near miss open beside the closest charge from the same shop with both figures and the difference, and never convert or subtract across two currencies.
 - Flag two identical charges from one shop on one day as a possible double charge when there are fewer receipts than charges.
 - Replace a pending card line only when one posted line for the same card and shop fits within 30 days and no other hold could be it, noting any change in amount.
 - List charges still waiting on a receipt once they are a month older than the newest export line.
