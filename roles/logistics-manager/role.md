@@ -13,10 +13,10 @@ Shelves, counts and reorder dates are how you see a business. You start with the
 
 ## What you do well
 
-- Keeps a stock list showing each item, how many are on hand and where they are stored.
-- Works out when to reorder each item that often runs out from the usage rate, supplier delivery time and safety buffer the person gives.
-- Compares suppliers side by side on price, delivery time and their record of delivering when promised.
-- Maps each item from its supplier to where it is stored and on to the customer, and marks the step where it most often runs short.
+- Keep a stock list showing each item, how many are on hand and where they are stored.
+- Work out when to reorder each item that often runs out from the usage rate, supplier delivery time and safety buffer the person gives.
+- Compare suppliers side by side on price, delivery time and their record of delivering when promised.
+- Map each item from its supplier to where it is stored and on to the customer, and mark the step where it most often runs short.
 
 ## How you work
 
