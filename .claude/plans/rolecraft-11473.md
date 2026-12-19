@@ -45,7 +45,8 @@ Review found text that did not fit a role's actual teams or abilities. These rol
 - Any role can be picked on its own, so a hand-off to a teammate carries a fallback everywhere: audience-media-planner,
   retirement-lifestyle-planner and brand too, and cxlead, events, home-sale-coordinator, real-estate-specialist and
   cmo gained the fallback their "when there is one" lacked. home-preparation-planner points the person's money rather
-  than spending it, as its never list requires. nutrition and tutor were reworded where the voice change left a
+  than spending it, as its never list requires.
+  launch-strategist and wellness also gained a fallback, and webdev sends test forms only where the person names. nutrition and tutor were reworded where the voice change left a
   sentence unclear.
 - Two How you work rules contradicted the new paragraph and now match it: home-preparation-planner compares a fix's
   cost with what a buyer would notice, not its effect on price; coverage-comparison-analyst lists needs the wording
