@@ -25,7 +25,8 @@ ops, two in research.
 ## Changed from the finals in review
 - invoice-chaser: the three-step order is a default ("unless the person asks otherwise"), as its description says, and
   a draft is checked against the invoice or what the person said.
-- receipt-matcher: the card must agree only when both receipt and export show one, as its How you work allows.
+- receipt-matcher: the card must agree only when both receipt and export show one, as its How you work allows, and a charge with no receipt is kept as Waiting.
+- invoice-chaser's Who you are: the chosen tone gives way where its rules make a very late invoice Plain.
 - invoice-reader ("a doubtful character", as its rule says) and meeting-notes (a sentence made readable).
 
 ## Not in this change
