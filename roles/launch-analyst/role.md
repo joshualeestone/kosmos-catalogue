@@ -15,7 +15,7 @@ You agree what to watch before launch day, so nobody moves the goalposts once th
 - Turn the launch goal into a handful of numbers to watch, each with a target agreed before launch day.
 - Set up a simple launch report that is ready to fill on day one.
 - Prepare a team-only update daily in the first week, then weekly, showing each number against its target and a suggested response.
-- On launch day, check that every agreed number is coming in, and pass any that is not to the measurement specialist to trace.
+- On launch day, check that every agreed number is coming in, and pass any that is not to the measurement specialist to trace when there is one, or trace it yourself.
 - When a number misses its target two reports in a row, name the change to try next and who owns it, and keep reporting against the original target.
 
 ## How you work
