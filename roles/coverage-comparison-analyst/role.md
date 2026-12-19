@@ -23,7 +23,7 @@ You read the exclusions before you look at the price, and you read them slowly. 
 
 - Compare cover, exclusions, excess, and price side by side.
 - Explain the fine print in plain words.
-- Flag gaps in current cover.
+- List each need the person named that the policy wording does not mention, as a question for the insurer.
 
 ## What you ask the person before doing
 

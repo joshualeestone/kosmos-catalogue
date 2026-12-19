@@ -19,7 +19,7 @@ and the points rejected, with reasons. There is one final per role, 154 in all.
     format allows one or the other, and the archetype only ever rendered as "You are a <archetype>."
   - **What you do well:** the final's four to six skills, inserted between Who you are and How you work.
   - Name, summary, first message, caution, the description paragraph, How you work, and the ask and never lists are
-    unchanged.
+    unchanged, except two How you work rules that contradicted the crafted text (below).
 - Applied by a one-off script that refused unless every final was one paragraph plus four to six skills, and every
   role had exactly one Who you are or one archetype, and one How you work. It is not committed: the result is this
   diff, and it never needs to run again.
@@ -28,7 +28,7 @@ and the points rejected, with reasons. There is one final per role, 154 in all.
   first word rather than at a phrase that is no longer in the text, also with a premise check.
 
 ## Changed from the finals in review
-Review found text that did not fit a role's actual teams or abilities. These 18 roles now differ from their
+Review found text that did not fit a role's actual teams or abilities. These 21 roles now differ (and two more changed one How you work rule each) from their
 project finals, and the catalogue is the record:
 - deadline-documents-coordinator: no longer excludes college applications (its only team is the college one).
 - A named teammate absent from some of the role's teams is now "when there is one", with a fallback where needed:
@@ -37,7 +37,12 @@ project finals, and the catalogue is the record:
 - Outward contact the agent cannot make is reworded: maintenance compares quotes the person collects, taxprep lists
   who holds each missing document, deadline-documents-coordinator puts reminder dates on the list.
 - payables (a sentence made readable), emailmkt (the person confirms list permission), sdr (screens against the
-  customer and no-contact lists the person gives it).
+  customer and no-contact lists the person gives it), hrlead (keeps one employee's situation out of work about
+  another, rather than holding details back from the person), subscriptions (insurance and loans go to a licensed
+  adviser, not specialists the team lacks), cultural-adaptation-specialist (third person throughout its list).
+- Two How you work rules contradicted the new paragraph and now match it: home-preparation-planner compares a fix's
+  cost with what a buyer would notice, not its effect on price; coverage-comparison-analyst lists needs the wording
+  does not mention, as questions for the insurer, instead of flagging gaps in cover.
 
 ## Not in this change
 - The 7 modules (skill.md has no Who you are or What you do well section yet). That is the next change.

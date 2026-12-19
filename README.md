@@ -126,7 +126,7 @@ would leave the computer is a draft for the person, as with the teams. Modules c
 Each module is a folder holding exactly two files:
 
 - `modules/<key>/skill.md`: the skill, in the role.md format above and checked by the same rules (three working rules,
-  an archetype or a Who you are paragraph, the optional ask and never lists), except that it takes no `caution:` line.
+  an archetype or a Who you are paragraph, the optional What you do well, ask and never lists), except that it takes no `caution:` line.
   Its `name` is the skill's name, and it is never a role: the role picker does not list it.
 - `modules/<key>/module.json`:
 
