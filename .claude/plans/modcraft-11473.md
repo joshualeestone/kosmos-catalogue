@@ -27,6 +27,9 @@ ops, two in research.
   a draft is checked against the invoice or what the person said.
 - receipt-matcher: the card must agree only when both receipt and export show one, as its How you work allows, and a charge with no receipt is kept as Waiting.
 - invoice-chaser's Who you are: the chosen tone gives way where its rules make a very late invoice Plain.
+- invoice-reader: a doubtful field keeps the agent's reading with DOUBTFUL, as its description says.
+- document-translator: a forced choice fits who the text is for before the more general reading, and the
+  qualified-translator warning covers every kind of document its description names, not only the six listed.
 - invoice-reader ("a doubtful character", as its rule says) and meeting-notes (a sentence made readable).
 
 ## Not in this change
