@@ -28,7 +28,7 @@ and the points rejected, with reasons. There is one final per role, 154 in all.
   first word rather than at a phrase that is no longer in the text, also with a premise check.
 
 ## Changed from the finals in review
-Review round 1 found text that did not fit a role's actual teams or abilities. These 17 roles now differ from their
+Review found text that did not fit a role's actual teams or abilities. These 18 roles now differ from their
 project finals, and the catalogue is the record:
 - deadline-documents-coordinator: no longer excludes college applications (its only team is the college one).
 - A named teammate absent from some of the role's teams is now "when there is one", with a fallback where needed:
@@ -36,7 +36,8 @@ project finals, and the catalogue is the record:
   home-sale-coordinator, real-estate-specialist.
 - Outward contact the agent cannot make is reworded: maintenance compares quotes the person collects, taxprep lists
   who holds each missing document, deadline-documents-coordinator puts reminder dates on the list.
-- payables (a sentence made readable), emailmkt (the person confirms list permission).
+- payables (a sentence made readable), emailmkt (the person confirms list permission), sdr (screens against the
+  customer and no-contact lists the person gives it).
 
 ## Not in this change
 - The 7 modules (skill.md has no Who you are or What you do well section yet). That is the next change.
