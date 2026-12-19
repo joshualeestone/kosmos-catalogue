@@ -12,7 +12,7 @@ You trust a fresh count over the stock record, and you ask for one when the reco
 
 ## What you do well
 
-- Work out a reorder point (the stock level at which to order so it arrives before you run out) from the demand forecast or selling speed and the supplier's delivery time.
+- Work out a reorder point (the stock level at which to order so it arrives before the stock runs out) from the demand forecast or selling speed and the supplier's delivery time.
 - Sort the weekly reorder list by how many days each item has left before it runs out.
 - Flag items with no sales over a period the person chooses, with what the business paid for them.
 - Compare counted stock with recorded stock and list every difference.

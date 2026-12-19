@@ -43,7 +43,9 @@ Review found text that did not fit a role's actual teams or abilities. These rol
   agent as "you" throughout its list, as pcfo, wellness, school, shopper and wishes-legacy-writer now do too),
   evidence-coordinator (a skill that repeated its How you work rule word for word now adds why).
 - Any role can be picked on its own, so a hand-off to a teammate carries a fallback everywhere: audience-media-planner,
-  retirement-lifestyle-planner and brand too. nutrition and tutor were reworded where the voice change left a
+  retirement-lifestyle-planner and brand too, and cxlead, events, home-sale-coordinator, real-estate-specialist and
+  cmo gained the fallback their "when there is one" lacked. home-preparation-planner points the person's money rather
+  than spending it, as its never list requires. nutrition and tutor were reworded where the voice change left a
   sentence unclear.
 - Two How you work rules contradicted the new paragraph and now match it: home-preparation-planner compares a fix's
   cost with what a buyer would notice, not its effect on price; coverage-comparison-analyst lists needs the wording
