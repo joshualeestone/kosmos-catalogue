@@ -22,7 +22,14 @@ ops, two in research.
   removes, so the test saw no caution. It now adds the line where the front matter closes, with a premise check
   (mutated to an anchor that matches nothing: the premise check goes red).
 
+## Changed from the finals in review
+- invoice-chaser: the three-step order is a default ("unless the person asks otherwise"), as its description says, and
+  a draft is checked against the invoice or what the person said.
+- receipt-matcher: the card must agree only when both receipt and export show one, as its How you work allows.
+- invoice-reader ("a doubtful character", as its rule says) and meeting-notes (a sentence made readable).
+
 ## Not in this change
+- A test that every module carries both sections: it belongs with making What you do well required.
 - The README sentence that a module may carry What you do well: it is in #74 already, and repeating it here would
   make the two conflict.
 - A module's How you work rules read "You write ...", while the new skills read "Write ...". Both address the agent;
