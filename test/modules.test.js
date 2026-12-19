@@ -97,7 +97,10 @@ test('a module that breaks a rule is refused, each with its own message', () => 
     }, /modules\/csv-cleaner\/skill: an invisible or direction-changing character/],
     ['a caution in the skill', (d) => {
       const f = path.join(MOD(d), 'skill.md');
-      fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('archetype:', 'caution: Be careful.\narchetype:'));
+      const text = fs.readFileSync(f, 'utf8');
+      const withCaution = text.replace('\n---\n', '\ncaution: Be careful.\n---\n');   // the line that closes the front matter
+      assert.notEqual(withCaution, text, 'premise: the caution line was added');
+      fs.writeFileSync(f, withCaution);
     }, /modules\/csv-cleaner\/skill\.md: has a caution line/],
     ['a skill field in module.json', (d) => { const m = readMod(d); m.skill = 'the real skill'; writeMod(d, m); }, /module\.json: has a "skill" field; the skill is skill\.md/],
     ['a marker in the skill', (d) => {
