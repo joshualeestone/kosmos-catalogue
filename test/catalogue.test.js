@@ -245,7 +245,10 @@ test('a role folder no group lists, a listed role with no folder, and a wrapped 
     groups[0].roles.push('ghost');
     fs.writeFileSync(path.join(dir, 'groups.json'), JSON.stringify(groups));
     const cos = path.join(dir, 'roles', 'cos', 'role.md');
-    fs.writeFileSync(cos, fs.readFileSync(cos, 'utf8').replace('You are calm under a full calendar', 'You are calm\nunder a full calendar'));
+    const cosText = fs.readFileSync(cos, 'utf8');
+    const wrapped = cosText.replace(/(## Who you are\n\n\S+) /, '$1\n');   // its first word on a line of its own
+    assert.notEqual(wrapped, cosText, 'premise: the Who you are paragraph was wrapped');
+    fs.writeFileSync(cos, wrapped);
     const p = build.build({ root: dir }).problems.join('\n');
     assert.match(p, /roles\/stray is not listed/);
     assert.match(p, /lists ghost, but roles\/ghost\/role\.md does not exist/);

@@ -1,0 +1,42 @@
+# rolecraft-11473: every role gets its crafted Who you are and What you do well
+
+kosmos#11473 (Josh 12-18 08:54 and 08:56): each ready-made role gets "a personality and skills that match the role",
+worked on by several models. Decided on the card (issuecomment-7871603319, Splinter 11:33): ship the Finance sample's
+shape for every role without waiting for Josh's yes on the sample.
+
+Stacked on dowell-11473 (PR #73), which adds the optional `## What you do well` section to the role format.
+
+## Where the text comes from
+Yesterday's runs, as Kosmos agents in throwaway test projects on the installed board: Claude Opus drafted, OpenAI,
+Gemini and Meta critiqued, and Claude merged. Each of the 15 category projects ("Role craft <category> 11473") holds
+drafts/, critiques/ and final/, and final/CHANGES.md lists every change from draft to final with the critics behind it
+and the points rejected, with reasons. There is one final per role, 154 in all.
+
+## Change
+- 154 roles/<key>/role.md, each:
+  - **Who you are:** the final's paragraph. Where a role had a Who you are paragraph, the final replaces it. Where it
+    had an `archetype:` line instead (85 roles), the archetype line goes and the paragraph comes in its place. The
+    format allows one or the other, and the archetype only ever rendered as "You are a <archetype>."
+  - **What you do well:** the final's four to six skills, inserted between Who you are and How you work.
+  - Name, summary, first message, caution, the description paragraph, How you work, and the ask and never lists are
+    unchanged.
+- Applied by a one-off script that refused unless every final was one paragraph plus four to six skills, and every
+  role had exactly one Who you are or one archetype, and one How you work. It is not committed: the result is this
+  diff, and it never needs to run again.
+- test/role-format.test.js and test/catalogue.test.js built fixtures from the live cos role. The first now strips any
+  What you do well section before adding its own, with a premise check. The second wraps cos's Who you are after its
+  first word rather than at a phrase that is no longer in the text, also with a premise check.
+
+## Not in this change
+- The 7 modules (skill.md has no Who you are or What you do well section yet). That is the next change.
+- Making What you do well required (a later one-line change, now that every role has one).
+- A first-answer check on a throwaway board for a sample role per category, after this merges and publishes.
+
+## Weakest premise
+Josh has not seen the shape. If he wants a different one, this text is rewritten, not reverted.
+
+## Checks
+- `node build.js --check`: ok, 154 roles and 114 teams, 7 modules (em dash, web address, markers, hidden characters,
+  wrapping and the four-to-six count all read the built instructions).
+- `node --test test/`: 177 of 177. The base branch (dowell-11473) passes 177 of 177 too; on the rolecraft text, 4
+  failed until the two fixtures above were fixed.
